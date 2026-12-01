@@ -32,6 +32,7 @@ import {
   Settings,
   IdCard,
   ShieldCheck,
+  ShieldAlert,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import { Avatar } from "@/components/ui";
@@ -54,6 +55,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   Flag,
   Settings,
   IdCard,
+  ShieldAlert,
 };
 
 interface DashboardShellProps {

@@ -29,6 +29,7 @@ import { SectionHeading, StatCard } from "@/components/dashboard/Primitives";
 import AdminDisputesPanel from "@/components/milestones/AdminDisputesPanel";
 import AdminReviewModerationPanel from "@/components/reviews/AdminReviewModerationPanel";
 import AdminNidVerificationsPanel from "@/components/verification/AdminNidVerificationsPanel";
+import AdminFraudDetectionPanel from "@/components/reviews/AdminFraudDetectionPanel";
 import PaymentHistoryTable from "@/components/payments/PaymentHistoryTable";
 import PaymentDetailModal from "@/components/payments/PaymentDetailModal";
 import { ADMIN_NAV } from "@/data/dashboardData";
@@ -1370,6 +1371,20 @@ function AdminDashboardContent() {
               lang={lang}
             />
             <AdminReviewModerationPanel />
+          </div>
+        )}
+
+        {/* Fuzzy-logic review fraud detection & admin verification */}
+        {activeTab === "review-fraud" && (
+          <div id="review-fraud" className="space-y-4">
+            <SectionHeading
+              title="Review fraud detection & verification"
+              titleBn="রিভিউ জালিয়াতি শনাক্তকরণ ও যাচাই"
+              subtitle="Every review in both directions is scored by a hierarchical Mamdani fuzzy system. Suspicious and high-risk reviews wait here for a human decision; nothing is hidden automatically."
+              subtitleBn="প্রতিটি রিভিউ ফাজি লজিক দিয়ে স্কোর করা হয়; সন্দেহজনক রিভিউ মানব যাচাইয়ের জন্য এখানে আসে।"
+              lang={lang}
+            />
+            <AdminFraudDetectionPanel lang={lang} />
           </div>
         )}
 

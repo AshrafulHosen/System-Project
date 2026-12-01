@@ -4,6 +4,7 @@ import { isUuid } from "@/lib/payments/constants";
 import { getSessionUserId } from "@/lib/milestones/server";
 import { callReviewRpc, loadReviews, userIdForProfile } from "@/lib/reviews/server";
 import { summarizeReviews } from "@/lib/reviews/constants";
+import { analyzeSubmittedReview } from "@/lib/reviews/fraud-detection/server";
 
 /**
  * GET /api/reviews?freelancerId=… | ?clientId=…   — public, VISIBLE reviews only
@@ -67,5 +68,7 @@ export async function POST(request: NextRequest) {
   if (!rpc.ok) {
     return NextResponse.json({ ok: false, error: rpc.error, code: rpc.code }, { status: rpc.status });
   }
+  // Fuzzy fraud screening: stored for admins only, never shown to users, never blocks the review.
+  await analyzeSubmittedReview(rpc.data.review_id);
   return NextResponse.json({ ok: true, result: rpc.data });
 }
