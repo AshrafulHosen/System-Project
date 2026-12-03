@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NID_BUCKET, type NidDocumentsResponse, type NidHistoryEntry } from "@/lib/nid/shared";
+import { recordSecurityEvent } from "@/lib/security/server";
 import { isUuid, NID_SIGNED_URL_SECONDS, nidError, requireNidAdmin } from "@/lib/nid/server";
 
 export const runtime = "nodejs";
@@ -63,7 +64,9 @@ export async function GET(_req: Request, context: RouteContext) {
     }
     front = signed[0]?.signedUrl ?? null;
     back = signed[1]?.signedUrl ?? null;
-    await db.from("nid_verification_events").insert({ verification_id: row.id, actor_user_id: gate, event: "documents_viewed" });
+    const { error: auditError } = await db.from("nid_verification_events").insert({ verification_id: row.id, actor_user_id: gate, event: "documents_viewed" });
+    if (auditError) return nidError("SERVER_ERROR");
+    await recordSecurityEvent("nid_document_accessed", gate);
   }
 
   const history: NidHistoryEntry[] = (historyRes.data ?? []).map((h) => ({

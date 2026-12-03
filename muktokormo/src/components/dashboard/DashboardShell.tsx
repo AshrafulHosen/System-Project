@@ -340,7 +340,7 @@ export default function DashboardShell({
 
   const handleSignOut = async () => {
     setProfileMenuOpen(false);
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     router.push("/login");
   };
 
@@ -728,6 +728,14 @@ export default function DashboardShell({
                     >
                       <MessageSquare className="w-4 h-4 text-ink-4" aria-hidden="true" />
                       {en ? "Messages" : "মেসেজ"}
+                    </Link>
+                    <Link
+                      href="/dashboard/settings/security"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 h-9 rounded-md text-[13px] font-medium text-ink hover:bg-subtle transition-colors"
+                    >
+                      <Settings className="w-4 h-4 text-ink-4" aria-hidden="true" />
+                      {en ? "Account security" : "অ্যাকাউন্ট নিরাপত্তা"}
                     </Link>
                     <Link
                       href="/"

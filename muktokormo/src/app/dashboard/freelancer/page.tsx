@@ -33,6 +33,7 @@ import WorkspaceMessagesSection from "@/components/dashboard/WorkspaceMessagesSe
 import WorkspaceSection from "@/components/dashboard/WorkspaceSection";
 import MyReviewsSection from "@/components/reviews/MyReviewsSection";
 import PhoneVerification from "@/components/profile/PhoneVerification";
+import FreelancerProfileSummary from "@/components/profile/FreelancerProfileSummary";
 import usePhoneVerificationStatus from "@/lib/hooks/usePhoneVerificationStatus";
 import NIDVerification from "@/components/verification/NIDVerification";
 import useNidVerificationStatus from "@/lib/hooks/useNidVerificationStatus";
@@ -57,6 +58,7 @@ import {
   setPrimaryLivePayoutMethod,
 } from "@/lib/data/wallet";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
+import { validPortfolioLinks } from "@/lib/data/freelancer-profile";
 import { createClient } from "@/lib/supabase/client";
 import { fetchOpenJobs } from "@/lib/data/jobs";
 import { fetchMyProposals, submitProposal } from "@/lib/data/proposals";
@@ -82,7 +84,7 @@ function FreelancerDashboardContent() {
   const supabase = useMemo(() => createClient(), []);
   const searchParams = useSearchParams();
   const deniedFrom = searchParams ? searchParams.get("denied") : null;
-  const { userId, name, email, role, freelancerId, avatarUrl, loading: userLoading } = useCurrentUser();
+  const { userId, name, email, role, freelancerId, avatarUrl, title, bio, hourlyRate, skills, profileDetails, loading: userLoading } = useCurrentUser();
   const phoneStatus = usePhoneVerificationStatus(Boolean(userId));
   const nidStatus = useNidVerificationStatus(Boolean(userId));
   const onboardingTasks = useMemo(
@@ -91,9 +93,10 @@ function FreelancerDashboardContent() {
         if (task.id === "phone" && phoneStatus.verified) return { ...task, status: "DONE" as const };
         if (task.id === "nid" && nidStatus.status === "approved") return { ...task, status: "DONE" as const };
         if (task.id === "nid" && nidStatus.status === "pending") return { ...task, status: "IN_PROGRESS" as const };
+        if (task.id === "skills" && skills.length >= 3) return { ...task, status: "DONE" as const };
         return task;
       }),
-    [phoneStatus.verified, nidStatus.status]
+    [phoneStatus.verified, nidStatus.status, skills.length]
   );
   const [lang, setLang] = useState<"en" | "bn">("en");
   const tabParam = searchParams ? searchParams.get("tab") : null;
@@ -402,18 +405,19 @@ function FreelancerDashboardContent() {
     [refundRequests]
   );
 
-  const missingProfile = [
-    "Add your employment history",
-    "Add education details",
-    "Add Bangla language proficiency",
-    "Add a portfolio link",
-  ];
-  const missingProfileBn = [
-    "আপনার কর্মজীবনের ইতিহাস যোগ করুন",
-    "শিক্ষাগত তথ্য যোগ করুন",
-    "বাংলা ভাষার দক্ষতা যোগ করুন",
-    "পোর্টফোলিও লিংক যোগ করুন",
-  ];
+  const profileTasks = [
+    [Boolean(avatarUrl), "Add a profile photo", "প্রোফাইল ছবি যোগ করুন"],
+    [Boolean(title?.trim()), "Add a professional title", "পেশাগত শিরোনাম যোগ করুন"],
+    [Boolean(bio?.trim()), "Add an introduction", "পরিচিতি যোগ করুন"],
+    [hourlyRate !== null, "Set your hourly rate", "ঘণ্টাপ্রতি মূল্য নির্ধারণ করুন"],
+    [skills.length >= 3, "Add at least 3 skills", "অন্তত ৩টি দক্ষতা যোগ করুন"],
+    [profileDetails?.employment.some((entry) => entry.company.trim() || entry.title.trim()), "Add your employment history", "আপনার কর্মজীবনের ইতিহাস যোগ করুন"],
+    [profileDetails?.education.some((entry) => entry.school.trim() || entry.degree.trim() || entry.field.trim()), "Add education details", "শিক্ষাগত তথ্য যোগ করুন"],
+    [profileDetails?.languages.some((entry) => entry.name.trim()), "Add a language", "একটি ভাষা যোগ করুন"],
+    [validPortfolioLinks(profileDetails?.portfolioUrls ?? []).length > 0, "Add a portfolio link", "পোর্টফোলিও লিংক যোগ করুন"],
+  ] as const;
+  const missingProfile = profileTasks.filter(([done]) => !done);
+  const profileStrength = Math.round(100 * (profileTasks.length - missingProfile.length) / profileTasks.length);
 
   const handlePickSkill = (skill: string) => {
     setPickedSkills((prev) => (prev.includes(skill) ? prev : [...prev, skill]));
@@ -698,13 +702,18 @@ function FreelancerDashboardContent() {
           </div>
         )}
 
-        {/* Profile completeness (Shown in overview and profile, without wallet card) */}
-        {(activeTab === "overview" || activeTab === "profile") && (
+        {activeTab === "profile" && !userLoading && (
+          <FreelancerProfileSummary name={displayName} avatarUrl={avatarUrl} title={title} bio={bio}
+            hourlyRate={hourlyRate} skills={skills} details={profileDetails} lang={lang} />
+        )}
+
+        {/* Profile completeness */}
+        {!userLoading && (activeTab === "overview" || activeTab === "profile") && (
           <div>
             <ProfileStrength
-              pct={72}
-              missing={missingProfile}
-              missingBn={missingProfileBn}
+              pct={profileStrength}
+              missing={missingProfile.map(([, label]) => label)}
+              missingBn={missingProfile.map(([, , label]) => label)}
               lang={lang}
             />
           </div>

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
+import { verifyTestAdmin } from "./totp.mjs";
 
 const BASE_URL = (process.env.TEST_BASE_URL || "http://localhost:3200").replace(/\/+$/, "");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,7 +25,7 @@ const section = (t) => console.log(`\n=== ${t} ===`);
 const PDF = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(3000, 0x20), Buffer.from("\n%%EOF")]);
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-async function session(email, password) {
+async function session(email, password, requireMfa = false) {
   const jar = new Map();
   const c = createServerClient(SUPABASE_URL, ANON, {
     cookies: {
@@ -34,6 +35,7 @@ async function session(email, password) {
   });
   const { error } = await c.auth.signInWithPassword({ email, password });
   assert.ifError(error);
+  if (requireMfa) await verifyTestAdmin(c);
   return { client: c, cookie: () => Array.from(jar.entries()).map(([n, v]) => `${n}=${v}`).join("; ") };
 }
 
@@ -79,7 +81,7 @@ async function upload(s, projectId, { bytes = PDF, type = "application/pdf", put
 const run = async () => {
   section("Fixtures");
   const [ou, hu, au, xu, ad] = await Promise.all(["client-owner", "freelancer-hired", "freelancer-applicant", "client-other", "admin"].map(makeUser));
-  const [owner, hired, applicant, otherClient, adminS] = await Promise.all([ou, hu, au, xu, ad].map((u) => session(u.email, u.password)));
+  const [owner, hired, applicant, otherClient, adminS] = await Promise.all([ou, hu, au, xu, ad].map((u) => session(u.email, u.password, u === ad)));
 
   // The client posts the job through their own session, exactly like the wizard.
   const { data: project, error: projErr } = await owner.client

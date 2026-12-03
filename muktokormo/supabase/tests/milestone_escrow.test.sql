@@ -295,9 +295,12 @@ SELECT set_config('test.ct', (SELECT v FROM ids WHERE k='ct')::TEXT, TRUE),
        set_config('test.m1', (SELECT v FROM ids WHERE k='m1')::TEXT, TRUE),
        set_config('test.cu', (SELECT v FROM ids WHERE k='cu')::TEXT, TRUE),
        set_config('test.ou', (SELECT v FROM ids WHERE k='ou')::TEXT, TRUE);
+UPDATE auth.users SET email_confirmed_at = now() WHERE id IN (SELECT v FROM ids WHERE k IN ('cu', 'ou'));
+INSERT INTO auth.sessions (id, user_id, aal, created_at, updated_at)
+SELECT v, v, 'aal1', now(), now() FROM ids WHERE k IN ('cu', 'ou');
 
 -- as the contract's client
-SELECT set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', current_setting('test.cu'))::TEXT, TRUE);
+SELECT set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', current_setting('test.cu'), 'session_id', current_setting('test.cu'), 'aal', 'aal1')::TEXT, TRUE);
 SET LOCAL ROLE authenticated;
 
 DO $$
@@ -332,7 +335,7 @@ END $$;
 
 RESET ROLE;
 -- as an unrelated user
-SELECT set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', current_setting('test.ou'))::TEXT, TRUE);
+SELECT set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', current_setting('test.ou'), 'session_id', current_setting('test.ou'), 'aal', 'aal1')::TEXT, TRUE);
 SET LOCAL ROLE authenticated;
 
 DO $$

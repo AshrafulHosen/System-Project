@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { createClient as createServerSupabase, getAuthorizedUser } from "@/lib/supabase/server";
 import { loadAuthorizedContractForUser } from "@/lib/payments/contracts-server";
 import { describeMilestoneResult } from "@/lib/milestones/messages";
 import type {
@@ -21,7 +21,7 @@ export async function getSessionUserId(): Promise<string | null> {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser();
+  } = await getAuthorizedUser(supabase);
   if (error || !user) return null;
   return user.id;
 }

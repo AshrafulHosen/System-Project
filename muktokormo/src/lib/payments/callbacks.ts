@@ -615,6 +615,20 @@ export async function recordFailedOrCancelledAttempt(params: {
     };
   }
 
+  if (currentStatus === "PENDING") {
+    const verified = await validateSslCommerzByTranId(payment.transaction_id);
+    const expectedStatuses = params.targetStatus === "CANCELLED" ? ["CANCELLED", "CANCELED"] : ["FAILED", "EXPIRED"];
+    if (verified.tranId !== payment.transaction_id || !expectedStatuses.includes(verified.status)) {
+      return {
+        ok: false, ignoredBecauseSettled: false, statusCode: 409, code: "GATEWAY_STATUS_UNCONFIRMED",
+        error: "SSLCOMMERZ has not confirmed this payment outcome.", contractId: payment.contract_id,
+        paymentId: payment.id, transactionId: tranId, status: currentStatus,
+      };
+    }
+    params = { ...params, gatewayStatus: verified.status, reason: null, cardType: verified.cardType,
+      bankTranId: verified.bankTranId, rawPayload: verified.rawSanitized };
+  }
+
   const reasonText =
     params.reason?.trim() ||
     (params.targetStatus === "CANCELLED"
@@ -637,7 +651,7 @@ export async function recordFailedOrCancelledAttempt(params: {
   });
 
   if (currentStatus === "PENDING") {
-    await adminDb
+    const { data: transitioned, error: transitionError } = await adminDb
       .from("payments")
       .update({
         status: params.targetStatus,
@@ -646,7 +660,16 @@ export async function recordFailedOrCancelledAttempt(params: {
         ...(params.bankTranId ? { bank_tran_id: params.bankTranId } : {}),
       })
       .eq("id", payment.id)
-      .eq("status", "PENDING");
+      .eq("status", "PENDING")
+      .select("id")
+      .maybeSingle();
+    if (transitionError || !transitioned) {
+      return {
+        ok: false, ignoredBecauseSettled: false, statusCode: transitionError ? 500 : 409, code: "PAYMENT_STATUS_CHANGED",
+        error: "Could not confirm the payment transition.", contractId: payment.contract_id,
+        paymentId: payment.id, transactionId: tranId, status: currentStatus,
+      };
+    }
 
     // Only update contract payment_status if contract is not yet funded/settled.
     // Milestone payments never touch the contract aggregate: other milestones

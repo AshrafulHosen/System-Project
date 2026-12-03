@@ -93,9 +93,22 @@ export default function TalkJSChat({
         });
 
         // 2. Initialize TalkJS Session
+        const loadChatToken = async (): Promise<string | null> => {
+          const response = await fetch("/api/account/chat-token", { cache: "no-store" });
+          if (!response.ok) throw new Error("Could not authenticate your chat session.");
+          const data: { token: string | null } = await response.json();
+          return data.token;
+        };
+        const token = await loadChatToken();
+        if (isCancelled) return;
         const session = new Talk.Session({
           appId: TALKJS_APP_ID,
           me,
+          ...(token ? { token, tokenFetcher: async () => {
+            const refreshed = await loadChatToken();
+            if (!refreshed) throw new Error("Could not refresh your chat session.");
+            return refreshed;
+          } } : {}),
         });
         if (isCancelled) {
           try { session.destroy(); } catch {}

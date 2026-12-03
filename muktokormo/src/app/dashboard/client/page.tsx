@@ -72,6 +72,7 @@ import {
   calculateContractFeeBreakdown,
 } from "@/lib/payments/constants";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
+import ClientProfileSettings from "@/components/profile/ClientProfileSettings";
 import { createClient } from "@/lib/supabase/client";
 import { fetchClientProjects } from "@/lib/data/jobs";
 import { createContractFromProposal, fetchUserContracts } from "@/lib/data/contracts";
@@ -230,7 +231,7 @@ function ClientDashboardContent() {
   const [lang, setLang] = useState<"en" | "bn">("en");
   const toggleLang = () => setLang((prev) => (prev === "en" ? "bn" : "en"));
 
-  const { userId, clientId, name, email, companyName, avatarUrl, role } = useCurrentUser();
+  const { userId, clientId, name, email, companyName, industry, location, bio, avatarUrl, role, loading: userLoading, refreshUser } = useCurrentUser();
   const phoneStatus = usePhoneVerificationStatus(Boolean(userId));
   const nidStatus = useNidVerificationStatus(Boolean(userId));
   const onboardingTasks = useMemo(
@@ -760,6 +761,13 @@ function ClientDashboardContent() {
               subtitleBn="ফ্রিল্যান্সারদের আস্থা ও যোগাযোগের তথ্য পরিচালনা করুন"
               lang={lang}
             />
+            {userLoading && <p role="status" className="text-sm text-ink-2">
+              {lang === "en" ? "Loading your profile…" : "প্রোফাইল লোড হচ্ছে…"}
+            </p>}
+            {userId && clientId && role === "client" && (
+              <ClientProfileSettings key={userId} userId={userId} lang={lang} onSaved={refreshUser}
+                profile={{ name, companyName, industry, location, bio, avatarUrl }} />
+            )}
             <PhoneVerification lang={lang} onStatusChange={phoneStatus.update} />
             <NIDVerification lang={lang} onStatusChange={nidStatus.update} />
           </div>

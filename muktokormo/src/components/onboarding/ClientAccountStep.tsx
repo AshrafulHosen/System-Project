@@ -33,7 +33,7 @@ export function ClientAccountStep({
   const valid =
     value.name.trim() &&
     value.email.includes("@") &&
-    value.password.length >= 8 &&
+    value.password.length >= 12 &&
     value.agreedTerms;
 
   return (
@@ -84,7 +84,7 @@ export function ClientAccountStep({
       <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-ink">
           {lang === "bn" ? "পাসওয়ার্ড" : "Password"}{" "}
-          <span className="text-ink-3 font-normal">(8 or more characters)</span>
+          <span className="text-ink-3 font-normal">(12 or more characters)</span>
         </label>
         <div className="relative">
           <Lock className="w-4 h-4 text-ink-3 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -104,10 +104,10 @@ export function ClientAccountStep({
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        {value.password.length > 0 && value.password.length < 8 && (
+        {value.password.length > 0 && value.password.length < 12 && (
           <p className="text-[11px] font-medium text-accent">
-            {8 - value.password.length} more character
-            {8 - value.password.length === 1 ? "" : "s"} needed
+            {12 - value.password.length} more character
+            {12 - value.password.length === 1 ? "" : "s"} needed
           </p>
         )}
       </div>

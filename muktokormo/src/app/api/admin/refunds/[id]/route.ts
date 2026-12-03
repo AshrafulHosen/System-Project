@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { createClient as createServerSupabase, getAuthorizedUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PaymentConfigError, getSslCommerzSandboxEnv } from "@/lib/env";
 import { isUuid } from "@/lib/payments/constants";
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const {
       data: { user },
       error: authErr,
-    } = await serverSupabase.auth.getUser();
+    } = await getAuthorizedUser(serverSupabase);
 
     if (authErr || !user) {
       return NextResponse.json(

@@ -1,6 +1,7 @@
 import { getSessionUserId } from "@/lib/milestones/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PHONE_OTP_MAX_ATTEMPTS } from "@/lib/phone/shared";
+import { recordSecurityEvent } from "@/lib/security/server";
 import { hashOtp, otpHashesEqual, PhoneConfigError, phoneError, phoneOk } from "@/lib/phone/server";
 
 export const runtime = "nodejs";
@@ -70,5 +71,6 @@ export async function POST(req: Request) {
     return phoneError("SERVER_ERROR");
   }
 
+  await recordSecurityEvent("phone_changed", userId);
   return phoneOk({ verified: true, phoneNumber: done.phone_number, verifiedAt: done.verified_at });
 }

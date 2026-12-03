@@ -404,7 +404,7 @@ export async function validateSslCommerzByTranId(
       ? (elementsRaw.filter((el): el is Record<string, unknown> => Boolean(el && typeof el === "object")))
       : [];
 
-    if (elements.length === 0) {
+    if (!response.ok || String(parsed.APIConnect ?? "").toUpperCase() !== "DONE" || elements.length === 0) {
       return emptyValidationFailure(
         String(parsed.APIConnect ?? "NOT_FOUND"),
         null,

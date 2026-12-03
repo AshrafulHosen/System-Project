@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { resolveUserRole, UserRole } from "@/lib/auth";
+import { getAccountAccess, UserRole } from "@/lib/auth";
 import { fetchProfileIds } from "@/lib/data/profile";
+import { readFreelancerProfileDetails, type ProfileDetails } from "@/lib/data/freelancer-profile";
 
 export interface CurrentUserState {
   userId: string | null;
@@ -13,11 +14,14 @@ export interface CurrentUserState {
   email: string;
   role: UserRole | null;
   companyName: string | null;
+  industry: string | null;
+  location: string | null;
   title: string | null;
   hourlyRate: number | null;
   skills: string[];
   bio: string | null;
   avatarUrl: string | null;
+  profileDetails: ProfileDetails | null;
 }
 
 const ANONYMOUS: CurrentUserState = {
@@ -28,11 +32,14 @@ const ANONYMOUS: CurrentUserState = {
   email: "",
   role: null,
   companyName: null,
+  industry: null,
+  location: null,
   title: null,
   hourlyRate: null,
   skills: [],
   bio: null,
   avatarUrl: null,
+  profileDetails: null,
 };
 
 export default function useCurrentUser() {
@@ -59,12 +66,15 @@ export default function useCurrentUser() {
         email.split("@")[0] ||
         "User";
 
-      const [role, ids] = await Promise.all([
-        resolveUserRole(supabase, user.id),
+      const [access, ids] = await Promise.all([
+        getAccountAccess(supabase),
         fetchProfileIds(supabase, user.id),
       ]);
+      const role = access?.status === "active" ? access.role : null;
 
       let companyName: string | null = null;
+      let industry: string | null = null;
+      let location: string | null = null;
       let title: string | null = null;
       let hourlyRate: number | null = null;
       let skills: string[] = [];
@@ -76,12 +86,14 @@ export default function useCurrentUser() {
       if (role === "client" && ids.clientId) {
         const { data: cData } = await supabase
           .from("clients")
-          .select("company_name, display_name, avatar_url, company_bio")
+          .select("company_name, display_name, avatar_url, company_bio, industry, location")
           .eq("id", ids.clientId)
           .maybeSingle();
 
         if (cData) {
           companyName = cData.company_name;
+          industry = cData.industry;
+          location = cData.location;
           if (cData.display_name) displayName = cData.display_name;
           if (cData.avatar_url) avatarUrl = cData.avatar_url;
           bio = cData.company_bio;
@@ -111,11 +123,15 @@ export default function useCurrentUser() {
         email,
         role,
         companyName,
+        industry,
+        location,
         title,
         hourlyRate,
         skills,
         bio,
         avatarUrl,
+        profileDetails: role === "freelancer" && user.user_metadata.freelancer_profile
+          ? readFreelancerProfileDetails(user.user_metadata.freelancer_profile) : null,
       });
     } catch (err) {
       console.error("useCurrentUser error:", err);
@@ -149,7 +165,7 @@ export default function useCurrentUser() {
   }, [supabase, refreshUser]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     setState(ANONYMOUS);
     window.location.href = "/login";
   }, [supabase]);
