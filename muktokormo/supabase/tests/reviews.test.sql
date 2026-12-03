@@ -110,18 +110,17 @@ END $$;
 SELECT set_config('test.fu', (SELECT v FROM ids WHERE k='fu')::TEXT, TRUE),
        set_config('test.done', (SELECT v FROM ids WHERE k='done')::TEXT, TRUE);
 SELECT set_config('test.ou', (SELECT v FROM ids WHERE k='ou')::TEXT, TRUE);
+UPDATE auth.users SET email_confirmed_at = now() WHERE id IN (SELECT v FROM ids WHERE k IN ('fu', 'ou'));
+INSERT INTO auth.sessions (id, user_id, aal, created_at, updated_at)
+SELECT v, v, 'aal1', now(), now() FROM ids WHERE k IN ('fu', 'ou');
 
--- an authenticated user creating their own client profile cannot seed a rating
-SELECT set_config('request.jwt.claims', json_build_object('role','authenticated','sub',current_setting('test.ou'))::TEXT, TRUE);
+-- Registration provisions profiles. Browser writes cannot create or seed another profile.
+SELECT set_config('request.jwt.claims', json_build_object('role','authenticated','sub',current_setting('test.ou'), 'session_id', current_setting('test.ou'), 'aal', 'aal1')::TEXT, TRUE);
 SET LOCAL ROLE authenticated;
-INSERT INTO public.clients (user_id, rating, reviews_count) VALUES (current_setting('test.ou')::UUID, 5, 99);
+SELECT pg_temp.ok(NOT has_table_privilege(current_user, 'public.clients', 'INSERT'), 'browser cannot create or seed its own client profile');
 RESET ROLE;
-DO $$ BEGIN
-  PERFORM pg_temp.ok((SELECT rating = 0 AND reviews_count = 0 FROM public.clients WHERE user_id = current_setting('test.ou')::UUID),
-    'browser-created profile cannot seed a rating (forced to 0)');
-END $$;
 
-SELECT set_config('request.jwt.claims', json_build_object('role','authenticated','sub',current_setting('test.fu'))::TEXT, TRUE);
+SELECT set_config('request.jwt.claims', json_build_object('role','authenticated','sub',current_setting('test.fu'), 'session_id', current_setting('test.fu'), 'aal', 'aal1')::TEXT, TRUE);
 SET LOCAL ROLE authenticated;
 
 DO $$

@@ -57,7 +57,7 @@ export function FreelancerAccountStep({
     value.firstName.trim() &&
     value.lastName.trim() &&
     value.email.includes("@") &&
-    value.password.length >= 8 &&
+    value.password.length >= 12 &&
     value.agreedTerms;
 
   return (
@@ -112,7 +112,7 @@ export function FreelancerAccountStep({
 
       <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-ink">
-          Password <span className="text-ink-3 font-normal">(8 or more characters)</span>
+          Password <span className="text-ink-3 font-normal">(12 or more characters)</span>
         </label>
         <div className="relative">
           <Lock className="w-4 h-4 text-ink-3 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -132,10 +132,10 @@ export function FreelancerAccountStep({
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        {value.password.length > 0 && value.password.length < 8 && (
+        {value.password.length > 0 && value.password.length < 12 && (
           <p className="text-[11px] font-medium text-accent">
-            {8 - value.password.length} more character
-            {8 - value.password.length === 1 ? "" : "s"} needed
+            {12 - value.password.length} more character
+            {12 - value.password.length === 1 ? "" : "s"} needed
           </p>
         )}
       </div>
@@ -385,6 +385,8 @@ export function CategoriesSkillsStep({
   onSkillsChange,
   onBack,
   onNext,
+  nextLabel = "Next",
+  isSaving = false,
   lang = "en",
 }: {
   category: string;
@@ -393,6 +395,8 @@ export function CategoriesSkillsStep({
   onSkillsChange: (s: string[]) => void;
   onBack: () => void;
   onNext: () => void;
+  nextLabel?: string;
+  isSaving?: boolean;
   lang?: "en" | "bn";
 }) {
   const [group, setGroup] = useState(PROFILE_CATEGORIES[0].group);
@@ -602,10 +606,10 @@ export function CategoriesSkillsStep({
         <button
           type="button"
           onClick={onNext}
-          disabled={skills.length === 0}
+          disabled={isSaving || skills.length === 0}
           className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-navy hover:bg-navy-ink disabled:opacity-40 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
         >
-          Next
+          {isSaving ? "Saving…" : nextLabel}
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -640,6 +644,7 @@ export function ProfileInfoSteps({
   onChange,
   onBack,
   isFinal,
+  isSaving = false,
   onFinish,
   lang = "en",
 }: {
@@ -647,6 +652,7 @@ export function ProfileInfoSteps({
   onChange: (v: ProfileFormState) => void;
   onBack: () => void;
   isFinal?: boolean;
+  isSaving?: boolean;
   onFinish?: () => void;
   lang?: "en" | "bn";
 }) {
@@ -1186,9 +1192,10 @@ export function ProfileInfoSteps({
           <button
             type="button"
             onClick={onFinish}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-navy hover:bg-navy-ink text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            disabled={isSaving}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-navy hover:bg-navy-ink text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
           >
-            {isFinal ? "Save & go to dashboard" : "Save profile"}
+            {isSaving ? "Saving…" : isFinal ? "Save & go to dashboard" : "Save profile"}
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}

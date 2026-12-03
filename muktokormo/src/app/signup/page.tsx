@@ -9,6 +9,8 @@ import OnboardingShell, { WizardStep } from "@/components/onboarding/OnboardingS
 import { ClientOrgStep } from "@/components/onboarding/ClientOrgStep";
 import { ClientAccountStep, ClientAccount } from "@/components/onboarding/ClientAccountStep";
 import { createClient } from "@/lib/supabase/client";
+import FreelancerProfileEditor from "@/components/onboarding/FreelancerProfileEditor";
+import { freelancerProfileDetails, profileDetailsFit } from "@/lib/data/freelancer-profile";
 import {
   FreelancerAccountStep,
   FreelancerAccount,
@@ -18,11 +20,6 @@ import {
   ProfileFormState,
 } from "@/components/onboarding/FreelancerSteps";
 import { ClientOrgDetails } from "@/types";
-import {
-  SAMPLE_EMPLOYMENT,
-  SAMPLE_EDUCATION,
-  SAMPLE_LANGUAGES,
-} from "@/data/dashboardData";
 
 const CLIENT_STEPS: WizardStep[] = [
   { id: "account", label: "Your account", labelBn: "আপনার অ্যাকাউন্ট" },
@@ -80,61 +77,57 @@ export default function SignUpPage() {
         </div>
       }
     >
-      <SignUpFlow />
+      <OnboardingEntry />
     </Suspense>
   );
 }
 
+function OnboardingEntry() {
+  const step = useSearchParams().get("step");
+  return step === "skills" || step === "profile"
+    ? <FreelancerProfileEditor key={step} step={step} />
+    : <SignUpFlow />;
+}
+
 function SignUpFlow() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-
-  // Deep links from the dashboards: /signup?step=skills | profile
-  const deepLink = searchParams.get("step");
-  const wantsSkills = deepLink === "skills";
-  const wantsProfile = deepLink === "profile";
-  const isFreelancerDeepLink = wantsSkills || wantsProfile;
-
-  const [role, setRole] = useState<"client" | "freelancer" | null>(
-    isFreelancerDeepLink ? "freelancer" : null
-  );
+  const [role, setRole] = useState<"client" | "freelancer" | null>(null);
   const [lang, setLang] = useState<"en" | "bn">("en");
   const [clientStep, setClientStep] = useState(0);
-  const [freelancerStep, setFreelancerStep] = useState(
-    wantsSkills ? 2 : wantsProfile ? 3 : 0
-  );
+  const [freelancerStep, setFreelancerStep] = useState(0);
 
   const [org, setOrg] = useState<ClientOrgDetails>(EMPTY_ORG);
   const [account, setAccount] = useState<FreelancerAccount>(EMPTY_ACCOUNT);
   const [clientAccount, setClientAccount] = useState<ClientAccount>(EMPTY_CLIENT_ACCOUNT);
   const [category, setCategory] = useState("Web, Mobile & Software Dev");
-  const [skills, setSkills] = useState<string[]>(
-    wantsSkills ? ["Web Development", "TypeScript", "React"] : []
-  );
-  const [profile, setProfile] = useState<ProfileFormState>(() =>
-    isFreelancerDeepLink
-      ? {
-          ...EMPTY_PROFILE,
-          employment: SAMPLE_EMPLOYMENT,
-          education: SAMPLE_EDUCATION,
-          languages: SAMPLE_LANGUAGES,
-        }
-      : EMPTY_PROFILE
-  );
+  const [skills, setSkills] = useState<string[]>([]);
+  const [profile, setProfile] = useState<ProfileFormState>(EMPTY_PROFILE);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [needsConfirmation, setNeedsConfirmation] = useState<string | null>(null);
+  const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
 
   const supabase = useMemo(() => createClient(), []);
 
   const finish = async (target: string) => {
-    setIsLoading(true);
     setAuthError(null);
 
     const email = (role === "client" ? clientAccount.email : account.email).trim();
     const password = role === "client" ? clientAccount.password : account.password;
+    if (!email || !password) {
+      if (role === "client") setClientStep(0);
+      else setFreelancerStep(0);
+      setAuthError("Enter your email and password to create your account.");
+      return;
+    }
+    const details = freelancerProfileDetails(profile);
+    if (role === "freelancer" && !profileDetailsFit(details)) {
+      setAuthError("Shorten your profile history or remove an entry before saving.");
+      return;
+    }
+    setIsLoading(true);
     const fullName =
       (role === "client"
         ? clientAccount.name
@@ -145,6 +138,7 @@ function SignUpFlow() {
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
           full_name: fullName,
           role: role,
@@ -153,6 +147,7 @@ function SignUpFlow() {
           hourly_rate: role === "freelancer" ? profile.hourlyRate : null,
           skills: role === "freelancer" ? skills : [],
           bio: role === "freelancer" ? profile.intro || null : null,
+          ...(role === "freelancer" ? { freelancer_profile: details, freelancer_category: category } : {}),
         },
       },
     });
@@ -163,50 +158,10 @@ function SignUpFlow() {
       return;
     }
 
-    let activeSession = data.session;
-    let userId = data.user?.id;
-
-    if (!activeSession && email && password) {
-      const signInRes = await supabase.auth.signInWithPassword({ email, password });
-      if (signInRes.data?.session) {
-        activeSession = signInRes.data.session;
-        userId = signInRes.data.user?.id;
-      }
-    }
-
-    if (!activeSession || !userId) {
+    if (!data.session) {
       setIsLoading(false);
       setNeedsConfirmation(email);
       return;
-    }
-
-    try {
-      if (role === "client") {
-        const { error: pErr } = await supabase.from("clients").upsert(
-          {
-            user_id: userId,
-            company_name: org.companyName || null,
-            display_name: fullName,
-          },
-          { onConflict: "user_id" }
-        );
-        if (pErr) console.warn("client profile upsert:", pErr.message);
-      } else {
-        const { error: pErr } = await supabase.from("freelancers").upsert(
-          {
-            user_id: userId,
-            title: profile.title || null,
-            hourly_rate: profile.hourlyRate,
-            skills: skills || [],
-            bio: profile.intro || null,
-            display_name: fullName,
-          },
-          { onConflict: "user_id" }
-        );
-        if (pErr) console.warn("freelancer profile upsert:", pErr.message);
-      }
-    } catch (e) {
-      console.warn("Profile save warning:", e);
     }
 
     setIsLoading(false);
@@ -274,9 +229,23 @@ function SignUpFlow() {
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-ink">Confirm your email</h2>
           <p className="text-xs text-ink-3 leading-relaxed">
-            We sent a confirmation link to <strong className="text-ink">{needsConfirmation}</strong>. Click it, then log in to
-            finish setting up your workspace.
+            Open the link sent to <strong className="text-ink">{needsConfirmation}</strong> to confirm your account.
           </p>
+          {confirmationNotice && <p role="status" className="text-sm text-ink-2">{confirmationNotice}</p>}
+          <button type="button" disabled={isLoading} className="text-sm font-semibold text-navy disabled:opacity-50" onClick={async () => {
+            setIsLoading(true);
+            try {
+              const response = await fetch("/api/account/email", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "resend", email: needsConfirmation }),
+              });
+              setConfirmationNotice(response.ok ? "If confirmation is still needed, we’ll send another link." : "Could not request a link. Try again later.");
+            } catch {
+              setConfirmationNotice("Could not request a link. Try again later.");
+            } finally {
+              setIsLoading(false);
+            }
+          }}>Resend confirmation email</button>
           <Link
             href="/login"
             className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg bg-navy hover:bg-navy-ink text-white font-semibold text-xs shadow-sm transition-all"
@@ -580,6 +549,7 @@ function SignUpFlow() {
             onChange={setProfile}
             onBack={() => setFreelancerStep(2)}
             isFinal
+            isSaving={isLoading}
             onFinish={() => finish("/dashboard/freelancer")}
             lang={lang}
           />

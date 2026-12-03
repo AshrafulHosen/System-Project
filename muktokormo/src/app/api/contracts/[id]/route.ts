@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { createClient as createServerSupabase, getAuthorizedUser } from "@/lib/supabase/server";
 import { PaymentConfigError } from "@/lib/env";
 import { getContractWorkspacePayloadOrAlias } from "@/lib/payments/contracts-server";
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const {
       data: { user },
       error: authErr,
-    } = await serverSupabase.auth.getUser();
+    } = await getAuthorizedUser(serverSupabase);
 
     if (authErr || !user) {
       return NextResponse.json(

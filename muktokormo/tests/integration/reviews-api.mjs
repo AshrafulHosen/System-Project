@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
+import { verifyTestAdmin } from "./totp.mjs";
 
 const BASE_URL = (process.env.TEST_BASE_URL || "http://localhost:3200").replace(/\/+$/, "");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,7 +20,7 @@ let passed = 0;
 const pass = (m) => { passed += 1; console.log(`  PASS: ${m}`); };
 const section = (t) => console.log(`\n=== ${t} ===`);
 
-async function session(email, password) {
+async function session(email, password, requireMfa = false) {
   const jar = new Map();
   const c = createServerClient(SUPABASE_URL, ANON, {
     cookies: {
@@ -29,6 +30,7 @@ async function session(email, password) {
   });
   const { error } = await c.auth.signInWithPassword({ email, password });
   assert.ifError(error);
+  if (requireMfa) await verifyTestAdmin(c);
   return () => Array.from(jar.entries()).map(([n, v]) => `${n}=${v}`).join("; ");
 }
 
@@ -74,7 +76,7 @@ const run = async () => {
   await admin.from("admins").insert({ user_id: au.id });
   const done = await makeContract(cl.id, fl.id, true);
   const open = await makeContract(cl.id, fl.id, false);
-  const [client, freelancer, adminS, outsider] = await Promise.all([cu, fu, au, ou].map((u) => session(u.email, u.password)));
+  const [client, freelancer, adminS, outsider] = await Promise.all([cu, fu, au, ou].map((u) => session(u.email, u.password, u === au)));
   pass("users, profiles, one completed and one active contract");
 
   section("Eligibility");

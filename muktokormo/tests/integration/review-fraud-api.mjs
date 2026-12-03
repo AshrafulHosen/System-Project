@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
+import { verifyTestAdmin } from "./totp.mjs";
 
 const BASE_URL = (process.env.TEST_BASE_URL || "http://localhost:3200").replace(/\/+$/, "");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,7 +20,7 @@ let passed = 0;
 const pass = (m) => { passed += 1; console.log(`  PASS: ${m}`); };
 const section = (t) => console.log(`\n=== ${t} ===`);
 
-async function session(email, password) {
+async function session(email, password, requireMfa = false) {
   const jar = new Map();
   const client = createServerClient(SUPABASE_URL, ANON, {
     cookies: {
@@ -29,6 +30,7 @@ async function session(email, password) {
   });
   const { error } = await client.auth.signInWithPassword({ email, password });
   assert.ifError(error);
+  if (requireMfa) await verifyTestAdmin(client);
   return { client, cookie: () => Array.from(jar.entries()).map(([n, v]) => `${n}=${v}`).join("; ") };
 }
 
@@ -106,7 +108,7 @@ const run = async () => {
   const genuineContract = await completedContract(veteranClient.profileId, freelancer.profileId);
   const fresh1 = await completedContract(freshClient.profileId, f2.profileId, { amount: 600, paid: false, durationMinutes: 20 });
   const fresh2 = await completedContract(freshClient.profileId, f3.profileId, { amount: 600, paid: false, durationMinutes: 20 });
-  const [vc, fl, fc, ad] = await Promise.all([veteranClient, freelancer, freshClient, adminU].map((u) => session(u.email, u.password)));
+  const [vc, fl, fc, ad] = await Promise.all([veteranClient, freelancer, freshClient, adminU].map((u) => session(u.email, u.password, u === adminU)));
   pass("veteran client with a paid contract; brand-new client with two tiny unpaid 20-minute contracts");
 
   section("Automatic analysis on submission (both directions)");

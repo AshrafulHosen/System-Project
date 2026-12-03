@@ -1,11 +1,10 @@
 "use client";
 
-import React, { Suspense, useState, useMemo } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
-import { createClient } from "@/lib/supabase/client";
-import { dashboardPathForRole, resolveUserRole, UserRole } from "@/lib/auth";
+import type { UserRole } from "@/lib/auth";
 import {
   ShieldCheck,
   ArrowRight,
@@ -23,7 +22,6 @@ import {
 } from "lucide-react";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
   const [role, setRole] = useState<"client" | "freelancer">("freelancer");
@@ -33,15 +31,16 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(
+    searchParams.get("link") === "invalid" ? "This email link has expired or was already used." : null,
+  );
   const [info, setInfo] = useState<string | null>(null);
 
-  const supabase = useMemo(() => createClient(), []);
   const [targetRole, setTargetRole] = useState<UserRole | null>(null);
 
   const goToDashboard = (href: string, delay = 1100) => {
     setIsSuccess(true);
-    setTimeout(() => router.push(href), delay);
+    setTimeout(() => window.location.assign(href), delay);
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -49,28 +48,24 @@ function LoginForm() {
     setIsLoading(true);
     setAuthError(null);
     setInfo(null);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    setIsLoading(false);
-    if (error) {
-      setAuthError(error.message);
-      return;
-    }
-
-    const storedRole = data.user ? await resolveUserRole(supabase, data.user.id) : null;
-    const resolvedRole = storedRole ?? role;
-    setTargetRole(resolvedRole);
-
-    let destination = dashboardPathForRole(resolvedRole);
-    if (nextPath && nextPath.startsWith("/")) {
-      if (resolvedRole === "client" && nextPath.includes("freelancer")) {
-        destination = "/dashboard/client";
-      } else if (resolvedRole === "freelancer" && nextPath.includes("client")) {
-        destination = "/dashboard/freelancer";
-      } else {
-        destination = nextPath;
+    try {
+      const response = await fetch("/api/account/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, next: nextPath }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setAuthError(data.error);
+        return;
       }
+      setTargetRole(data.role);
+      goToDashboard(data.destination);
+    } catch {
+      setAuthError("Sign-in is temporarily unavailable.");
+    } finally {
+      setIsLoading(false);
     }
-    goToDashboard(destination);
   };
 
   const handleForgotPassword = async () => {
@@ -79,14 +74,20 @@ function LoginForm() {
       return;
     }
     setAuthError(null);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login`,
-    });
-    if (error) {
-      setAuthError(error.message);
-      return;
+    try {
+      const response = await fetch("/api/account/recovery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!response.ok) {
+        setAuthError((await response.json()).error);
+        return;
+      }
+      setInfo("If this email is registered, you’ll receive a link to reset your password.");
+    } catch {
+      setAuthError("Password recovery is temporarily unavailable.");
     }
-    setInfo(`Password reset link sent to ${email}.`);
   };
 
   return (

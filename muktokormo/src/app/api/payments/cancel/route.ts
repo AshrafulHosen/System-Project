@@ -40,6 +40,7 @@ async function handleCancelCallback(request: NextRequest) {
     const qs = new URLSearchParams({
       payment: "cancelled",
       tran_id: payload.tranId,
+      ...(!outcome.ok ? { reason: outcome.code } : {}),
     });
     return buildAppRedirect(`${contractSegment}?${qs.toString()}`, request.url);
   } catch (err) {

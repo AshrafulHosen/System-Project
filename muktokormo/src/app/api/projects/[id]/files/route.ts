@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   PROJECT_FILE_MAX_BYTES,
+  PROJECT_FILES_BUCKET,
   PROJECT_FILE_TYPES,
   PROJECT_FILES_MAX_COUNT,
   cleanFileName,
@@ -14,6 +15,9 @@ import {
   removeStoredFiles,
   storedObjectInfo,
 } from "@/lib/project-files/server";
+import { matchesProjectFileContent } from "@/lib/project-files/content";
+import { readSecurityInput } from "@/lib/security/request";
+import { securityLimit, securityResponse } from "@/lib/security/server";
 
 export const runtime = "nodejs";
 
@@ -46,12 +50,8 @@ export async function POST(req: Request, context: RouteContext) {
   if (gate instanceof NextResponse) return gate;
   if (gate.access !== "owner") return fileError("FORBIDDEN");
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return fileError("INVALID_REQUEST");
-  }
+  const body = await readSecurityInput(req);
+  if (!body || Object.keys(body).some((key) => !["fileId", "path", "fileName"].includes(key))) return fileError("INVALID_REQUEST");
   const { fileId, path } = body;
   if (!isUuid(fileId) || typeof path !== "string" || typeof body.fileName !== "string") return fileError("INVALID_REQUEST");
   const m = /^([0-9a-f-]{36})\/([0-9a-f-]{36})\.([a-z]+)$/i.exec(path);
@@ -69,10 +69,31 @@ export async function POST(req: Request, context: RouteContext) {
     return fileError("FILE_TOO_LARGE");
   }
 
+  const { data: existing, error: existingError } = await gate.db.from("project_files")
+    .select("id, file_name, mime_type, size_bytes, created_at").eq("project_id", id).eq("storage_path", path).maybeSingle();
+  if (existingError) return fileError("SERVER_ERROR");
+  if (existing) {
+    return fileOk({ file: { id: existing.id, fileName: existing.file_name, mimeType: existing.mime_type,
+      sizeBytes: Number(existing.size_bytes), createdAt: existing.created_at } });
+  }
+
   const { count } = await gate.db.from("project_files").select("id", { count: "exact", head: true }).eq("project_id", id);
   if ((count ?? 0) >= PROJECT_FILES_MAX_COUNT) {
-    await removeStoredFiles(gate.db, [path]);
     return fileError("TOO_MANY_FILES");
+  }
+
+  try {
+    const retryAfter = await securityLimit(req, "file-registration", gate.userId, 30, 600);
+    if (retryAfter) return securityResponse({ ok: false, error: "Too many file submissions. Try again later." }, 429, retryAfter);
+  } catch {
+    return fileError("SERVER_ERROR");
+  }
+
+  const { data: blob, error: downloadError } = await gate.db.storage.from(PROJECT_FILES_BUCKET).download(path);
+  if (downloadError || !blob) return fileError("SERVER_ERROR");
+  if (blob.size !== info.size || !matchesProjectFileContent(new Uint8Array(await blob.arrayBuffer()), expectedExt)) {
+    await removeStoredFiles(gate.db, [path]);
+    return fileError("INVALID_FILE");
   }
 
   const { data: row, error } = await gate.db

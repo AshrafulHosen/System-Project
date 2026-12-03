@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { createClient as createServerSupabase, getAuthorizedUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PaymentConfigError, getSslCommerzSandboxEnv } from "@/lib/env";
 import {
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
     const {
       data: { user },
       error: authErr,
-    } = await serverSupabase.auth.getUser();
+    } = await getAuthorizedUser(serverSupabase);
 
     if (authErr || !user) {
       return Response.json(

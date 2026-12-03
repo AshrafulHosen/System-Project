@@ -197,7 +197,7 @@ export function ProfileStrength({
         </div>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-line space-y-2">
+      {missing.length > 0 && <div className="mt-4 pt-4 border-t border-line space-y-2">
         {missing.map((m, i) => (
           <div key={m} className="flex items-center gap-2 text-[11px]">
             <span className="w-4 h-4 rounded-full bg-accent-soft border border-accent/25 text-accent flex items-center justify-center shrink-0">
@@ -206,14 +206,16 @@ export function ProfileStrength({
             <span className="text-ink-2">{lang === "en" ? m : missingBn[i]}</span>
           </div>
         ))}
-      </div>
+      </div>}
 
       <a
         href="/signup?step=profile"
         className="mt-4 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-navy hover:bg-navy-ink text-white text-xs font-semibold transition-all"
       >
         <Sparkles className="w-3.5 h-3.5" />
-        {lang === "en" ? "Complete profile" : "প্রোফাইল সম্পূর্ণ করুন"}
+        {missing.length > 0
+          ? (lang === "en" ? "Complete profile" : "প্রোফাইল সম্পূর্ণ করুন")
+          : (lang === "en" ? "Edit profile" : "প্রোফাইল সম্পাদনা")}
       </a>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { createClient as createServerSupabase, getAuthorizedUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PaymentConfigError } from "@/lib/env";
 import { isUuid } from "@/lib/payments/constants";
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const {
       data: { user },
       error: authErr,
-    } = await serverSupabase.auth.getUser();
+    } = await getAuthorizedUser(serverSupabase);
 
     if (authErr || !user) {
       return NextResponse.json(
@@ -73,7 +73,7 @@ export async function PATCH(request: NextRequest) {
     const {
       data: { user },
       error: authErr,
-    } = await serverSupabase.auth.getUser();
+    } = await getAuthorizedUser(serverSupabase);
 
     if (authErr || !user) {
       return NextResponse.json(

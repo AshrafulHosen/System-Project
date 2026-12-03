@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
+import { verifyTestAdmin } from "./totp.mjs";
 
 const BASE_URL = (process.env.TEST_BASE_URL || "http://localhost:3200").replace(/\/+$/, "");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,7 +33,7 @@ const PNG = pad(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 const WEBP = pad(Buffer.concat([Buffer.from("RIFF"), Buffer.from([0, 0, 0, 0]), Buffer.from("WEBP")]));
 const TEXT = Buffer.from("this is definitely not an image ".repeat(40));
 
-async function session(email, password) {
+async function session(email, password, requireMfa = false) {
   const jar = new Map();
   const c = createServerClient(SUPABASE_URL, ANON, {
     cookies: {
@@ -42,6 +43,7 @@ async function session(email, password) {
   });
   const { error } = await c.auth.signInWithPassword({ email, password });
   assert.ifError(error);
+  if (requireMfa) await verifyTestAdmin(c);
   return { client: c, cookie: () => Array.from(jar.entries()).map(([n, v]) => `${n}=${v}`).join("; ") };
 }
 
@@ -102,7 +104,7 @@ const objectExists = async (path) => {
 const run = async () => {
   section("Fixtures + bucket");
   const [cu, fu, au, ou, c2u] = await Promise.all(["client", "freelancer", "admin", "outsider-none", "client2"].map(makeUser));
-  const [client, freelancer, adminS, outsider, client2] = await Promise.all([cu, fu, au, ou, c2u].map((u) => session(u.email, u.password)));
+  const [client, freelancer, adminS, outsider, client2] = await Promise.all([cu, fu, au, ou, c2u].map((u) => session(u.email, u.password, u === au)));
   const { data: bucket } = await admin.storage.getBucket(BUCKET);
   assert.equal(bucket.public, false);
   assert.equal(bucket.file_size_limit, 5242880);
