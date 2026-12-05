@@ -26,12 +26,19 @@ export interface Job {
   description: string;
   descriptionBn?: string;
   budgetBdt: number;
+  budgetMinBdt?: number;
+  budgetMaxBdt?: number;
   jobType: "Fixed Price" | "Milestone Based";
   experienceLevel: "Entry Level" | "Intermediate" | "Expert";
   skills: string[];
   proposalsCount: number;
   postedAt: string;
   deadlineDays: number;
+  applicationDeadline?: string;
+  deliveryDeadline?: string;
+  additionalRequirements?: string;
+  screeningQuestions?: string[];
+  listingStatus?: string;
   status: "OPEN" | "IN_PROGRESS" | "COMPLETED";
 }
 
@@ -49,6 +56,9 @@ export interface Freelancer {
   skills: string[];
   successRate: number;
   bio: string;
+  available?: boolean;
+  experienceLevel?: Job["experienceLevel"];
+  portfolioUrls?: string[];
 }
 
 export interface BidMilestone {
@@ -76,10 +86,12 @@ export interface JobBid {
   milestones?: BidMilestone[];
   coverLetter: string;
   portfolioLinks?: string[];
+  relevantSkills?: string[];
+  screeningAnswers?: string[];
   payoutMethod: "BKASH" | "NAGAD" | "ROCKET" | "BANK";
   payoutAccount: string;
   submittedAt: string;
-  status: "PENDING" | "SHORTLISTED" | "ACCEPTED" | "REJECTED";
+  status: "PENDING" | "SHORTLISTED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "EXPIRED";
 }
 
 export interface ProposalSubmission {
@@ -96,6 +108,8 @@ export interface ProposalSubmission {
   biddingType?: "MILESTONES" | "PROJECT";
   milestones?: BidMilestone[];
   portfolioLinks?: string[];
+  relevantSkills?: string[];
+  screeningAnswers?: string[];
   payoutMethod?: "BKASH" | "NAGAD" | "ROCKET" | "BANK";
 }
 
@@ -122,7 +136,7 @@ export interface OnboardingTask {
   href: string;
 }
 
-export type ContractStage = "ACTIVE" | "COMPLETED" | "DISPUTED" | "TERMINATED";
+export type ContractStage = "PENDING_ACCEPTANCE" | "ACTIVE" | "COMPLETED" | "DISPUTED" | "TERMINATED";
 
 export type MilestoneStatus = 
   | "PENDING_FUNDING"
@@ -176,6 +190,22 @@ export interface WorkspaceContract {
   contractCode: string;
   jobId: string;
   proposalId?: string;
+  agreement?: {
+    version: number;
+    clientAcceptedAt?: string;
+    freelancerAcceptedAt?: string;
+    terms: {
+      title: string;
+      scope: string;
+      requirements: string;
+      proposal: string;
+      budgetBdt: number;
+      billingMode: "SINGLE" | "MILESTONE";
+      deliveryDays: number;
+      deadline: string | null;
+      milestones: { title: string; amountBdt: number; deliveryDays: number }[];
+    };
+  };
   title: string;
   titleBn?: string;
   category: JobCategory;
@@ -226,9 +256,20 @@ export interface WorkspaceContract {
   latestPayment?: PaymentRecord | null;
   startedAt: string;
   deadlineDate: string;
-  stage: "ACTIVE" | "COMPLETED" | "DISPUTED" | "TERMINATED";
+  stage: ContractStage;
   milestones: WorkspaceMilestone[];
   activityLogs: ContractActivity[];
+}
+
+export interface ContractAgreementChange {
+  id: string;
+  requester_role: "client" | "freelancer";
+  base_version: number;
+  previous_terms: NonNullable<WorkspaceContract["agreement"]>["terms"];
+  proposed_terms: NonNullable<WorkspaceContract["agreement"]>["terms"];
+  status: "pending" | "accepted" | "rejected" | "withdrawn";
+  created_at: string;
+  decided_at: string | null;
 }
 
 export interface DashboardContract {
@@ -252,7 +293,9 @@ export type TrackedProposalStatus =
   | "SHORTLISTED"
   | "INTERVIEW"
   | "ACCEPTED"
-  | "REJECTED";
+  | "REJECTED"
+  | "WITHDRAWN"
+  | "EXPIRED";
 
 export interface TrackedProposal {
   id: string;
@@ -287,6 +330,7 @@ export interface DraftJob {
   updatedLabel: string;
   completionPct: number;
   proposalCount: number;
+  listingStatus?: string;
   status: "DRAFT" | "PENDING_REVIEW" | "LIVE" | "EXPIRED";
 }
 

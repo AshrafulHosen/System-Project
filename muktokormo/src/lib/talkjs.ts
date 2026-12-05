@@ -1,7 +1,5 @@
 import type TalkType from "talkjs";
 
-export const TALKJS_APP_ID = process.env.NEXT_PUBLIC_TALKJS_APP_ID || "t6ZAnQRV";
-
 export interface TalkUserDef {
   id: string;
   name: string;
@@ -144,48 +142,33 @@ export async function getTalkJS(): Promise<typeof TalkType | null> {
   }
 
   _talkjsPromise = new Promise<typeof TalkType | null>((resolve, reject) => {
-    // Check if we already have a script tag for TalkJS CDN
-    const existingScript = document.querySelector(
-      'script[src="https://cdn.talkjs.com/talk.js"]'
-    );
+    const url = "https://cdn.talkjs.com/talk.js";
+    const script = document.querySelector<HTMLScriptElement>(`script[src="${url}"]`) ?? document.createElement("script");
+    const deadline = Date.now() + 12_000;
+    const timer = window.setInterval(() => {
+      if (isRealTalkSDK(win.Talk)) {
+        window.clearInterval(timer);
+        script.removeEventListener("error", fail);
+        resolve(win.Talk);
+      } else if (Date.now() >= deadline) {
+        fail();
+      }
+    }, 100);
 
-    if (!existingScript) {
-      const script = document.createElement("script");
-      script.src = "https://cdn.talkjs.com/talk.js";
-      script.async = true;
-      script.onerror = () => {
-        _talkjsPromise = null;
-        reject(new Error("Failed to load TalkJS CDN script."));
-      };
-      document.head.appendChild(script);
+    function fail() {
+      window.clearInterval(timer);
+      script.removeEventListener("error", fail);
+      script.remove();
+      _talkjsPromise = null;
+      reject(new Error("The chat service could not be loaded. Try again."));
     }
 
-    // Poll for the real SDK on window.Talk. The CDN script replaces the
-    // stub with the full SDK object that has `Session`, `User`, etc.
-    let elapsed = 0;
-    const interval = 100; // ms
-    const maxWait = 30_000; // 30s timeout
-
-    const timer = setInterval(() => {
-      elapsed += interval;
-
-      const currentWin = window as TalkWindow;
-      if (isRealTalkSDK(currentWin.Talk)) {
-        clearInterval(timer);
-        resolve(currentWin.Talk);
-        return;
-      }
-
-      if (elapsed >= maxWait) {
-        clearInterval(timer);
-        _talkjsPromise = null;
-        reject(
-          new Error(
-            "TalkJS SDK did not load within 30 seconds. Check your network connection."
-          )
-        );
-      }
-    }, interval);
+    script.addEventListener("error", fail, { once: true });
+    if (!script.isConnected) {
+      script.src = url;
+      script.async = true;
+      document.head.appendChild(script);
+    }
   });
 
   return _talkjsPromise;

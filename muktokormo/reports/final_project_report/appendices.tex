@@ -1,0 +1,63 @@
+\clearpage
+\frontentry[backmatteritem]{Appendices}
+\heading{Appendices}{16}
+\newcounter{reportappendix}
+\renewcommand{\thereportappendix}{\Alph{reportappendix}}
+\renewcommand{\thetable}{\thereportappendix.\arabic{table}}
+\renewcommand{\theHtable}{appendix.\arabic{reportappendix}.\arabic{table}}
+\refstepcounter{reportappendix}\label{app:fixtures}
+\subsection*{A. Fuzzy Scoring Fixtures}
+\setcounter{table}{0}
+
+The table lists complete normalized vectors for the case outputs in Table~\ref{tab:fuzzy-results}. TS is text similarity, RF is review frequency, AA is account-age risk, TA is transaction-authenticity risk, RB is reciprocal behaviour and RA is rating anomaly. All values are on a 0--100 scale. These vectors are supplied directly to the inference engine and therefore bypass feature extraction for the purpose of this experiment.
+
+\begin{reporttable}
+\caption{Normalized inputs for the seven reported inference cases}\label{tab:fixtures}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+\toprule
+Input case & TS & RF & AA & TA & RB & RA\\
+\midrule
+Ordinary baseline & 5 & 5 & 5 & 5 & 0 & 10\\
+Repeated text and unverified transaction & 95 & 5 & 5 & 100 & 0 & 10\\
+Reciprocal exchange with a burst & 5 & 85 & 5 & 5 & 90 & 10\\
+New account only & 5 & 5 & 100 & 5 & 0 & 10\\
+Moderate evidence across branches & 45 & 5 & 5 & 45 & 45 & 10\\
+Weak transaction evidence only & 5 & 5 & 5 & 100 & 0 & 10\\
+Weak transaction evidence and account age & 5 & 5 & 100 & 100 & 0 & 10\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+The numerical experiment can be repeated by passing the values in Table~\ref{tab:fixtures} to \texttt{inferFraud} in \texttt{fuzzy-engine.ts}. The returned intermediate scores, final score and classification can then be checked against Table~\ref{tab:fuzzy-results}. The inputs were created for the tests.
+
+\refstepcounter{reportappendix}
+
+\subsection*{B. Reproducing the Reported Evidence}
+\setcounter{table}{0}
+
+The source snapshot for the evaluation is commit \texttt{34bd48b} in the project repository \cite{project}. The unit environment can be reproduced with the manifest and setup documentation in the \texttt{muktokormo} directory. The following command is run in that directory.
+
+\begin{quote}
+\small\ttfamily
+node --import ./tests/loader-alias.mjs --test\\
+\hspace*{1em}--test-isolation=none tests/unit/*.test.ts
+\end{quote}
+
+The two lines are entered as a single command. The four unit files cover fuzzy screening, payments, AI provider handling and account-security helpers. The group counts can be checked against Table~\ref{tab:test-results}.
+
+\begin{reporttable}
+\caption{Repository evidence map}\label{tab:evidence-map}
+\begin{tabularx}{\linewidth}{@{}P{1.25in}YY@{}}
+\toprule
+Area & Source location & Main evidence\\
+\midrule
+Marketplace & \path{src/app} and \path{src/lib/data} & Pages and persistence for listings, proposals and dashboards.\\
+Contracts and money & \path{supabase/migrations}, \path{src/lib/milestones}, \path{src/lib/payments} & State definitions, transaction functions and gateway handling.\\
+Fraud screening & \path{src/lib/reviews/fraud-detection} & Feature extraction, three inference stages and moderator queue.\\
+Account controls & \path{docs/SECURITY_AUDIT.md} and \path{src/lib/security} & Scope, deployment considerations and validation helpers.\\
+Evaluation & \path{tests/unit} and \path{reports} & Unit fixtures and historical progress evidence.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:evidence-map} locates the source for the reported workflows. In a disposable instance, a sample job and proposal can be created with synthetic accounts. The client can shortlist the proposal and open the workspace, then the freelancer can accept the terms as shown in Figure~\ref{fig:accept-contract}. Reopening the client view shows the active agreement (Figure~\ref{fig:active-contract}). Separate seeded records allow delivery and moderation to be examined without live payments or identity documents.

@@ -1,0 +1,13 @@
+\chapter{Conclusions}\label{chap:conclusions}
+
+\section{Summary}
+
+Muktokormo was developed as a Bangladesh-oriented marketplace for bidding, milestone delivery, sandbox escrow and two-sided reviews. Work and payment states are recorded, and private operations are restricted by role and contract participation. Six review signals are combined in a three-stage Mamdani engine for administrative triage. All 45 unit tests passed, including 23 for fuzzy review analysis. Posting and bidding were observed in a browser, and milestone review and moderation were demonstrated with seeded records.
+
+\section{Limitations}
+
+The experiment was limited to synthetic records, and token overlap may miss paraphrases or overstate similarity in short reviews. Precision, recall and fairness could not be estimated without an independently labelled sample. Payment tests covered sandbox logic and mocked responses. Live settlement, provider availability, accessibility compliance and production capacity were outside the evaluation.
+
+\section{Recommendations and Future Works}
+
+A moderator-labelled study should be conducted across both review directions, English and Bangla, varying text lengths and different account ages. False positives and moderator workload should be measured before thresholds are adjusted. For a controlled deployment, payment reconciliation, operational alerts, data-retention procedures and accessibility checks should be established, with failure recovery tested during a pilot.

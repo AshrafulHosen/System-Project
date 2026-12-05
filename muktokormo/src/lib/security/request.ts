@@ -56,7 +56,7 @@ export function validNewPassword(value: unknown): value is string {
   return typeof value === "string" && value.length >= MIN_PASSWORD_LENGTH && new TextEncoder().encode(value).length <= 72;
 }
 
-export async function readSecurityInput(request: Request): Promise<Record<string, unknown> | null> {
+export async function readSecurityInput(request: Request, maxBytes = 4096): Promise<Record<string, unknown> | null> {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -67,7 +67,7 @@ export async function readSecurityInput(request: Request): Promise<Record<string
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 4096) {
+      if (size > maxBytes) {
         await reader.cancel();
         return null;
       }

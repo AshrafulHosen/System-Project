@@ -31,24 +31,27 @@ export default function ContractsHubPage() {
   const supabase = useMemo(() => createClient(), []);
   const [contracts, setContracts] = useState<WorkspaceContract[]>([]);
   const [contractsLoading, setContractsLoading] = useState(true);
+  const [contractsError, setContractsError] = useState(false);
+  const [contractsRetry, setContractsRetry] = useState(0);
 
   useEffect(() => {
     if (userLoading || !userId) return;
     let cancelled = false;
     (async () => {
       try {
-        const resolvedRole = role === "client" ? "client" : "freelancer";
-        const entityId = resolvedRole === "client" ? clientId : freelancerId;
+        const entityId = role === "client" ? clientId : freelancerId;
         const live = await fetchUserContracts(supabase, {
-          role: resolvedRole,
+          role: role ?? undefined,
           userId,
           entityId,
         });
         if (!cancelled) {
-          setContracts(live || []);
+          setContracts(live);
+          setContractsError(false);
         }
       } catch (e) {
         console.error("Failed to fetch live contracts:", e);
+        if (!cancelled) setContractsError(true);
       } finally {
         if (!cancelled) setContractsLoading(false);
       }
@@ -56,7 +59,7 @@ export default function ContractsHubPage() {
     return () => {
       cancelled = true;
     };
-  }, [supabase, userLoading, userId, role, clientId, freelancerId]);
+  }, [supabase, userLoading, userId, role, clientId, freelancerId, contractsRetry]);
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "COMPLETED">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [lang, setLang] = useState<"en" | "bn">("en");
@@ -232,12 +235,19 @@ export default function ContractsHubPage() {
 
         {/* Contract Cards Grid */}
         <div className="space-y-4">
+          {contractsError && <p role="alert" className="rounded-lg border border-line bg-white p-4 text-sm">
+            Could not load your contracts.{" "}
+            <button type="button" className="font-semibold text-brand underline" onClick={() => {
+              setContractsLoading(true);
+              setContractsRetry((value) => value + 1);
+            }}>Retry</button>
+          </p>}
           {contractsLoading ? (
             <div className="bg-white rounded-xl border border-line p-12 text-center space-y-3">
               <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin mx-auto" />
               <p className="text-xs font-semibold text-ink-3">Loading your contract workspaces...</p>
             </div>
-          ) : filteredContracts.length === 0 ? (
+          ) : contractsError && contracts.length === 0 ? null : filteredContracts.length === 0 ? (
             <div className="bg-white rounded-xl border border-line p-12 text-center space-y-3">
               <Layers className="w-10 h-10 text-ink-4 mx-auto" />
               <h3 className="text-base font-semibold text-ink">No contracts matched your search</h3>
@@ -304,10 +314,15 @@ export default function ContractsHubPage() {
                             <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
                             {lang === "en" ? "Active Contract" : "চলতি কন্ট্রাক্ট"}
                           </span>
-                        ) : (
+                        ) : contract.stage === "COMPLETED" ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">
                             <CheckCircle2 className="w-3.5 h-3.5 text-plum" />
-                            {lang === "en" ? "Fully Completed & Settled" : "সম্পূর্ণ পরিশোধিত"}
+                            {lang === "en" ? "Completed" : "সম্পন্ন"}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink-2">
+                            {contract.stage === "PENDING_ACCEPTANCE" ? "Awaiting acceptance"
+                              : contract.stage === "DISPUTED" ? "Disputed" : "Terminated"}
                           </span>
                         )}
                       </div>

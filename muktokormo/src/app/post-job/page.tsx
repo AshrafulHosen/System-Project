@@ -17,6 +17,8 @@ export default function PostJobPage() {
     } else if (role === "freelancer") {
       // Freelancers can't post jobs
       router.replace("/dashboard/freelancer");
+    } else if (role === "admin") {
+      router.replace("/dashboard/admin");
     }
   }, [loading, role, router]);
 

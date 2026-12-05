@@ -190,7 +190,7 @@ export default function HeroFlowStudio({ en }: { en: boolean }) {
               <div className="min-w-0">
                 <p className="mk-eyebrow text-ink-4">MK-CTR · Web &amp; App</p>
                 <p className="mt-2 text-[16px] sm:text-[17px] font-semibold tracking-[-0.025em] leading-snug">
-                  {en ? "Bilingual storefront with bKash checkout" : "বিকাশ চেকআউটসহ দ্বিভাষিক অনলাইন স্টোর"}
+                  {en ? "Client-funded escrow for freelancer payments" : "ফ্রিল্যান্সারের পারিশ্রমিকের জন্য ক্লায়েন্টের অর্থায়নে এসক্রো"}
                 </p>
               </div>
               <div className="text-right shrink-0">

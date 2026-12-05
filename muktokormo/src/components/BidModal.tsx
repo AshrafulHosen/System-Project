@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Job, ProposalSubmission, BidMilestone } from "@/types";
+import { Job, JobBid, ProposalSubmission, BidMilestone } from "@/types";
 import {
   X,
   Send,
@@ -13,20 +13,21 @@ import {
   Layers,
   Plus,
   Trash2,
-  Link as LinkIcon,
   TrendingDown,
   TrendingUp,
   Check,
 } from "lucide-react";
 import useEscapeKey from "@/lib/hooks/useEscapeKey";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
+import { calculateContractFeeBreakdown, roundBdt } from "@/lib/payments/constants";
 import ProposalAssistant from "@/components/ai/ProposalAssistant";
 
 interface BidModalProps {
   job: Job | null;
   isOpen: boolean;
   onClose: () => void;
-  onSubmitBid: (submission: ProposalSubmission) => void;
+  onSubmitBid: (submission: ProposalSubmission) => Promise<string | null>;
+  initialBid?: JobBid;
   lang: "en" | "bn";
 }
 
@@ -35,6 +36,7 @@ export default function BidModal({
   isOpen,
   onClose,
   onSubmitBid,
+  initialBid,
   lang,
 }: BidModalProps) {
   useEscapeKey(isOpen, onClose);
@@ -45,12 +47,13 @@ export default function BidModal({
   const [formError, setFormError] = useState<string | null>(null);
 
   // Bidding Terms (initialized from the selected job; component is keyed by job id)
-  const [bidAmount, setBidAmount] = useState<number>(job?.budgetBdt || 25000);
-  const [deliveryDays, setDeliveryDays] = useState<number>(job?.deadlineDays || 10);
-  const [biddingType, setBiddingType] = useState<"PROJECT" | "MILESTONES">("PROJECT");
+  const [bidAmount, setBidAmount] = useState<number>(initialBid?.bidAmountBdt ?? (job?.budgetBdt || 25000));
+  const [deliveryDays, setDeliveryDays] = useState<number>(initialBid?.deliveryDays ?? (job?.deadlineDays || 10));
+  const [biddingType, setBiddingType] = useState<"PROJECT" | "MILESTONES">(initialBid?.biddingType ?? "PROJECT");
 
   // Milestones
   const [milestones, setMilestones] = useState<BidMilestone[]>(() => {
+    if (initialBid?.milestones?.length) return initialBid.milestones;
     const half = Math.round((job?.budgetBdt || 25000) * 0.5);
     const halfDays = Math.max(2, Math.round((job?.deadlineDays || 10) * 0.5));
     return [
@@ -59,25 +62,21 @@ export default function BidModal({
     ];
   });
 
-  // Payment method
-  const [payoutMethod, setPayoutMethod] = useState<"BKASH" | "NAGAD" | "ROCKET" | "BANK">("BKASH");
-  const [payoutAccount, setPayoutAccount] = useState("");
-
-  // Pitch & Portfolio
-  // Starts empty: the freelancer writes it, or drafts it with the AI assistant.
-  const [coverLetter, setCoverLetter] = useState("");
-  const [portfolioLink, setPortfolioLink] = useState("");
+  const [coverLetter, setCoverLetter] = useState(initialBid?.coverLetter ?? "");
+  const [portfolioLink, setPortfolioLink] = useState(initialBid?.portfolioLinks?.join("\n") ?? "");
+  const [relevantSkills, setRelevantSkills] = useState(initialBid?.relevantSkills?.join(", ") ?? "");
+  const [answers, setAnswers] = useState(initialBid?.screeningAnswers ?? []);
+  const [saving, setSaving] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (!isOpen || !job) return null;
 
   // Financial calculations
-  const platformFee = Math.round(bidAmount * 0.07);
-  const netEarnings = bidAmount - platformFee;
+  const { platformFeeAmount: platformFee, freelancerPayableAmount: netEarnings } = calculateContractFeeBreakdown(bidAmount);
 
   // Milestone sum check
   const totalMilestonesAmount = milestones.reduce((sum, m) => sum + (m.amountBdt || 0), 0);
-  const isMilestoneMismatched = biddingType === "MILESTONES" && totalMilestonesAmount !== bidAmount;
+  const isMilestoneMismatched = biddingType === "MILESTONES" && roundBdt(totalMilestonesAmount) !== roundBdt(bidAmount);
 
   // Comparison against client budget
   const budgetDiff = bidAmount - job.budgetBdt;
@@ -110,27 +109,23 @@ export default function BidModal({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    const account = payoutAccount.replace(/[\s-]/g, "");
-    const mobileOk = /^(?:\+?88)?01[3-9]\d{8}$/.test(account);
-    if (payoutMethod === "BANK" ? !/^[A-Za-z0-9]{6,24}$/.test(account) : !mobileOk) {
-      setFormError(
-        payoutMethod === "BANK"
-          ? "Enter a valid bank account number (6–24 letters or digits)."
-          : `Enter your ${payoutMethod.toLowerCase()} mobile number, e.g. 01XXXXXXXXX.`
-      );
+    if (saving) return;
+    if (coverLetter.trim().length < 20) {
+      setFormError("Write a cover letter of at least 20 characters.");
       return;
     }
-    if (coverLetter.trim().length < 50) {
-      setFormError("Write a cover letter of at least 50 characters, or draft one with the AI assistant.");
+    const links = portfolioLink.split(/\r?\n/).map((link) => link.trim()).filter(Boolean);
+    const skills = [...new Set(relevantSkills.split(",").map((skill) => skill.trim()).filter(Boolean))];
+    if (links.length > 5 || links.some((link) => !/^https?:\/\/[^\s]+$/i.test(link))) {
+      setFormError("Enter up to five HTTP or HTTPS portfolio links, one per line.");
       return;
     }
-    const portfolio = portfolioLink.trim();
-    if (portfolio && !/^https?:\/\//i.test(portfolio)) {
-      setFormError("Portfolio link must start with http:// or https://.");
+    if (isMilestoneMismatched) {
+      setFormError("Milestone amounts must total your bid.");
       return;
     }
 
@@ -144,15 +139,21 @@ export default function BidModal({
       netEarnedBdt: netEarnings,
       deliveryDays,
       coverLetter: coverLetter.trim(),
-      // Stored as the proposal's payout account (see handleSubmitBid on the home page)
-      phone: payoutAccount.replace(/[\s-]/g, ""),
+      phone: "",
       biddingType,
       milestones: biddingType === "MILESTONES" ? milestones : undefined,
-      portfolioLinks: portfolio ? [portfolio] : [],
-      payoutMethod,
+      portfolioLinks: links,
+      relevantSkills: skills,
+      screeningAnswers: job.screeningQuestions?.map((_, index) => answers[index]?.trim() ?? ""),
     };
 
-    onSubmitBid(submission);
+    setSaving(true);
+    const error = await onSubmitBid(submission);
+    setSaving(false);
+    if (error) {
+      setFormError(error);
+      return;
+    }
     setIsSuccess(true);
     setTimeout(() => {
       setIsSuccess(false);
@@ -429,41 +430,12 @@ export default function BidModal({
                 </div>
               </div>
 
-              {/* Payout Channel Selector */}
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-navy">Receiving Wallet:</span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {(["BKASH", "NAGAD", "ROCKET", "BANK"] as const).map((method) => (
-                    <button
-                      key={method}
-                      type="button"
-                      onClick={() => setPayoutMethod(method)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                        payoutMethod === method
-                          ? "bg-navy text-white"
-                          : "bg-white text-ink-2 border border-line-strong hover:bg-canvas"
-                      }`}
-                    >
-                      {method}
-                    </button>
-                  ))}
-                  <input
-                    type="text"
-                    required
-                    aria-label={payoutMethod === "BANK" ? "Bank account number" : `${payoutMethod} mobile number`}
-                    value={payoutAccount}
-                    onChange={(e) => setPayoutAccount(e.target.value)}
-                    placeholder={payoutMethod === "BANK" ? "Account number" : "01XXXXXXXXX"}
-                    className="w-36 px-2.5 py-1 bg-white border border-line-strong rounded-lg text-xs font-mono mk-tabular font-semibold text-ink focus:outline-hidden focus:ring-1 focus:ring-brand"
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Cover letter + AI proposal assistant */}
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label htmlFor="bid-cover-letter" className="text-xs font-semibold text-ink-2">
+                <label htmlFor="job-bid-cover" className="text-xs font-semibold text-ink-2">
                   {lang === "en" ? "Cover letter" : "কভার লেটার"}
                 </label>
                 <span className="text-[11px] text-ink-4 mk-tabular">{coverLetter.trim().length} / 6000</span>
@@ -477,7 +449,7 @@ export default function BidModal({
               />
 
               <textarea
-                id="bid-cover-letter"
+                id="job-bid-cover"
                 rows={8}
                 required
                 maxLength={6000}
@@ -488,25 +460,28 @@ export default function BidModal({
               />
             </div>
 
-            {/* Portfolio Link & Freelancer Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Relevant Portfolio / Demo Link
-                </label>
-                <div className="relative">
-                  <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-3 text-ink-3" />
-                  <input
-                    type="url"
-                    value={portfolioLink}
-                    onChange={(e) => setPortfolioLink(e.target.value)}
-                    placeholder="https://github.com/your-work"
-                    className="w-full pl-9 pr-3 py-2 bg-canvas border border-line-strong rounded-lg text-xs text-ink focus:outline-hidden focus:ring-2 focus:ring-brand focus:bg-white"
-                  />
-                </div>
-              </div>
-
-            </div>
+            <label className="block text-xs font-semibold text-ink-2">
+              Relevant skills (comma separated)
+              <input value={relevantSkills} onChange={(e) => setRelevantSkills(e.target.value)}
+                maxLength={850} className="mt-1 w-full rounded-lg border border-line-strong bg-canvas p-2.5 font-normal" />
+            </label>
+            <label className="block text-xs font-semibold text-ink-2">
+              Portfolio links (one per line, up to five)
+              <textarea value={portfolioLink} onChange={(e) => setPortfolioLink(e.target.value)}
+                rows={2} maxLength={2504} className="mt-1 w-full rounded-lg border border-line-strong bg-canvas p-2.5 font-normal" />
+            </label>
+            {job.screeningQuestions?.map((question, index) => (
+              <label key={index} className="block text-xs font-semibold text-ink-2">
+                {question}
+                <textarea required maxLength={1000} value={answers[index] ?? ""} rows={2}
+                  onChange={(e) => {
+                    const updated = [...answers];
+                    updated[index] = e.target.value;
+                    setAnswers(updated);
+                  }}
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-canvas p-2.5 font-normal" />
+              </label>
+            ))}
 
             {formError && (
               <p role="alert" className="text-[13px] font-medium text-danger-strong">{formError}</p>
@@ -523,11 +498,11 @@ export default function BidModal({
               </button>
 
               <button
-                type="submit"
+                type="submit" disabled={saving}
                 className="flex items-center gap-2 bg-navy hover:bg-brand text-white font-semibold px-7 py-2.5 rounded-lg shadow-xs transition-all text-xs cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{lang === "en" ? "Submit Bid Now" : "বিড জমা দিন"}</span>
+                <span>{saving ? "Saving..." : initialBid ? "Save proposal changes" : "Submit Proposal"}</span>
               </button>
             </div>
 

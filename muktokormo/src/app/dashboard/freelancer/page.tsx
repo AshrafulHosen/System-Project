@@ -60,13 +60,9 @@ import {
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
 import { validPortfolioLinks } from "@/lib/data/freelancer-profile";
 import { createClient } from "@/lib/supabase/client";
-import { fetchOpenJobs } from "@/lib/data/jobs";
-import { fetchMyProposals, submitProposal } from "@/lib/data/proposals";
+import { fetchOpenJobs, searchJobs } from "@/lib/data/jobs";
+import { fetchMyProposals } from "@/lib/data/proposals";
 import { fetchUserContracts } from "@/lib/data/contracts";
-import {
-  DEFAULT_PLATFORM_FEE_PCT,
-  calculateContractFeeBreakdown,
-} from "@/lib/payments/constants";
 import {
   ESCROW_SIMULATION_DISCLAIMER,
   ESCROW_SIMULATION_DISCLAIMER_BN,
@@ -147,8 +143,20 @@ function FreelancerDashboardContent() {
   const [isAvailableForWork, setIsAvailableForWork] = useState<boolean>(true);
   const [updatingAvailability, setUpdatingAvailability] = useState<boolean>(false);
   const [recommendedJobs, setRecommendedJobs] = useState<Job[]>([]);
+  const [workQuery, setWorkQuery] = useState("");
+  const [workPage, setWorkPage] = useState(0);
+  const [workRetry, setWorkRetry] = useState(0);
+  const [workResults, setWorkResults] = useState<{
+    key: string; data?: Awaited<ReturnType<typeof searchJobs>>;
+  }>({ key: "" });
   const [myProposals, setMyProposals] = useState<TrackedProposal[]>([]);
+  const [proposalsError, setProposalsError] = useState(false);
+  const [proposalsRetry, setProposalsRetry] = useState(0);
   const [contracts, setContracts] = useState<WorkspaceContract[]>([]);
+  const workKey = JSON.stringify([workQuery, workPage, workRetry, freelancerId]);
+  const fullJobSearch = activeTab === "find-work";
+  const workLoading = fullJobSearch && workResults.key !== workKey;
+  const visibleJobs = fullJobSearch ? workResults.data?.jobs ?? [] : recommendedJobs;
 
   // Live Supabase Earnings & Escrow Dashboard State
   const [paymentDashboard, setPaymentDashboard] = useState<FreelancerPaymentDashboardPayload | null>(null);
@@ -193,8 +201,8 @@ function FreelancerDashboardContent() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const live = await fetchOpenJobs(supabase);
-      if (!cancelled) setRecommendedJobs(live.slice(0, 3));
+      const live = await fetchOpenJobs(supabase, 3);
+      if (!cancelled) setRecommendedJobs(live);
     })();
     return () => {
       cancelled = true;
@@ -202,16 +210,35 @@ function FreelancerDashboardContent() {
   }, [supabase]);
 
   useEffect(() => {
+    if (!fullJobSearch) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void searchJobs(supabase, {
+        query: workQuery, category: null, skill: "", budget: "ALL", experience: "ALL", jobType: "ALL",
+        status: "open", sort: "NEWEST", saved: false, page: workPage, freelancerId, signal: controller.signal,
+      }).then((data) => {
+        if (!controller.signal.aborted) setWorkResults({ key: workKey, data });
+      }).catch(() => {
+        if (!controller.signal.aborted) setWorkResults({ key: workKey });
+      });
+    }, 220);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [supabase, fullJobSearch, workQuery, workPage, workKey, freelancerId]);
+
+  useEffect(() => {
     if (!freelancerId) return;
     let cancelled = false;
-    (async () => {
-      const live = await fetchMyProposals(supabase, freelancerId);
-      if (!cancelled) setMyProposals(live);
-    })();
+    void fetchMyProposals(supabase, freelancerId).then((live) => {
+      if (cancelled) return;
+      setMyProposals(live);
+      setProposalsError(false);
+    }).catch(() => {
+      if (!cancelled) setProposalsError(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [supabase, freelancerId]);
+  }, [supabase, freelancerId, proposalsRetry]);
 
   useEffect(() => {
     if (!freelancerId && !userId) return;
@@ -372,13 +399,6 @@ function FreelancerDashboardContent() {
   const [withdrawAccount, setWithdrawAccount] = useState("");
   const [withdrawStep, setWithdrawStep] = useState<"FORM" | "PREVIEWED">("FORM");
 
-  // Job proposal fast modal
-  const [selectedJobToApply, setSelectedJobToApply] = useState<Job | null>(null);
-  const [applyBidAmount, setApplyBidAmount] = useState<number>(15000);
-  const [applyDays, setApplyDays] = useState<number>(5);
-  const [applyCoverNote, setApplyCoverNote] = useState<string>("I have extensive Next.js and API integration experience with SSLCOMMERZ and local payment workflows.");
-  const [applySuccess, setApplySuccess] = useState(false);
-
   // Strict Supabase-derived earnings & contract metrics
   const earningsSummary = paymentDashboard?.summary;
   const totalEarningsBdt = earningsSummary?.totalEarningsBdt ?? contracts.reduce((s, c) => s + (c.releasedBdt || 0), 0);
@@ -431,38 +451,6 @@ function FreelancerDashboardContent() {
   const handlePreviewSimulatedPayout = () => {
     if (clampedPreviewAmount <= 0 || availableEarningsSimulatedBdt <= 0) return;
     setWithdrawStep("PREVIEWED");
-  };
-
-  const handleApplyToJob = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedJobToApply) return;
-
-    if (freelancerId) {
-      const breakdown = calculateContractFeeBreakdown(
-        applyBidAmount,
-        DEFAULT_PLATFORM_FEE_PCT
-      );
-      await submitProposal(supabase, {
-        jobId: selectedJobToApply.id,
-        freelancerId,
-        bidAmountBdt: breakdown.grossAmount,
-        platformFeeBdt: breakdown.platformFeeAmount,
-        netEarnedBdt: breakdown.freelancerPayableAmount,
-        deliveryDays: applyDays,
-        biddingType: "PROJECT",
-        coverLetter: applyCoverNote,
-        payoutMethod: "BKASH",
-        payoutAccount: "",
-      });
-      const refreshed = await fetchMyProposals(supabase, freelancerId);
-      setMyProposals(refreshed);
-    }
-
-    setApplySuccess(true);
-    setTimeout(() => {
-      setSelectedJobToApply(null);
-      setApplySuccess(false);
-    }, 1500);
   };
 
   return (
@@ -724,12 +712,12 @@ function FreelancerDashboardContent() {
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5" id="find-work">
             <div>
               <SectionHeading
-                title="Recommended for you"
-                titleBn="আপনার জন্য প্রস্তাবিত কাজ"
-                subtitle="Jobs matching your Next.js, API & mobile skills"
-                subtitleBn="আপনার দক্ষতার সাথে মেলে এমন কাজসমূহ"
+                title={fullJobSearch ? "Find work" : "Recent projects"}
+                titleBn={fullJobSearch ? "কাজ খুঁজুন" : "সাম্প্রতিক প্রকল্প"}
+                subtitle="Projects accepting proposals"
+                subtitleBn="যেসব প্রকল্পে আবেদন করা যাবে"
                 lang={lang}
-                action={
+                action={!fullJobSearch ? (
                   <button
                     onClick={() => setActiveTab("find-work")}
                     className="text-[11px] font-semibold text-brand hover:underline flex items-center gap-1 cursor-pointer"
@@ -737,17 +725,28 @@ function FreelancerDashboardContent() {
                     <span>{lang === "en" ? "Browse All Jobs" : "মার্কেটপ্লেস দেখুন"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                }
+                ) : undefined}
               />
+              {fullJobSearch && (
+                <input aria-label="Search available projects" type="search" maxLength={120}
+                  placeholder={lang === "en" ? "Search available projects" : "প্রকল্প খুঁজুন"}
+                  value={workQuery} onChange={(event) => { setWorkQuery(event.target.value); setWorkPage(0); }}
+                  className="mb-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" />
+              )}
               <div className="space-y-2.5">
-                {recommendedJobs.length === 0 ? (
+                {workLoading ? <p role="status" className="p-4 text-sm text-ink-3">Loading projects…</p>
+                : fullJobSearch && !workResults.data ? (
+                  <p role="alert" className="p-4 text-sm text-danger">Could not load projects.{" "}
+                    <button type="button" className="underline" onClick={() => setWorkRetry((value) => value + 1)}>Retry</button>
+                  </p>
+                ) : visibleJobs.length === 0 ? (
                   <div className="bg-white border border-line rounded-xl p-8 text-center">
                     <Search className="w-8 h-8 text-ink-4 mx-auto mb-3" />
                     <p className="text-xs font-semibold text-ink-3">
-                      {lang === "en" ? "No open jobs yet. Check back soon!" : "এখনো কোনো কাজ নেই, শীঘ্রই যোগ হবে!"}
+                      {lang === "en" ? "No matching open projects." : "মিলে যাওয়া কোনো প্রকল্প পাওয়া যায়নি।"}
                     </p>
                   </div>
-                ) : recommendedJobs.map((job) => (
+                ) : visibleJobs.map((job) => (
                   <div
                     key={job.id}
                     className="bg-white border border-line rounded-xl p-4 shadow-xs hover:border-brand/40 transition-all"
@@ -781,19 +780,28 @@ function FreelancerDashboardContent() {
                       </div>
 
                       <button
-                        onClick={() => {
-                          setSelectedJobToApply(job);
-                          setApplyBidAmount(job.budgetBdt);
-                          setApplyDays(job.deadlineDays);
-                        }}
+                        onClick={() => router.push(`/jobs/${job.id}`)}
                         className="shrink-0 px-3.5 py-2 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                       >
-                        {lang === "en" ? "Quick Bid" : "বিড করুন"}
+                        {fullJobSearch && workResults.data?.applied.has(job.id)
+                          ? (lang === "en" ? "View application" : "আবেদন দেখুন")
+                          : (lang === "en" ? "View project" : "প্রকল্প দেখুন")}
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
+              {fullJobSearch && (workPage > 0 || workResults.data?.hasNext) && (
+                <nav aria-label="Available project pages" className="mt-4 flex items-center justify-between text-sm">
+                  <button type="button" disabled={workPage === 0 || workLoading}
+                    className="rounded border border-line px-3 py-1.5 disabled:opacity-40"
+                    onClick={() => setWorkPage((value) => value - 1)}>Previous</button>
+                  <span>Page {workPage + 1}</span>
+                  <button type="button" disabled={!workResults.data?.hasNext || workLoading}
+                    className="rounded border border-line px-3 py-1.5 disabled:opacity-40"
+                    onClick={() => setWorkPage((value) => value + 1)}>Next</button>
+                </nav>
+              )}
             </div>
 
             <div className="space-y-5">
@@ -847,14 +855,20 @@ function FreelancerDashboardContent() {
                 </button>
               }
             />
-            <ProposalTracker
+            {proposalsError && (
+              <p role="alert" className="text-sm text-danger">
+                Could not load your proposals.{" "}
+                <button type="button" className="underline" onClick={() => setProposalsRetry((value) => value + 1)}>Retry</button>
+              </p>
+            )}
+            {(!proposalsError || myProposals.length > 0) && <ProposalTracker
               proposals={myProposals}
               lang={lang}
               onOpenChat={(id) => {
                 setSelectedMessageThreadId(id);
                 setActiveTab("messages");
               }}
-            />
+            />}
           </div>
         )}
 
@@ -1974,117 +1988,6 @@ function FreelancerDashboardContent() {
       )}
 
       {/* Quick Job Bid Modal */}
-      {selectedJobToApply && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/55 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedJobToApply(null)}
-        >
-          <div
-            className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-line space-y-4 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-semibold text-ink-3 uppercase tracking-wide">
-                  {selectedJobToApply.category}
-                </span>
-                <h3 className="text-sm font-semibold text-ink">
-                  {lang === "en" ? selectedJobToApply.title : (selectedJobToApply.titleBn || selectedJobToApply.title)}
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedJobToApply(null)}
-                className="p-1 rounded-full text-ink-4 hover:text-ink cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {applySuccess ? (
-              <div className="py-6 text-center space-y-2">
-                <CheckCircle2 className="w-10 h-10 text-brand mx-auto" />
-                <h4 className="text-sm font-semibold text-ink">Proposal Submitted!</h4>
-                <p className="text-xs text-ink-3">Client will be notified of your competitive proposal.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleApplyToJob} className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[11px] font-semibold text-ink block mb-1">Your Bid (BDT)</label>
-                    <input
-                      type="number"
-                      value={applyBidAmount}
-                      onChange={(e) => setApplyBidAmount(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-xs font-mono mk-tabular font-semibold border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-ink block mb-1">Delivery Time (Days)</label>
-                    <input
-                      type="number"
-                      value={applyDays}
-                      onChange={(e) => setApplyDays(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-xs font-mono mk-tabular font-semibold border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {(() => {
-                  const preview = calculateContractFeeBreakdown(
-                    applyBidAmount,
-                    DEFAULT_PLATFORM_FEE_PCT
-                  );
-                  return (
-                    <div className="p-3 rounded-lg bg-canvas border border-line text-[11px] flex items-center justify-between">
-                      <span className="text-ink-3">
-                        Platform commission (<span className="font-mono mk-tabular">{preview.platformFeePct}%</span>):{" "}
-                        <strong className="font-mono mk-tabular text-ink">
-                          {formatBdt(preview.platformFeeAmount)}
-                        </strong>
-                      </span>
-                      <span className="text-navy font-semibold font-mono mk-tabular">
-                        Net Payable: {formatBdt(preview.freelancerPayableAmount)}
-                      </span>
-                    </div>
-                  );
-                })()}
-
-                <div>
-                  <label className="text-[11px] font-semibold text-ink block mb-1">Proposal Pitch</label>
-                  <textarea
-                    rows={3}
-                    value={applyCoverNote}
-                    onChange={(e) => setApplyCoverNote(e.target.value)}
-                    className="w-full p-2.5 text-xs border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand"
-                    required
-                  />
-                </div>
-
-                <div className="pt-2 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJobToApply(null)}
-                    className="px-4 py-2 rounded-lg border border-line-strong text-xs font-semibold text-ink-2 hover:bg-canvas cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-lg bg-navy text-white text-xs font-semibold shadow-xs hover:bg-brand cursor-pointer"
-                  >
-                    Submit Proposal
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Payment Details Modal */}
       <PaymentDetailModal
         payment={selectedPayment}

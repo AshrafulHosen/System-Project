@@ -11,10 +11,8 @@ import {
   ShieldCheck,
   Star,
   CheckCircle2,
-  X,
   Wallet,
   ChevronRight,
-  RefreshCw,
   Users,
   MessageSquare,
   Lock,
@@ -22,15 +20,15 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
-import { fetchOpenJobs, fetchJobById } from "@/lib/data/jobs";
-import { fetchProposalsForJob, submitProposal, updateProposalStatus } from "@/lib/data/proposals";
-import ProposalAssistant from "@/components/ai/ProposalAssistant";
-import { createContractFromProposal } from "@/lib/data/contracts";
+import { dhakaDate, fetchOpenJobs, fetchJobById } from "@/lib/data/jobs";
+import { acceptProposal, fetchProposalsForJob, submitProposal, updateProposalStatus, withdrawProposal } from "@/lib/data/proposals";
+import BidModal from "@/components/BidModal";
 import { formatBdt } from "@/lib/format";
-import { PLATFORM_FEE_PCT } from "@/lib/data/mappers";
+import { validPortfolioLinks } from "@/lib/data/freelancer-profile";
 import type { Job, JobBid } from "@/types";
 import Logo from "@/components/Logo";
 import ProjectFiles from "@/components/projects/ProjectFiles";
+import ProjectListingActions from "@/components/projects/ProjectListingActions";
 
 /* ─── Helpers ─────────────────────────────────────────────── */
 function StatusBadge({ status }: { status: JobBid["status"] }) {
@@ -39,144 +37,13 @@ function StatusBadge({ status }: { status: JobBid["status"] }) {
     SHORTLISTED: { label: "Shortlisted", cls: "bg-accent-soft text-accent border border-accent/25" },
     ACCEPTED:    { label: "Accepted",    cls: "bg-brand-soft text-navy border border-brand/25" },
     REJECTED:    { label: "Rejected",    cls: "bg-danger-soft text-danger border border-danger/20" },
+    WITHDRAWN: { label: "Withdrawn", cls: "bg-subtle text-ink-2 border border-line" },
+    EXPIRED: { label: "Expired", cls: "bg-subtle text-ink-2 border border-line" },
   };
   const { label, cls } = map[status] ?? map.PENDING;
   return <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${cls}`}>{label}</span>;
 }
 
-/* ─── Bid Modal (Freelancer) ──────────────────────────────── */
-function BidModal({
-  job,
-  freelancerId,
-  onClose,
-  onSuccess,
-}: {
-  job: Job;
-  freelancerId: string;
-  onClose: () => void;
-  onSuccess: () => void;
-}) {
-  const supabase = useMemo(() => createClient(), []);
-  const [bidAmount, setBidAmount] = useState(job.budgetBdt);
-  const [days, setDays] = useState(job.deadlineDays);
-  const [cover, setCover] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-
-  const fee = Math.round(bidAmount * PLATFORM_FEE_PCT);
-  const net = bidAmount - fee;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!freelancerId) {
-      setErr("Freelancer profile not found. Please log in as a freelancer to submit a bid.");
-      return;
-    }
-    if (cover.trim().length < 20) { setErr("Cover letter must be at least 20 characters."); return; }
-    setLoading(true); setErr(null);
-    const result = await submitProposal(supabase, {
-      jobId: job.id, freelancerId, bidAmountBdt: bidAmount,
-      platformFeeBdt: fee, netEarnedBdt: net, deliveryDays: days,
-      biddingType: "PROJECT", coverLetter: cover,
-      payoutMethod: "BKASH", payoutAccount: "",
-    });
-    setLoading(false);
-    if (!result) { setErr("Failed to submit proposal. You may have already placed a bid on this job."); return; }
-    setDone(true);
-    setTimeout(() => { onClose(); onSuccess(); }, 1600);
-  };
-
-  return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-ink/55 backdrop-blur-xs flex items-center justify-center p-4"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-line-strong space-y-5 animate-in fade-in zoom-in-95 duration-150"
-      >
-        {done ? (
-          <div className="py-8 text-center space-y-3">
-            <div className="w-14 h-14 rounded-full bg-brand-soft text-brand border border-brand/20 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-            <h3 className="text-base font-semibold text-ink">Proposal Submitted</h3>
-            <p className="text-xs text-ink-3">The client will review your bid shortly.</p>
-          </div>
-        ) : (
-          <>
-            <div className="flex items-center justify-between pb-3 border-b border-line">
-              <div className="min-w-0 pr-3">
-                <span className="mk-eyebrow text-brand block mb-0.5">
-                  Submit Proposal
-                </span>
-                <h3 className="text-sm font-semibold text-ink truncate">{job.title}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-subtle transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Bid amount */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-ink-2 block mb-1">Your Bid (BDT)</label>
-                  <input type="number" min={1000} step={500} value={bidAmount}
-                    onChange={e => setBidAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm font-mono mk-tabular font-semibold text-ink bg-canvas border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white" />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-ink-2 block mb-1">Delivery (days)</label>
-                  <input type="number" min={1} max={365} value={days}
-                    onChange={e => setDays(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm font-mono mk-tabular font-semibold text-ink bg-canvas border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white" />
-                </div>
-              </div>
-
-              {/* Fee breakdown */}
-              <div className="bg-canvas border border-line rounded-lg p-3.5 text-xs space-y-1.5">
-                <div className="flex justify-between text-ink-3">
-                  <span>Platform fee (7%):</span>
-                  <span className="font-mono mk-tabular font-semibold text-danger">-{formatBdt(fee)}</span>
-                </div>
-                <div className="flex justify-between font-semibold text-navy pt-1.5 border-t border-line">
-                  <span>You&apos;ll receive (Net):</span>
-                  <span className="font-mono mk-tabular">{formatBdt(net)}</span>
-                </div>
-              </div>
-
-              {/* Cover letter */}
-              <div>
-                <label htmlFor="job-bid-cover" className="text-xs font-semibold text-ink-2 block mb-1">Cover Letter</label>
-                <ProposalAssistant jobId={job.id} currentDraft={cover} onApply={setCover} lang="en" />
-                <textarea id="job-bid-cover" rows={7} maxLength={6000} value={cover} onChange={e => setCover(e.target.value)}
-                  placeholder="Explain why you're the best fit for this job..."
-                  className="w-full px-3 py-2.5 text-xs text-ink bg-canvas border border-line-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white resize-none" />
-                <p className="text-[10px] font-mono mk-tabular text-ink-4 mt-1">{cover.length} chars (min 20)</p>
-              </div>
-
-              {err && <p className="text-xs text-danger bg-danger-soft border border-danger/20 rounded-lg px-3 py-2 font-semibold">{err}</p>}
-
-              <button type="submit" disabled={loading}
-                className="w-full py-3 rounded-lg bg-navy hover:bg-brand disabled:opacity-50 text-white font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
-                {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                <span>{loading ? "Submitting..." : "Submit Proposal"}</span>
-              </button>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Page ───────────────────────────────────────────── */
 export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -187,28 +54,39 @@ export default function JobDetailPage() {
   const [relatedJobs, setRelatedJobs] = useState<Job[]>([]);
   const [proposals, setProposals] = useState<JobBid[]>([]);
   const [jobLoading, setJobLoading] = useState(true);
+  const [loadedJobId, setLoadedJobId] = useState<string | null>(null);
+  const [jobError, setJobError] = useState(false);
+  const [jobRetry, setJobRetry] = useState(0);
+  const [proposalRetry, setProposalRetry] = useState(0);
+  const [proposalLoad, setProposalLoad] = useState<{ key: string; error: boolean }>({ key: "", error: false });
   const [bidModalOpen, setBidModalOpen] = useState(false);
   const [myBid, setMyBid] = useState<JobBid | null>(null);
+  const [proposalNotice, setProposalNotice] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const isOwner = role === "client" && Boolean(clientId) && job?.id === id && job.clientId === clientId;
+  const isFreelancer = role === "freelancer";
+  const canReadProposals = isOwner || Boolean(freelancerId);
+  const proposalKey = JSON.stringify([id, clientId, freelancerId, proposalRetry]);
+  const proposalsLoading = canReadProposals && proposalLoad.key !== proposalKey;
+  const proposalsError = proposalLoad.key === proposalKey && proposalLoad.error;
 
   // Load job
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setJobLoading(true);
-      const direct = await fetchJobById(supabase, id);
-      if (!cancelled && direct) {
-        setJob(direct);
+    void fetchJobById(supabase, id).then((direct) => {
+      if (cancelled) return;
+      setJob(direct);
+      setJobError(false);
+    }).catch(() => {
+      if (!cancelled) setJobError(true);
+    }).finally(() => {
+      if (!cancelled) {
+        setLoadedJobId(id);
         setJobLoading(false);
-        return;
       }
-      const all = await fetchOpenJobs(supabase);
-      // Also fetch closed jobs for clients viewing their own
-      const found = all.find(j => j.id === id) ?? null;
-      if (!cancelled) { setJob(found); setJobLoading(false); }
-    })();
+    });
     return () => { cancelled = true; };
-  }, [supabase, id]);
+  }, [supabase, id, jobRetry]);
 
   // Load up to 3 related open jobs
   useEffect(() => {
@@ -227,37 +105,49 @@ export default function JobDetailPage() {
 
   // Load proposals (for client owner) or check my bid (for freelancer)
   useEffect(() => {
-    if (userLoading || !id) return;
+    if (userLoading || !id || !canReadProposals) return;
     let cancelled = false;
-    (async () => {
-      const bids = await fetchProposalsForJob(supabase, id);
+    void fetchProposalsForJob(supabase, id).then((bids) => {
       if (cancelled) return;
       setProposals(bids);
-      if (freelancerId) {
-        setMyBid(bids.find(b => b.freelancerId === freelancerId) ?? null);
-      }
-    })();
+      setMyBid(freelancerId ? bids.find((bid) => bid.freelancerId === freelancerId) ?? null : null);
+      setProposalLoad({ key: proposalKey, error: false });
+    }).catch(() => {
+      if (!cancelled) setProposalLoad({ key: proposalKey, error: true });
+    });
     return () => { cancelled = true; };
-  }, [supabase, id, freelancerId, userLoading]);
+  }, [supabase, id, freelancerId, userLoading, canReadProposals, proposalKey]);
 
   const handleUpdateStatus = async (proposalId: string, status: JobBid["status"]) => {
     setUpdatingId(proposalId);
-    const updated = await updateProposalStatus(supabase, proposalId, status);
-    if (updated && status === "ACCEPTED") {
-      try {
-        await createContractFromProposal(supabase, proposalId);
-      } catch (err) {
-        console.error("Failed to create contract on bid acceptance:", err);
-      }
+    setProposalNotice(null);
+    if (status === "ACCEPTED") {
+      const result = await acceptProposal(proposalId);
+      if (result.contractId) router.push(`/contracts/${result.contractId}`);
+      else setProposalNotice(result.error ?? "Unable to award the project.");
+    } else if ((status === "PENDING" || status === "SHORTLISTED" || status === "REJECTED")
+      && await updateProposalStatus(proposalId, status)) {
+      setProposalRetry((value) => value + 1);
+    } else {
+      setProposalNotice("Unable to update this proposal.");
     }
-    const refreshed = await fetchProposalsForJob(supabase, id);
-    setProposals(refreshed);
+    setUpdatingId(null);
+  };
+
+  const handleWithdraw = async (proposalId: string) => {
+    setUpdatingId(proposalId);
+    const withdrawn = await withdrawProposal(proposalId);
+    if (withdrawn) {
+      setMyBid((bid) => bid ? { ...bid, status: "WITHDRAWN" } : null);
+      setProposalRetry((value) => value + 1);
+    }
+    setProposalNotice(withdrawn ? "Proposal withdrawn." : "Unable to withdraw this proposal.");
     setUpdatingId(null);
   };
 
   const backHref = role === "client" ? "/dashboard/client" : "/dashboard/freelancer";
 
-  if (jobLoading || userLoading) {
+  if (jobLoading || userLoading || loadedJobId !== id) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="w-8 h-8 rounded-full border-4 border-brand border-t-transparent animate-spin" />
@@ -265,13 +155,19 @@ export default function JobDetailPage() {
     );
   }
 
-  if (!job) {
+  if (!job || jobError) {
     return (
       <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-4 px-4 text-center">
         <div className="w-12 h-12 rounded-xl bg-subtle border border-line flex items-center justify-center">
           <Briefcase className="w-6 h-6 text-ink-3" />
         </div>
-        <p className="text-sm font-semibold text-ink-2">Job not found.</p>
+        <p role={jobError ? "alert" : undefined} className="text-sm font-semibold text-ink-2">
+          {jobError ? "Could not load this project." : "Job not found."}
+        </p>
+        {jobError && <button type="button" className="text-sm font-semibold text-brand underline" onClick={() => {
+          setJobLoading(true);
+          setJobRetry((value) => value + 1);
+        }}>Retry</button>}
         <Link href={backHref} className="text-xs font-semibold text-brand hover:text-navy hover:underline">
           ← Back to dashboard
         </Link>
@@ -279,9 +175,10 @@ export default function JobDetailPage() {
     );
   }
 
-  const isOwner = role === "client" && (!job.clientId || !clientId || job.clientId === clientId);
-  const isFreelancer = role === "freelancer";
   const alreadyBid = !!myBid;
+
+  const canApply = !proposalsLoading && !proposalsError && job.listingStatus === "open"
+    && (!job.applicationDeadline || job.applicationDeadline >= dhakaDate());
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -297,7 +194,7 @@ export default function JobDetailPage() {
             <Link href="/" className="shrink-0"><Logo size="sm" /></Link>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {isFreelancer && !alreadyBid && (
+            {isFreelancer && canApply && !alreadyBid && (
               <button onClick={() => setBidModalOpen(true)}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold shadow-xs transition-all cursor-pointer">
                 <Send className="w-3.5 h-3.5" />
@@ -348,12 +245,12 @@ export default function JobDetailPage() {
                 job.status === "OPEN"
                   ? "bg-brand-soft text-navy border-brand/25"
                   : "bg-subtle text-ink-3 border-line"
-              }`}>{job.status}</span>
+              }`}>{job.listingStatus?.replaceAll("_", " ") ?? job.status}</span>
             </div>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2.5 mt-5 pt-4 border-t border-line text-xs text-ink-3">
               <span className="flex items-center gap-1.5 font-mono mk-tabular font-semibold text-ink">
-                <Wallet className="w-3.5 h-3.5 text-brand" />{formatBdt(job.budgetBdt)}
+                <Wallet className="w-3.5 h-3.5 text-brand" />{job.budgetMinBdt && job.budgetMinBdt !== job.budgetMaxBdt ? `${formatBdt(job.budgetMinBdt)} ? ${formatBdt(job.budgetBdt)}` : formatBdt(job.budgetBdt)}
               </span>
               <span className="flex items-center gap-1.5 font-mono mk-tabular">
                 <Clock className="w-3.5 h-3.5 text-ink-3" />{job.deadlineDays} days delivery
@@ -373,12 +270,18 @@ export default function JobDetailPage() {
                 </span>
               )}
             </div>
+            {isOwner && <ProjectListingActions id={job.id} status={job.listingStatus ?? ""} onChange={() => {
+              setJobRetry((value) => value + 1);
+            }} />}
           </div>
 
           {/* Description */}
           <div className="bg-white border border-line rounded-xl p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-semibold text-ink">Job Description</h2>
             <p className="text-sm text-ink-2 leading-relaxed whitespace-pre-wrap">{job.description}</p>
+            {job.additionalRequirements && <div className="text-sm text-ink-2 whitespace-pre-wrap"><strong>Additional requirements</strong><p>{job.additionalRequirements}</p></div>}
+            {job.applicationDeadline && <p className="text-xs">Apply by {job.applicationDeadline} (Dhaka time)</p>}
+            {job.deliveryDeadline && <p className="text-xs">Delivery deadline {job.deliveryDeadline}</p>}
             {job.descriptionBn && (
               <p className="text-sm text-ink-3 leading-relaxed whitespace-pre-wrap border-t border-line pt-4">{job.descriptionBn}</p>
             )}
@@ -399,23 +302,26 @@ export default function JobDetailPage() {
             </div>
           )}
 
-          {/* ── Proposals section (visible to both roles) ── */}
-          <div className="bg-white border border-line rounded-xl p-6 shadow-xs space-y-4">
+          {canReadProposals && <div className="bg-white border border-line rounded-xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
                 <Users className="w-4 h-4 text-brand" />
                 <span>
-                  {isOwner ? "Proposals Received" : "Competing Proposals"}
+                  {isOwner ? "Proposals Received" : "Your proposal"}
                   {" "}
                   <span className="font-mono mk-tabular text-ink-3">({proposals.length})</span>
                 </span>
               </h2>
             </div>
 
-            {proposals.length === 0 ? (
+            {proposalsLoading ? <p role="status" className="text-sm text-ink-3">Loading proposals…</p>
+              : proposalsError ? <p role="alert" className="text-sm text-danger">
+                Could not load proposals.{" "}
+                <button type="button" className="underline" onClick={() => setProposalRetry((value) => value + 1)}>Retry</button>
+              </p> : proposals.length === 0 ? (
               <div className="py-8 text-center bg-canvas border border-dashed border-line-strong rounded-lg">
                 <Send className="w-7 h-7 text-ink-4 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-ink-2">No proposals yet. Be the first to bid!</p>
+                <p className="text-xs font-semibold text-ink-2">{isOwner ? "No proposals received." : "You have no proposal for this project."}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -445,7 +351,19 @@ export default function JobDetailPage() {
                           </p>
                           {/* Show cover letter only to client */}
                           {isOwner && (
-                            <p className="text-xs text-ink-2 mt-2 line-clamp-2 italic">&quot;{bid.coverLetter}&quot;</p>
+                            <details className="mt-2 space-y-2 text-xs text-ink-2">
+                              <summary className="cursor-pointer font-semibold">Read proposal</summary>
+                              <p className="whitespace-pre-wrap break-words">{bid.coverLetter}</p>
+                              {bid.relevantSkills?.length ? <p>Skills: {bid.relevantSkills.join(", ")}</p> : null}
+                              {validPortfolioLinks(bid.portfolioLinks ?? []).map((url) => (
+                                <a href={url} target="_blank" rel="noreferrer" key={url} className="block break-all text-brand underline">{url}</a>
+                              ))}
+                              {bid.screeningAnswers?.map((answer, index) => (
+                                <div key={index}><p className="font-semibold">{job.screeningQuestions?.[index] ?? `Question ${index + 1}`}</p>
+                                  <p className="whitespace-pre-wrap break-words">{answer}</p></div>
+                              ))}
+                              {bid.milestones?.map((item) => <p key={item.id}>{item.title} · {formatBdt(item.amountBdt)} · {item.deliveryDays} days</p>)}
+                            </details>
                           )}
                           {/* Show own cover to freelancer */}
                           {isFreelancer && bid.freelancerId === freelancerId && (
@@ -483,6 +401,8 @@ export default function JobDetailPage() {
                     )}
                     {isOwner && bid.status === "SHORTLISTED" && (
                       <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-accent/20">
+                        <button type="button" disabled={updatingId === bid.id} onClick={() => handleUpdateStatus(bid.id, "PENDING")}
+                          className="rounded-lg border border-line px-3 py-1.5 text-[10px] font-semibold">Remove shortlist</button>
                         <button disabled={updatingId === bid.id}
                           onClick={() => handleUpdateStatus(bid.id, "ACCEPTED")}
                           className="px-3 py-1.5 rounded-lg bg-navy hover:bg-brand text-white text-[10px] font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1">
@@ -529,7 +449,7 @@ export default function JobDetailPage() {
                                 Chat with Client
                               </Link>
                               <Link
-                                href={`/messages?contractId=${bid.id}&partnerId=${job.clientId || ""}&partnerName=${encodeURIComponent(job.clientName || "Client")}&partnerRole=client&subject=${encodeURIComponent(job.title)}`}
+                                href={`/messages?contractId=ctr-${bid.id}`}
                                 className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-brand-soft text-ink-2 hover:text-navy text-[10px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
                               >
                                 <span>Full Messenger</span>
@@ -549,7 +469,7 @@ export default function JobDetailPage() {
                 ))}
               </div>
             )}
-          </div>
+          </div>}
 
           {/* ── Related Jobs section ── */}
           {relatedJobs.length > 0 && (
@@ -557,7 +477,7 @@ export default function JobDetailPage() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-ink">Related Open Jobs</h2>
                 <Link
-                  href="/#jobs"
+                  href="/#jobs-section"
                   className="text-[11px] font-semibold text-brand hover:text-navy flex items-center gap-0.5"
                 >
                   <span>Browse all</span>
@@ -624,7 +544,7 @@ export default function JobDetailPage() {
           {isFreelancer && (
             <div className="bg-white border border-line rounded-xl p-5 shadow-xs space-y-3">
               <h3 className="text-[11px] font-semibold text-ink-3 uppercase tracking-wider">Budget</h3>
-              <p className="text-2xl font-mono mk-tabular font-semibold text-ink">{formatBdt(job.budgetBdt)}</p>
+              <p className="text-2xl font-mono mk-tabular font-semibold text-ink">{job.budgetMinBdt && job.budgetMinBdt !== job.budgetMaxBdt ? `${formatBdt(job.budgetMinBdt)} ? ${formatBdt(job.budgetBdt)}` : formatBdt(job.budgetBdt)}</p>
               <p className="text-[11px] font-mono mk-tabular text-ink-3">{job.jobType} · {job.deadlineDays} day deadline</p>
               {!alreadyBid ? (
                 <button onClick={() => setBidModalOpen(true)}
@@ -635,6 +555,14 @@ export default function JobDetailPage() {
                 <div className="p-3 bg-brand-soft border border-brand/20 rounded-lg text-center space-y-1.5">
                   <p className="text-xs font-mono mk-tabular font-semibold text-navy">✓ You bid {formatBdt(myBid!.bidAmountBdt)}</p>
                   <StatusBadge status={myBid!.status} />
+                  {(myBid?.status === "PENDING" || myBid?.status === "SHORTLISTED") && (
+                    <div className="flex flex-wrap gap-2">
+                      {canApply && myBid.status === "PENDING" && <button type="button" onClick={() => setBidModalOpen(true)}
+                        className="rounded border border-line px-2 py-1">Edit proposal</button>}
+                      <button type="button" disabled={updatingId !== null} onClick={() => void handleWithdraw(myBid.id)}
+                        className="rounded border border-line px-2 py-1 text-danger">Withdraw proposal</button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -669,15 +597,20 @@ export default function JobDetailPage() {
         </div>
       </main>
 
+      {proposalNotice && <p role="status" className="fixed bottom-5 right-5 z-[70] max-w-sm rounded-lg border border-line bg-white px-4 py-3 text-ink shadow">{proposalNotice}</p>}
       {bidModalOpen && (
-        <BidModal job={job} freelancerId={freelancerId || ""}
+        <BidModal job={job} isOpen lang="en" initialBid={myBid ?? undefined}
           onClose={() => setBidModalOpen(false)}
-          onSuccess={async () => {
-            const refreshed = await fetchProposalsForJob(supabase, id);
-            setProposals(refreshed);
-            if (freelancerId) {
-              setMyBid(refreshed.find(b => b.freelancerId === freelancerId) ?? null);
-            }
+          onSubmitBid={async (submission) => {
+            if (!freelancerId) return "Sign in with a freelancer account to apply.";
+            const result = await submitProposal(supabase, {
+              ...submission, freelancerId, biddingType: submission.biddingType ?? "PROJECT",
+              payoutMethod: "BKASH", payoutAccount: "",
+            }, myBid?.id);
+            if (result.error) return result.error;
+            if (result.proposal) setMyBid(result.proposal);
+            setProposalRetry((value) => value + 1);
+            return null;
           }}
         />
       )}

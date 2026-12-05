@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Job } from "@/types";
 import {
@@ -20,10 +20,13 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { EmptyState, JobCardSkeleton } from "@/components/ui";
+import { createClient } from "@/lib/supabase/client";
+import { searchJobs, setJobSaved } from "@/lib/data/jobs";
 
 interface JobFeedProps {
-  jobs: Job[];
-  isLoading?: boolean;
+  clientId: string | null;
+  freelancerId: string | null;
+  refreshKey: number;
   lang: "en" | "bn";
   selectedCategory: string | null;
   searchQuery: string;
@@ -35,13 +38,12 @@ interface JobFeedProps {
   onOpenMyBids?: () => void;
 }
 
-type SortOption = "NEWEST" | "BUDGET_HIGH" | "BUDGET_LOW" | "FEWEST_BIDS";
-
-const SAVED_JOBS_KEY = "mk_saved_jobs_v1";
+type SortOption = "NEWEST" | "BUDGET_HIGH" | "BUDGET_LOW" | "FEWEST_BIDS" | "RELEVANCE";
 
 export default function JobFeed({
-  jobs,
-  isLoading = false,
+  clientId,
+  freelancerId,
+  refreshKey,
   lang,
   selectedCategory,
   searchQuery,
@@ -60,96 +62,68 @@ export default function JobFeed({
   const [sortBy, setSortBy] = useState<SortOption>("NEWEST");
   const [savedOnly, setSavedOnly] = useState<boolean>(false);
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
-  const [savedJobIds, setSavedJobIds] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
+  const supabase = useMemo(() => createClient(), []);
+  const [skill, setSkill] = useState("");
+  const [status, setStatus] = useState("open");
+  const [bookkeeping, setBookkeeping] = useState<{ key: string; page: number }>({ key: "", page: 0 });
+  const [revision, setRevision] = useState(0);
+  const [busyJob, setBusyJob] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
+  const [result, setResult] = useState<{ key: string; data?: Awaited<ReturnType<typeof searchJobs>> }>({ key: "" });
+  const showSaved = savedOnly && Boolean(freelancerId);
+  const key = JSON.stringify([searchQuery, selectedCategory, selectedBudgetRange, selectedExperience,
+    selectedJobType, sortBy, showSaved, skill, status, freelancerId]);
+  const page = bookkeeping.key === key ? bookkeeping.page : 0;
+  const requestKey = JSON.stringify([key, page, revision, refreshKey]);
+  const isLoading = result.key !== requestKey;
+  const data = isLoading ? undefined : result.data;
+  const filteredAndSortedJobs = data?.jobs ?? [];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void searchJobs(supabase, {
+        query: searchQuery, category: selectedCategory, budget: selectedBudgetRange,
+        experience: selectedExperience, jobType: selectedJobType, sort: sortBy,
+        saved: showSaved, skill, status, page, freelancerId, signal: controller.signal,
+      }).then((data) => {
+        if (!controller.signal.aborted) setResult({ key: requestKey, data });
+      }).catch(() => {
+        if (!controller.signal.aborted) setResult({ key: requestKey });
+      });
+    }, 220);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [supabase, searchQuery, selectedCategory, selectedBudgetRange, selectedExperience,
+    selectedJobType, sortBy, showSaved, skill, status, page, freelancerId, requestKey]);
+
+  const toggleSaveJob = async (jobId: string) => {
+    if (!freelancerId || busyJob) return;
+    setBusyJob(jobId);
+    setSaveError(false);
     try {
-      const raw = window.localStorage.getItem(SAVED_JOBS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
+      await setJobSaved(supabase, freelancerId, jobId, !data?.saved.has(jobId));
+      if (showSaved && data?.jobs.length === 1 && page > 0) setBookkeeping({ key, page: page - 1 });
+      setRevision((value) => value + 1);
     } catch {
-      // Ignore storage errors
+      setSaveError(true);
+    } finally {
+      setBusyJob(null);
     }
-    return [];
-  });
-
-  const toggleSaveJob = (jobId: string) => {
-    setSavedJobIds((prev) => {
-      const next = prev.includes(jobId)
-        ? prev.filter((id) => id !== jobId)
-        : [...prev, jobId];
-      try {
-        window.localStorage.setItem(SAVED_JOBS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
   };
-
-  const filteredAndSortedJobs = useMemo(() => {
-    const filtered = jobs.filter((job) => {
-      if (selectedCategory && job.category !== selectedCategory) return false;
-      if (savedOnly && !savedJobIds.includes(job.id)) return false;
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchTitle = job.title.toLowerCase().includes(q);
-        const matchDesc = job.description.toLowerCase().includes(q);
-        const matchSkill = job.skills.some((s) => s.toLowerCase().includes(q));
-        if (!matchTitle && !matchDesc && !matchSkill) return false;
-      }
-
-      if (selectedBudgetRange === "UNDER_15K" && job.budgetBdt >= 15000) return false;
-      if (
-        selectedBudgetRange === "15K_40K" &&
-        (job.budgetBdt < 15000 || job.budgetBdt > 40000)
-      )
-        return false;
-      if (selectedBudgetRange === "40K_PLUS" && job.budgetBdt < 40000) return false;
-
-      if (selectedExperience !== "ALL" && job.experienceLevel !== selectedExperience)
-        return false;
-
-      if (selectedJobType !== "ALL" && job.jobType !== selectedJobType)
-        return false;
-
-      return true;
-    });
-
-    const copy = [...filtered];
-    if (sortBy === "BUDGET_HIGH") {
-      copy.sort((a, b) => b.budgetBdt - a.budgetBdt);
-    } else if (sortBy === "BUDGET_LOW") {
-      copy.sort((a, b) => a.budgetBdt - b.budgetBdt);
-    } else if (sortBy === "FEWEST_BIDS") {
-      copy.sort((a, b) => a.proposalsCount - b.proposalsCount);
-    }
-    return copy;
-  }, [
-    jobs,
-    selectedCategory,
-    savedOnly,
-    savedJobIds,
-    searchQuery,
-    selectedBudgetRange,
-    selectedExperience,
-    selectedJobType,
-    sortBy,
-  ]);
 
   const hasActiveFilters =
     selectedBudgetRange !== "ALL" ||
     selectedExperience !== "ALL" ||
     selectedJobType !== "ALL" ||
-    savedOnly;
+    showSaved || skill !== "" || status !== "open";
 
   const resetAllFilters = () => {
     setSelectedBudgetRange("ALL");
     setSelectedExperience("ALL");
     setSelectedJobType("ALL");
     setSavedOnly(false);
+    setSkill("");
+    setStatus("open");
     setSortBy("NEWEST");
   };
 
@@ -180,6 +154,20 @@ export default function JobFeed({
 
   const filterPanel = (
     <div className="space-y-6">
+      <label className="block text-sm font-medium text-ink space-y-1">
+        {en ? "Required skill" : "দক্ষতা"}
+        <input value={skill} maxLength={70} onChange={(event) => setSkill(event.target.value)}
+          className="block w-full h-9 rounded-md border border-line px-2" />
+      </label>
+      <label className="block text-sm font-medium text-ink space-y-1">
+        {en ? "Project status" : "প্রকল্পের অবস্থা"}
+        <select value={status} onChange={(event) => setStatus(event.target.value)}
+          className="block w-full h-9 rounded-md border border-line px-2">
+          {showSaved && <option value="all">{en ? "All saved projects" : "সব সংরক্ষিত প্রকল্প"}</option>}
+          <option value="open">{en ? "Accepting proposals" : "প্রস্তাব গ্রহণ চলছে"}</option>
+          <option value="closed">{en ? "Closed to proposals" : "প্রস্তাব গ্রহণ বন্ধ"}</option>
+        </select>
+      </label>
       <fieldset>
         <legend className="mk-eyebrow text-ink-4 mb-2">{en ? "Budget" : "বাজেট"}</legend>
         <div className="space-y-0.5">
@@ -285,26 +273,21 @@ export default function JobFeed({
                 )}
               </button>
             )}
-            <button
+            {freelancerId && <button
               type="button"
-              aria-pressed={savedOnly}
-              onClick={() => setSavedOnly((v) => !v)}
+              aria-pressed={showSaved}
+              disabled={data?.bookmarksAvailable === false && !showSaved}
+              onClick={() => {
+                setSavedOnly(!showSaved);
+                setStatus(showSaved ? "open" : "all");
+              }}
               className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-[13px] font-medium border transition-colors cursor-pointer ${
                 savedOnly ? "bg-ink border-ink text-white" : "bg-white border-line text-ink hover:bg-subtle"
               }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${savedOnly ? "fill-current" : ""}`} aria-hidden="true" />
               {en ? "Saved" : "সংরক্ষিত"}
-              {savedJobIds.length > 0 && (
-                <span
-                  className={`min-w-5 h-5 px-1 rounded text-[11px] font-semibold inline-flex items-center justify-center mk-tabular ${
-                    savedOnly ? "bg-white/15" : "bg-subtle text-ink-2"
-                  }`}
-                >
-                  {savedJobIds.length}
-                </span>
-              )}
-            </button>
+            </button>}
             <div className="relative flex items-center">
               <ArrowUpDown className="w-3.5 h-3.5 text-ink-3 absolute left-3 pointer-events-none" aria-hidden="true" />
               <select
@@ -313,6 +296,7 @@ export default function JobFeed({
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 className="h-9 pl-8 pr-7 rounded-md text-[13px] font-medium bg-white hover:bg-subtle border border-line text-ink focus:outline-none focus:border-brand cursor-pointer"
               >
+                <option value="RELEVANCE">{en ? "Most relevant" : "প্রাসঙ্গিকতা"}</option>
                 <option value="NEWEST">{en ? "Newest first" : "সর্ট: নতুন"}</option>
                 <option value="BUDGET_HIGH">{en ? "Budget: high to low" : "বাজেট: বেশি থেকে কম"}</option>
                 <option value="BUDGET_LOW">{en ? "Budget: low to high" : "বাজেট: কম থেকে বেশি"}</option>
@@ -356,13 +340,27 @@ export default function JobFeed({
               {resultSummary}
             </p>
 
+            {saveError && <p role="alert" className="mb-3 text-danger">{en ? "Could not update your saved projects." : "প্রকল্প সংরক্ষণ করা যায়নি।"}</p>}
+            {freelancerId && data?.bookmarksAvailable === false && (
+              <p role="status" className="mb-3 text-sm text-ink-3">{en ? "Saved projects are temporarily unavailable." : "সংরক্ষিত প্রকল্পগুলো সাময়িকভাবে পাওয়া যাচ্ছে না।"}</p>
+            )}
+            {freelancerId && data?.appliedAvailable === false && (
+              <p role="status" className="mb-3 text-sm text-ink-3">{en ? "Open a project to check your application status." : "আবেদনের অবস্থা জানতে প্রকল্পটি খুলুন।"}</p>
+            )}
             {isLoading ? (
               <div className="space-y-3">
                 <JobCardSkeleton />
                 <JobCardSkeleton />
                 <JobCardSkeleton />
               </div>
-            ) : filteredAndSortedJobs.length === 0 ? (
+            ) : !data ? (
+              <div role="alert" className="p-4 rounded-lg bg-white border border-line">
+                {en ? "Could not load projects." : "প্রকল্প লোড করা যায়নি।"}
+                <button type="button" className="ml-3 font-semibold text-brand" onClick={() => setRevision((value) => value + 1)}>
+                  {en ? "Try again" : "আবার চেষ্টা করুন"}
+                </button>
+              </div>
+            ) : showSaved && !data.bookmarksAvailable ? null : filteredAndSortedJobs.length === 0 ? (
               <EmptyState
                 icon={<Briefcase className="w-6 h-6" />}
                 title={en ? "No matching jobs found" : "কোনো কাজ পাওয়া যায়নি"}
@@ -395,7 +393,10 @@ export default function JobFeed({
             ) : (
               <ul className="space-y-3">
                 {filteredAndSortedJobs.map((job) => {
-                  const isSaved = savedJobIds.includes(job.id);
+                  const isSaved = data.saved.has(job.id);
+                  const hasApplied = data.applied.has(job.id);
+                  const canApply = job.listingStatus === "open" && (!job.applicationDeadline
+                    || job.applicationDeadline >= new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dhaka" }).format(new Date()));
                   return (
                     <li key={job.id}>
                       <article className="group bg-white border border-line hover:border-line-strong rounded-xl transition-[border-color,box-shadow] duration-200 hover:shadow-[var(--mk-shadow-elevated)]">
@@ -453,7 +454,7 @@ export default function JobFeed({
                                 <Star className="w-3.5 h-3.5 fill-accent-bright text-accent-bright" aria-hidden="true" />
                                 {job.clientRating.toFixed(1)}
                               </span>
-                              <button
+                              {clientId && clientId === job.clientId && <button
                                 type="button"
                                 onClick={() => onViewJobBids(job)}
                                 className="inline-flex items-center gap-1 font-medium text-ink-2 hover:text-brand cursor-pointer mk-tabular"
@@ -461,7 +462,7 @@ export default function JobFeed({
                                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                                 {job.proposalsCount}{" "}
                                 {en ? (job.proposalsCount === 1 ? "proposal" : "proposals") : "বিড জমা"}
-                              </button>
+                              </button>}
                             </div>
                           </div>
 
@@ -478,8 +479,8 @@ export default function JobFeed({
                             </div>
 
                             <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
+                              {freelancerId && data.bookmarksAvailable && <button
+                                type="button" disabled={busyJob !== null}
                                 onClick={() => toggleSaveJob(job.id)}
                                 aria-label={isSaved ? (en ? "Unsave job" : "সংরক্ষণ বাতিল") : en ? "Save job" : "সংরক্ষণ করুন"}
                                 aria-pressed={isSaved}
@@ -488,7 +489,7 @@ export default function JobFeed({
                                 }`}
                               >
                                 <Bookmark className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
-                              </button>
+                              </button>}
                               <button
                                 type="button"
                                 onClick={() => onSelectJobForEscrow(job)}
@@ -498,21 +499,21 @@ export default function JobFeed({
                               >
                                 <Lock className="w-4 h-4" aria-hidden="true" />
                               </button>
-                              <button
+                              {clientId && clientId === job.clientId && <button
                                 type="button"
                                 onClick={() => onViewJobBids(job)}
                                 className="hidden sm:inline-flex h-9 px-3 items-center rounded-md border border-line bg-white hover:bg-subtle text-ink font-medium text-[13px] transition-colors cursor-pointer"
                               >
                                 {en ? "View bids" : "বিড দেখুন"}
-                              </button>
-                              <button
+                              </button>}
+                              {hasApplied ? <span className="text-sm font-medium text-ink-3">{en ? "Applied" : "আবেদন করেছেন"}</span> : canApply && freelancerId ? <button
                                 type="button"
                                 onClick={() => onSelectJobForProposal(job)}
                                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-brand hover:bg-brand-hover text-white font-medium text-[13px] transition-colors cursor-pointer"
                               >
                                 <Send className="w-3.5 h-3.5" aria-hidden="true" />
                                 {en ? "Place bid" : "বিড করুন"}
-                              </button>
+                              </button> : null}
                             </div>
                           </div>
                         </div>
@@ -521,6 +522,17 @@ export default function JobFeed({
                   );
                 })}
               </ul>
+            )}
+            {data && (page > 0 || data.hasNext) && (
+              <nav aria-label={en ? "Project result pages" : "প্রকল্পের পৃষ্ঠা"} className="mt-5 flex items-center justify-between">
+                <button type="button" disabled={page === 0} className="px-3 py-2 border rounded disabled:opacity-40" onClick={() => setBookkeeping({ key, page: page - 1 })}>
+                  {en ? "Previous" : "আগের পৃষ্ঠা"}
+                </button>
+                <span>{page + 1}</span>
+                <button type="button" disabled={!data.hasNext} className="px-3 py-2 border rounded disabled:opacity-40" onClick={() => setBookkeeping({ key, page: page + 1 })}>
+                  {en ? "Next" : "পরের পৃষ্ঠা"}
+                </button>
+              </nav>
             )}
           </div>
         </div>

@@ -232,6 +232,7 @@ export function DraftJobsTable({
       <div className="divide-y divide-line">
         {drafts.map((draft) => {
           const isLive = draft.status === "LIVE";
+          const isDraft = draft.status === "DRAFT";
           return (
             <div
               key={draft.id}
@@ -246,7 +247,9 @@ export function DraftJobsTable({
                         : "bg-accent-soft text-accent border-accent/25"
                     }`}
                   >
-                    {isLive
+                    {draft.listingStatus && draft.listingStatus !== "open" && draft.listingStatus !== "draft"
+                      ? draft.listingStatus.replaceAll("_", " ")
+                      : isLive
                       ? lang === "en"
                         ? "Live"
                         : "প্রকাশিত"
@@ -262,7 +265,7 @@ export function DraftJobsTable({
                 </h4>
                 <p className="text-[11px] text-ink-3 mt-0.5">{draft.category}</p>
 
-                {!isLive && (
+                {isDraft && (
                   <div className="flex items-center gap-2 mt-2">
                     <div className="h-1 flex-1 bg-subtle rounded-full overflow-hidden max-w-[160px]">
                       <div
@@ -299,14 +302,14 @@ export function DraftJobsTable({
                 )}
 
                 <Link
-                  href={isLive ? `/jobs/${draft.id}` : `/post-job`}
+                  href={isDraft ? `/post-job/${draft.id}` : `/jobs/${draft.id}`}
                   className={`px-3.5 py-2 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap ${
                     isLive
                       ? "bg-subtle hover:bg-muted text-ink"
                       : "bg-navy hover:bg-navy-ink text-white"
                   }`}
                 >
-                  {isLive
+                  {!isDraft
                     ? lang === "en"
                       ? "View & Manage"
                       : "দেখুন ও পরিচালনা"

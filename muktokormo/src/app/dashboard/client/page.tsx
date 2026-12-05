@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Briefcase,
   Send,
@@ -75,12 +75,12 @@ import useCurrentUser from "@/lib/hooks/useCurrentUser";
 import ClientProfileSettings from "@/components/profile/ClientProfileSettings";
 import { createClient } from "@/lib/supabase/client";
 import { fetchClientProjects } from "@/lib/data/jobs";
-import { createContractFromProposal, fetchUserContracts } from "@/lib/data/contracts";
+import { fetchUserContracts } from "@/lib/data/contracts";
 import { fetchSavedTalent, unsaveTalent } from "@/lib/data/freelancers";
 import {
   fetchClientProposals,
   ClientProposal,
-  updateProposalStatus,
+  acceptProposal,
 } from "@/lib/data/proposals";
 import {
   PayoutMethod,
@@ -245,6 +245,7 @@ function ClientDashboardContent() {
     [phoneStatus.verified, nidStatus.status]
   );
   const searchParams = useSearchParams();
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [selectedMessageThreadId, setSelectedMessageThreadId] = useState<string | null>(null);
@@ -342,7 +343,11 @@ function ClientDashboardContent() {
   const [savedTalentList, setSavedTalentList] = useState<
     { id: string; name: string; nameBn?: string; title: string; titleBn?: string; location: string; locationBn?: string; rating: number; rateBdt: number; avatar: string }[]
   >(isDemo ? SAVED_TALENT : []);
+  const [dashboardErrors, setDashboardErrors] = useState<string[]>([]);
+  const [dashboardRetry, setDashboardRetry] = useState(0);
   const [loadingJobs, setLoadingJobs] = useState(false);
+  const [proposalNotice, setProposalNotice] = useState<string | null>(null);
+  const [awardingProposal, setAwardingProposal] = useState<string | null>(null);
   const [loadingProposals, setLoadingProposals] = useState(false);
 
   const activeContracts = contracts.filter((c) => c.stage === "ACTIVE");
@@ -422,57 +427,42 @@ function ClientDashboardContent() {
     (async () => {
       setLoadingJobs(true);
       setLoadingProposals(true);
-      try {
-        const [liveProjects, liveProposals, liveContracts, liveSaved] = await Promise.all([
-          clientId ? fetchClientProjects(supabase, clientId) : Promise.resolve([]),
-          clientId ? fetchClientProposals(supabase, clientId) : Promise.resolve([]),
-          fetchUserContracts(supabase, { role: "client", userId, entityId: clientId }),
-          clientId ? fetchSavedTalent(supabase, clientId) : Promise.resolve([]),
-        ]);
-        if (!cancelled) {
-          if (liveProjects.length > 0 || !isDemo) {
-            setDraftJobs(liveProjects);
-          }
-          if (liveProposals.length > 0 || !isDemo) {
-            setProposals(liveProposals);
-            const acceptedIds = liveProposals
-              .filter((p) => p.status === "ACCEPTED")
-              .map((p) => p.id);
-            if (acceptedIds.length > 0) {
-              setAcceptedProposalIds((prev) => Array.from(new Set([...prev, ...acceptedIds])));
-            }
-          }
-          if (liveContracts) {
-            setContracts(liveContracts);
-          }
-          if (clientId) {
-            setSavedTalentList(
-              liveSaved.map((f) => ({
-                id: f.id,
-                name: f.name,
-                title: f.title,
-                location: f.location,
-                rating: f.rating,
-                rateBdt: f.hourlyRateBdt,
-                avatar: f.avatar,
-              }))
-            );
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load live client jobs, proposals & contracts:", err);
-      } finally {
-        if (!cancelled) {
-          setLoadingJobs(false);
-          setLoadingProposals(false);
-        }
-      }
+      const [projectsResult, proposalsResult, contractsResult, savedResult] = await Promise.allSettled([
+        clientId ? fetchClientProjects(supabase, clientId) : Promise.resolve([]),
+        clientId ? fetchClientProposals(supabase, clientId) : Promise.resolve([]),
+        fetchUserContracts(supabase, { role: "client", userId, entityId: clientId }),
+        clientId ? fetchSavedTalent(supabase, clientId) : Promise.resolve([]),
+      ]);
+      if (cancelled) return;
+      const failed: string[] = [];
+      if (projectsResult.status === "fulfilled") setDraftJobs(projectsResult.value);
+      else failed.push("projects");
+      if (proposalsResult.status === "fulfilled") {
+        setProposals(proposalsResult.value);
+        setAcceptedProposalIds(proposalsResult.value.filter((proposal) => proposal.status === "ACCEPTED").map((proposal) => proposal.id));
+      } else failed.push("proposals");
+      if (contractsResult.status === "fulfilled") setContracts(contractsResult.value);
+      else failed.push("contracts");
+      if (savedResult.status === "fulfilled") {
+        setSavedTalentList(savedResult.value.map((freelancer) => ({
+          id: freelancer.id,
+          name: freelancer.name,
+          title: freelancer.title,
+          location: freelancer.location,
+          rating: freelancer.rating,
+          rateBdt: freelancer.hourlyRateBdt,
+          avatar: freelancer.avatar,
+        })));
+      } else failed.push("saved talent");
+      setDashboardErrors(failed);
+      setLoadingJobs(false);
+      setLoadingProposals(false);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [supabase, clientId, userId, isDemo, paymentRefreshTick]);
+  }, [supabase, clientId, userId, isDemo, paymentRefreshTick, dashboardRetry]);
 
   const fetchClientPayments = useCallback(async (): Promise<ClientPaymentDashboardPayload> => {
     const response = await fetch("/api/payments/dashboard?role=client", {
@@ -610,25 +600,12 @@ function ClientDashboardContent() {
   };
 
   const handleAcceptBid = async (proposalId: string) => {
-    setAcceptedProposalIds((prev) => Array.from(new Set([...prev, proposalId])));
-    setProposals((prev) =>
-      prev.map((p) => (p.id === proposalId ? { ...p, status: "ACCEPTED" } : p))
-    );
-    setSelectedMessageThreadId(proposalId);
-    if (!proposalId.startsWith("prop-")) {
-      try {
-        const updated = await updateProposalStatus(supabase, proposalId, "ACCEPTED");
-        if (updated) {
-          const contract = await createContractFromProposal(supabase, proposalId);
-          if (contract) {
-            setSelectedMessageThreadId(contract.id);
-            setPaymentRefreshTick((t) => t + 1);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to update proposal status & create contract in DB:", err);
-      }
-    }
+    setAwardingProposal(proposalId);
+    setProposalNotice(null);
+    const result = await acceptProposal(proposalId);
+    if (result.contractId) router.push(`/contracts/${result.contractId}`);
+    else setProposalNotice(result.error ?? "Unable to award this project.");
+    setAwardingProposal(null);
   };
 
   // Fetch live payout methods
@@ -722,6 +699,13 @@ function ClientDashboardContent() {
       }}
     >
       <div className="max-w-6xl mx-auto space-y-8">
+        {dashboardErrors.length > 0 && (
+          <div role="alert" className="rounded-lg border border-line bg-white p-4 text-sm">
+            Could not load: {dashboardErrors.join(", ")}.{" "}
+            <button type="button" className="font-semibold text-brand underline"
+              onClick={() => setDashboardRetry((value) => value + 1)}>Retry</button>
+          </div>
+        )}
         {/* Page header (overview only) */}
         {activeTab === "overview" && (
           <div id="overview">
@@ -1001,7 +985,7 @@ function ClientDashboardContent() {
                 </p>
               </div>
             ) : (
-              <DraftJobsTable drafts={draftJobs} lang={lang} />
+              (!dashboardErrors.includes("projects") || draftJobs.length > 0) && <DraftJobsTable drafts={draftJobs} lang={lang} />
             )}
           </div>
         )}
@@ -1016,6 +1000,7 @@ function ClientDashboardContent() {
               subtitleBn="বিড তুলনা করুন, কাজের অভিজ্ঞতা যাচাই করুন এবং নিয়োগ দিন"
               lang={lang}
             />
+            {proposalNotice && <p role="alert" className="mb-3 text-sm text-danger">{proposalNotice}</p>}
             {loadingProposals ? (
               <div className="bg-white border border-line rounded-xl p-8 text-center">
                 <RefreshCw className="w-6 h-6 animate-spin text-brand mx-auto mb-2" />
@@ -1023,7 +1008,7 @@ function ClientDashboardContent() {
                   {lang === "en" ? "Loading received proposals..." : "প্রাপ্ত আবেদন লোড হচ্ছে..."}
                 </p>
               </div>
-            ) : proposals.length === 0 ? (
+            ) : dashboardErrors.includes("proposals") && proposals.length === 0 ? null : proposals.length === 0 ? (
               <div className="bg-white border border-line rounded-xl p-8 text-center space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-subtle text-ink-3 flex items-center justify-center mx-auto">
                   <Send className="w-6 h-6" />
@@ -1128,6 +1113,7 @@ function ClientDashboardContent() {
                           <div className="flex flex-col items-end gap-1">
                             <button
                               type="button"
+                              disabled={awardingProposal !== null}
                               onClick={() => handleAcceptBid(prop.id)}
                               className="px-4 py-2 rounded-lg bg-navy hover:bg-brand text-white font-semibold text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-1.5 cursor-pointer"
                             >
@@ -2184,7 +2170,8 @@ function ClientDashboardContent() {
                 </Link>
               }
             />
-            {savedTalentList.length === 0 ? (
+            {loadingJobs ? <p role="status" className="p-4 text-sm text-ink-3">Loading saved talent?</p>
+              : dashboardErrors.includes("saved talent") && savedTalentList.length === 0 ? null : savedTalentList.length === 0 ? (
               <div className="bg-white border border-line rounded-xl p-8 text-center space-y-3">
                 <div className="w-11 h-11 rounded-xl bg-subtle text-ink-3 flex items-center justify-center mx-auto border border-line">
                   <Bookmark className="w-5 h-5" />

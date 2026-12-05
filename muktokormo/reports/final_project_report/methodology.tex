@@ -1,0 +1,197 @@
+\chapter{Methodology}\label{chap:method}
+
+\section{Introduction}
+
+The system was built in increments. Interface prototypes established the user journey, and later sprints moved role, project and proposal data into PostgreSQL. Subsequent work added sandbox settlement, milestones and review moderation. This chapter describes the assessed implementation and the reasoning behind its state, storage and trust boundaries.
+
+\section{Detailed Methodology}
+
+\subsection{Problem Design and Analysis}
+
+Three authenticated roles and unauthenticated visitors were modelled. Permitted tasks are determined by role, and access to individual workspace records is determined by ownership or participation. A contract can be opened by its parties, and administrative operations are protected by separate authorization and session checks. Public listing data is served separately from protected workspace records.
+
+\begin{reporttable}
+\caption{Principal actors and authorization boundaries}\label{tab:actors}
+\begin{tabularx}{\linewidth}{@{}P{1.05in}YY@{}}
+\toprule
+Actor & Principal tasks & Scope\\
+\midrule
+Visitor & Browse publicly available listings and initiate registration. & Public project information only.\\
+Client & Maintain a profile, post work, inspect proposals, fund a contract or milestone and review deliverables. & Owned projects and contracts in which the client is a party.\\
+Freelancer & Maintain a profile, bid on work, submit deliverables and write eligible reviews. & Own proposals and contracts in which the freelancer is a party.\\
+Administrator & Review disputes, NID requests and fraud flags. & Explicit admin authorization and privileged session checks.\\
+External provider & Return gateway payment evidence or deliver a configured service. & Provider-specific interface. The platform checks authoritative records before changing financial state.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+The requirements in Table~\ref{tab:actors} lead to four invariants. A participant may update only resources scoped to their role and relation to the record. A financial transition must be supported by the correct application and gateway state. A milestone must follow the relevant agreement and delivery transitions. A review must be tied to an eligible completed contract and the correct parties.
+
+\subsection{Overall Framework and Flowchart}
+
+\capturehere{architecture.pdf}{Logical architecture and service boundaries}{fig:architecture}
+
+Figure~\ref{fig:architecture} shows the application architecture. React components render public and private routes and collect input. Next.js server handlers handle sensitive mutations, validate input and mediate configured providers. Supabase Auth supplies the session, PostgreSQL provides persistent records and row-level policies, and Storage serves files through public or private access patterns appropriate to their purpose.
+
+Session-facing operations use the authenticated user's identity where practical. Privileged operations are placed behind server handlers and narrow database functions. For instance, a browser can request a checkout or order action, but the durable funding state depends on gateway verification and a database transition. RLS complements the application checks by scoping direct row access \cite{supabase}.
+
+\capturehere{marketplace-flow.pdf}{Marketplace workflow from listing to feedback}{fig:marketplace}
+
+Figure~\ref{fig:marketplace} shows the core workflow. The client supplies a title, requirements, scope, timing and a budget. The freelancer submits a proposal with an amount, delivery estimate and explanation of the work. Selection associates an accepted proposal with a contract. The contract then records a work and financial lifecycle. The review workflow begins after the applicable completion criteria are met.
+
+\subsection{Project Structure}
+
+Application routes are organised under \texttt{src/app}. The public routes present listings and proposals, while the role dashboards group work by client, freelancer and administrator. Shared interface elements are kept in \texttt{src/components}. A proposal can therefore be entered on a project page and shown later in both dashboards without each screen keeping its own version of the record.
+
+Server-side handlers and the modules in \texttt{src/lib} connect these screens to the underlying data and providers. Database migrations are stored in \texttt{supabase/migrations}, while the four Draw.io views are maintained in \texttt{schema}. The following section traces the records written or read as a user moves from registration to a completed contract and review.
+
+\clearpage
+\subsection{Database Schema}\label{sec:database-schema}
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{schema-identity.pdf}
+\captionsetup{hypcap=false}
+\captionof{figure}{Account identities, verification records, devices and payouts}\label{fig:schema-identity}
+\end{minipage}\par
+
+Figures~\ref{fig:schema-identity}--\ref{fig:schema-reviews} were produced from editable Draw.io files \cite{drawio}. They show the database design, including additions made after the snapshot used for the unit results in Chapter~\ref{chap:evaluation}.
+
+Figure~\ref{fig:schema-identity} shows how a Supabase authentication identity is associated with an application user. Separate records preserve phone verification attempts, NID review events and recognised devices. Payout methods and wallet entries also refer to a user, allowing account-related financial records to be identified without reading a project or proposal.
+
+The verification record represents the current review state of a submitted document. The event records preserve the sequence of actions taken on it and the users responsible for those actions. This division makes it possible to examine a previous decision after a verification status changes.
+
+\clearpage
+The marketplace relationships follow in Figure~\ref{fig:schema-marketplace}. A project belongs to a client, and each proposal connects that project to a freelancer. Proposed milestones stay with the bid until an agreement is made. Saved projects and saved talent are linked separately so a bookmark can be added or removed without changing a listing or a proposal. Project files and moderation actions retain the identifier of the listing to which they belong.
+
+On the client side, a proposal can be retrieved through the listing. On the freelancer side, the same proposal can be retrieved from the applicant's profile identifier. The bid amount, delivery estimate and screening answers remain attached to that proposal when it is viewed from either workspace.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{schema-marketplace.pdf}
+\caption{Client and freelancer profiles, listings, bids, files and bookmarks}\label{fig:schema-marketplace}
+\end{figure}
+
+\clearpage
+Figure~\ref{fig:schema-contracts} links the selected proposal to a contract. Milestone records carry the work and its allotted value. Payments and gateway transactions track funding, while the escrow ledger and refund requests record how funds were released or returned.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.96\linewidth]{schema-contracts.pdf}
+\caption{Contracts and milestones with payment, ledger and refund relationships}\label{fig:schema-contracts}
+\end{figure}
+
+\clearpage
+\begin{reportfigure}
+\includegraphics[width=.95\linewidth]{schema-reviews.pdf}
+\caption{Contract activity, notifications, reviews, fraud analysis and AI records}\label{fig:schema-reviews}
+\end{reportfigure}
+
+Figure~\ref{fig:schema-reviews} shows how the review, fuzzy analysis and moderator verification are related. Contract submissions, change requests and disputes retain their own history. Notifications and AI generations are recorded separately from the review and its supporting evidence.
+
+\clearpage
+\subsection{Data Design and Integrity}
+
+\begin{reporttable}
+\caption{Core data entities and their relationships}\label{tab:data-model}
+\begin{tabularx}{\linewidth}{@{}P{1.43in}YY@{}}
+\toprule
+Entity group & Principal relationships & Integrity purpose\\
+\midrule
+Users and profiles & A user has a client or freelancer profile. & Roles are tied to an authenticated identity.\\
+Projects and proposals & Clients own projects. Freelancers submit bids. & A bid identifies the project and applicant.\\
+Contracts and milestones & An accepted bid can lead to a milestone contract. & Terms and delivery duties remain tied to both parties.\\
+Submissions and events & Each milestone has its own submissions and events. & Prior revisions remain traceable.\\
+Payments and ledger & A payment links to a contract and, where used, a milestone. & The ledger supports funding, release and refund checks.\\
+Reviews and moderation & Analysis and decisions link to a contract review. & Review origin and direction remain traceable.\\
+Project files & Metadata links private files to a project. & Access follows ownership or contract participation.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:data-model} summarises the records used to enforce the workflow. Older single-payment contracts retain their original billing mode. Milestone contracts use additional plan and work records so an earlier agreement, submission or payment can be traced to the correct stage.
+
+Record visibility and business correctness are separate concerns. Row-level policies determine who may read or write each row. Business transitions check the current state and the caller's relationship to the record. If a precondition fails, the previous state should be preserved. A PostgreSQL transaction allows the contract, payment and ledger to be updated together \cite{postgres}.
+
+\subsection{Milestone and Sandbox Escrow Lifecycle}
+
+A milestone contract groups distinct work items with a description, value, order and optional dates. The parties agree on a plan before processing individual work stages. Each milestone can move from pending to funded and in progress, then to submitted. If the client requests revisions, the freelancer can submit a later revision. Approval and financial release are separate transitions. Disputes, cancellation and refunds introduce additional decision paths outside the usual delivery sequence.
+
+\capture{milestone-flow.pdf}{Simplified milestone state transitions and revision loop}{fig:state}[!b]
+
+Figure~\ref{fig:state} shows the main state path. The revision loop retains the old submission and captures the client's feedback. This makes it possible to distinguish loss of work history from ordinary iteration. The submission identifier and milestone identifier serve different purposes. One identifies a specific delivery attempt, while the other groups attempts under one budget and work item.
+
+The sandbox adapter requests a hosted checkout session. On callback, the application validates the gateway result and binds it to the expected transaction details before recording funding. The provider's validation interface is the source for this check \cite{ssl}. The internal ledger records funding, release and refunds. Transaction identifiers and state checks support safe treatment of repeated callbacks. The sandbox and internal ledger supply a demonstrable settlement model without asserting an actual transfer to a bank account or mobile wallet.
+
+The default new-contract platform fee in the assessed code is 7\%, with the freelancer's nominal share 93\% before any external settlement considerations. Earlier documentation used a different percentage, so calculations in this report follow the current migration and unit tests. For amount \(A\) in BDT, the simplified fee split is
+\begin{equation}
+F=\operatorname{round}(0.07A,2),
+\qquad
+N=A-F.
+\label{eq:fee}
+\end{equation}
+A BDT 45,000 example yields a BDT 3,150 fee and a BDT 41,850 nominal payable amount. The example is a fee calculation and not evidence of live payment.
+
+\FloatBarrier
+
+\subsection{Account, Verification and Storage Controls}
+
+Supabase Auth provides cookie-based sessions. Protected operations are checked against the caller's role and ownership. Recovery and account settings include session controls and an authenticator flow. The origins of browser write requests are checked as a safeguard against cross-site request forgery \cite{owasp-csrf}. Redirect destinations are validated separately, and provider callbacks rely on verified provider data.
+
+Private project attachments and identity documents use distinct access rules. Project attachments are associated with project ownership and authorized project participation. A phone verification records whether the number passed a time-limited SMS challenge. Manual NID review supplies a platform approval decision based on submitted documents and restricted administrator access. A short-lived file link reduces how long access remains usable. It does not establish government identity verification or eliminate the need for retention oversight.
+
+The AI adapters support draft cover letters, job briefs and site assistance when a provider is configured. Users decide whether to use or revise generated text. Server-side configuration and usage controls govern access. When TalkJS is configured, workspace messaging uses an authenticated chat session \cite{talkjs}.
+
+\clearpage
+\subsection{Fuzzy Review-Fraud Detection}
+
+An eligible completed contract can support one review in each direction. The six inputs in Table~\ref{tab:signals} are derived from the review and marketplace records.
+
+\begin{reporttable}
+\caption{Input signals used for fuzzy review screening}\label{tab:signals}
+\begin{tabularx}{\linewidth}{@{}P{1.72in}P{.78in}Y@{}}
+\toprule
+Signal & Branch & Interpretation\\
+\midrule
+Text similarity & Content & Maximum token overlap with recent reviews.\\
+Reviewer account age & Content & Risk decreases as the account ages.\\
+Transaction authenticity & Content & Parties, contract and settlement checks.\\
+Review frequency & Behaviour & Activity over days, weeks and months.\\
+Reciprocal behaviour & Behaviour & Mutual top ratings and repeated interactions.\\
+Rating anomaly & Behaviour & Extreme, concentrated or divergent ratings.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Text token sets \(A\) and \(B\) are compared using Jaccard similarity \cite{jaccard}.
+\begin{equation}
+J(A,B)=100\frac{|A\cap B|}{|A\cup B|}.
+\label{eq:jaccard}
+\end{equation}
+Similarity is zero when both token sets are empty. Unicode normalisation preserves letters, marks and digits across the supported scripts.
+
+In Figure~\ref{fig:memberships}, an input of 65 has a Medium membership of 0.20 and a High membership of 0.25. Figure~\ref{fig:fuzzy} shows the two risk branches and their combined output. The stages use 9, 10 and 9 rules, respectively.
+
+The firing strength \(\alpha_r\) is the smallest antecedent membership. Negation uses \(1-\mu_{r,j}\). Each output set is clipped at \(\alpha_r\), and the maximum combines the clipped sets.
+\begin{align}
+\alpha_r &= \min_j \mu_{r,j},\\
+\mu_{\mathrm{out}}(z) &= \max_r \min\!\left(\alpha_r,\mu_r(z)\right).
+\end{align}
+
+\clearpage
+\capturehere[.88\linewidth]{memberships.pdf}{Implemented Low, Medium and High input membership functions}{fig:memberships}
+\capturehere[.73\linewidth]{fuzzy-flow.pdf}{Three-stage Mamdani scoring and administrator review}{fig:fuzzy}
+
+The final crisp result at each stage is the centroid on the implemented grid,
+\begin{equation}
+S=\frac{\sum_{k=0}^{200} z_k\,\mu_{\mathrm{out}}(z_k)}
+        {\sum_{k=0}^{200} \mu_{\mathrm{out}}(z_k)},
+\qquad z_k=0.5k .
+\label{eq:centroid}
+\end{equation}
+The stages share a 0--100 scale and return zero when no aggregate membership exists. Figure~\ref{fig:fuzzy} shows the decision path. Scores up to 30 are likely genuine, scores above 30 through 60 are suspicious, and higher scores are high risk. The latter two classes enter the moderation queue.
+
+\section{Conclusion}
+
+The contract links the work, settlement and eligible reviews so that flagged feedback can be traced to its supporting records.
