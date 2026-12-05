@@ -1,0 +1,230 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[left=1.2in,right=1in,top=1.2in,bottom=1in,headheight=14pt,headsep=0.5in,footskip=.37in]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,graphicx,booktabs,tabularx,array,multirow,xcolor,caption,setspace,titlesec}
+\usepackage{placeins}
+\usepackage{url,hyperref}
+\hypersetup{hidelinks,pdftitle={Muktokormo: A Freelance Marketplace for Bangladesh},
+ pdfauthor={Abdul Ahad Akid and Ashraful Hosen}}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\setstretch{1.435}
+\setlength{\parindent}{0pt}
+% Word uses the larger of adjacent space-after (6 pt) and space-before (12 pt).
+\setlength{\parskip}{12pt}
+% Keep body paragraphs intact when text flows to a page with a float.
+\interlinepenalty=10000
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\titleformat{\chapter}[display]
+ {\centering\bfseries\setstretch{1}}{\fontsize{14}{21}\selectfont CHAPTER \thechapter}{15pt}{\fontsize{16}{24}\selectfont}
+\titlespacing*{\chapter}{0pt}{-32pt}{37pt}
+\titleformat{\section}{\bfseries\fontsize{14}{21}\selectfont}{\thesection}{.65em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{18}\selectfont}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\bfseries\fontsize{12}{18}\selectfont}{\thesubsubsection}{.65em}{}
+% Account for the paragraph glue titlesec adds below a heading.
+\titlespacing*{\section}{0pt}{12pt}{2pt}
+\titlespacing*{\subsection}{0pt}{12pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{2pt}
+\DeclareCaptionFont{reportcaption}{\setstretch{1}\fontsize{11}{19}\selectfont}
+\captionsetup{font=reportcaption,labelfont=normalfont,textfont=normalfont,justification=centering,
+ singlelinecheck=false,aboveskip=12pt,belowskip=6pt}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.82}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.72}
+\setlength{\floatsep}{14pt}
+\setlength{\textfloatsep}{17pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\platform}{Muktokormo}
+\newcommand{\reporttitle}{Muktokormo\\A Freelance Marketplace for Bangladesh}
+\newcommand{\course}{CSE 3200: System Development Project}
+\newcommand{\reportdate}{December, 2026}
+\newcommand{\institution}{%
+ Department of Computer Science and Engineering\\
+ Khulna University of Engineering \& Technology\\
+ Khulna 9203, Bangladesh\\
+ \reportdate}
+\newcommand{\authors}{%
+ \textbf{Abdul Ahad Akid}\\
+ Roll: 2207018\\[.35\baselineskip]
+ \&\\[.35\baselineskip]
+ \textbf{Ashraful Hosen}\\
+ Roll: 2207042}
+\newcommand{\largeSmallCaps}[2]{#1{\fontsize{14}{22}\selectfont #2}}
+\newcommand{\heading}[2]{%
+ \noindent\parbox{\textwidth}{\centering
+ \bfseries\fontsize{#2}{24}\selectfont #1}\par\vspace{36pt}}
+\newcommand{\frontentry}[2][frontmatteritem]{\phantomsection\addcontentsline{toc}{#1}{#2}}
+\newcommand{\frontsection}[1]{\clearpage\frontentry{#1}\heading{#1}{16}}
+\newcommand{\captureheight}{.43\textheight}
+\newcommand{\reportgraphic}[4]{%
+ \includegraphics[width=#1,height=\captureheight,keepaspectratio]{#2}%
+ \caption{#3}\label{#4}}
+\NewDocumentCommand{\capture}{O{\linewidth} m m m O{tbp}}{%
+ \begin{figure}[#5]
+ \centering\reportgraphic{#1}{#2}{#3}{#4}%
+ \end{figure}}
+\newenvironment{reportfigure}
+ {\par\noindent\begin{minipage}{\linewidth}\centering\captionsetup{hypcap=false,type=figure}}
+ {\end{minipage}\par}
+\newenvironment{reporttable}
+ {\par\noindent\begin{minipage}{\linewidth}\centering\captionsetup{hypcap=false,type=table}}
+ {\end{minipage}\par}
+\newcommand{\capturehere}[4][\linewidth]{%
+ \begin{reportfigure}\reportgraphic{#1}{#2}{#3}{#4}\end{reportfigure}}
+\newcommand{\pairedcapture}[4][]{%
+ \begin{minipage}[t]{.48\linewidth}
+ \vspace{0pt}\centering
+ \includegraphics[width=\linewidth,#1]{#2}
+ \caption{#3}\label{#4}
+ \end{minipage}}
+
+\makeatletter
+\renewcommand{\ps@plain}{%
+ \let\@oddhead\@empty\let\@evenhead\@empty
+ \def\@oddfoot{\hfil\fontsize{11}{13.2}\selectfont\thepage\hfil}%
+ \let\@evenfoot\@oddfoot}
+\providecommand{\toclevel@frontmatteritem}{0}
+\providecommand{\toclevel@frontmatterlast}{0}
+\providecommand{\toclevel@backmatteritem}{0}
+\newcommand{\reporttocrow}[3]{%
+ \noindent\hspace*{#1}%
+ \parbox[t]{\dimexpr\linewidth-#1-.36in\relax}{\raggedright\strut #2\strut\par}%
+ \hfill\mbox{#3}\par}
+\newcommand{\l@frontmatteritem}[2]{\reporttocrow{.5in}{#1}{#2}\addvspace{7pt}}
+\newcommand{\l@frontmatterlast}[2]{\reporttocrow{.5in}{#1}{#2}\addvspace{36pt}}
+\newcommand{\l@backmatteritem}[2]{%
+ \par\addvspace{9pt}\reporttocrow{0pt}{#1}{#2}}
+\newsavebox{\reportchapterrow}
+\renewcommand{\l@chapter}[2]{%
+ \par\addvspace{8pt}\begingroup\bfseries
+ \renewcommand{\numberline}[1]{\makebox[1.20in][l]{CHAPTER ##1}}%
+ \sbox{\reportchapterrow}{#1}%
+ \dimen@=\dimexpr\linewidth-.27in\relax
+ \noindent
+ \ifdim\wd\reportchapterrow>\dimen@
+  \resizebox{\dimen@}{\height}{\usebox{\reportchapterrow}}%
+ \else
+  \usebox{\reportchapterrow}%
+ \fi
+ \strut\hfill\mbox{#2}\par\nobreak\addvspace{7pt}%
+ \endgroup}
+\renewcommand{\l@section}[2]{%
+ \begingroup\renewcommand{\numberline}[1]{\makebox[.18in][l]{\textbullet}}%
+ \reporttocrow{1.24in}{\hangindent=.18in\hangafter=1 #1}{#2}\endgroup}
+\renewcommand{\l@subsection}[2]{%
+ \begingroup\renewcommand{\numberline}[1]{\makebox[.17in][l]{\textendash}}%
+ \reporttocrow{1.44in}{\hangindent=.17in\hangafter=1 #1}{#2}\endgroup}
+\newcommand{\reportcontents}{%
+ \clearpage\frontentry{Contents}\heading{Contents}{16}
+ \begingroup\setstretch{1.495}\setlength{\parskip}{0pt}%
+ \vspace{6pt}%
+ \noindent\hfill\textbf{PAGE}\hspace*{.09in}\par
+ \vspace{7pt}\@starttoc{toc}\endgroup}
+\newcommand{\listrow}[2]{%
+ \begingroup\renewcommand{\numberline}[1]{\makebox[.85in][c]{##1}}%
+ \noindent\parbox[t]{\dimexpr\linewidth-.55in\relax}{%
+   \raggedright\strut\hangindent=.85in\hangafter=1 #1\strut\par}%
+ \makebox[.55in][c]{#2}\par\endgroup}
+\renewcommand{\l@table}[2]{\listrow{#1}{#2}}
+\renewcommand{\l@figure}[2]{\listrow{#1}{#2}}
+\newcommand{\reportlist}[4][frontmatteritem]{%
+ \clearpage\frontentry[#1]{#2}\heading{#2}{16}%
+ \begingroup\setlength{\parskip}{0pt}%
+ \vspace{7pt}%
+ \noindent\makebox[.85in][l]{\textbf{#3}}%
+ \makebox[\dimexpr\linewidth-1.48in\relax][c]{\textbf{Description}}%
+ \hfill\makebox[.55in][c]{\textbf{Page}}\par
+ \vspace{7pt}%
+ \let\addvspace\@gobble
+ \@starttoc{#4}\endgroup}
+\renewenvironment{thebibliography}[1]
+ {\clearpage\frontentry[backmatteritem]{References}\heading{REFERENCES}{14}%
+ \begingroup\setstretch{1.0}\fontsize{12}{16.6}\selectfont%
+ \list{\@biblabel{\arabic{enumiv}}}{\usecounter{enumiv}%
+ \setlength{\leftmargin}{.31in}\setlength{\labelwidth}{.25in}%
+ \setlength{\labelsep}{.06in}\setlength{\itemsep}{6pt}\setlength{\parsep}{0pt}%
+ \renewcommand{\makelabel}[1]{##1\hfil}%
+ \setlength{\topsep}{0pt}\setlength{\itemindent}{0pt}}%
+ \sloppy\clubpenalty4000\widowpenalty4000}
+ {\endlist\endgroup}
+\makeatother
+
+\begin{document}
+\pagestyle{plain}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+{\centering\setlength{\parskip}{0pt}
+ \vspace*{15pt}
+ {\fontsize{14}{21}\selectfont \course\par}
+ \vspace{-13pt}
+ {\bfseries\fontsize{18}{27}\selectfont
+  \largeSmallCaps{M}{UKTOKORMO}\\
+  \largeSmallCaps{A}{} \largeSmallCaps{F}{REELANCE} \largeSmallCaps{M}{ARKETPLACE}
+  \largeSmallCaps{F}{OR} \largeSmallCaps{B}{ANGLADESH}\par}
+ \vspace{56pt}
+ {\fontsize{14}{21}\selectfont By\par}
+ \vspace{97pt}
+ {\setstretch{1.24}\fontsize{14}{21}\selectfont \authors\par}
+ \vfill
+ \includegraphics[width=1in,height=1.14in,keepaspectratio]{kuet-logo.png}\par
+ \vspace{36pt}
+ {\setstretch{1}\bfseries\fontsize{12}{16.6}\selectfont \institution\par}
+ \vspace*{17pt}}
+\clearpage
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\frontentry{Title Page}
+{\centering\setlength{\parskip}{0pt}
+ \vspace*{5pt}
+ {\setstretch{1}\bfseries\fontsize{18}{31}\selectfont \reporttitle\par}
+ \vspace{75pt}
+ By\par
+ \vspace{42pt}
+ \authors\par}
+\vspace{85pt}
+{\setlength{\parskip}{0pt}\textbf{Supervisor:}\par
+ \noindent\hspace*{.8in}%
+ \begin{minipage}[t]{.68\linewidth}
+ \textbf{Md Tajmilur Rahman}\\
+ Lecturer\\
+ Department of Computer Science and Engineering\\
+ Khulna University of Engineering \& Technology
+ \end{minipage}\hfill
+ \begin{minipage}[t]{.13\linewidth}
+ \centering\vspace{2.6\baselineskip}\rule{\linewidth}{.4pt}\\Signature
+ \end{minipage}\par}
+\vfill
+{\centering\setlength{\parskip}{0pt}\setstretch{1}\fontsize{12}{22.9}\selectfont\institution\par}
+\vspace*{23pt}
+\input{frontmatter}
+\reportcontents
+\reportlist{List of Tables}{Table No.}{lot}
+\reportlist[frontmatterlast]{List of Figures}{Figure No.}{lof}
+\clearpage
+\pagenumbering{arabic}
+\input{introduction}
+\input{related-work}
+\input{methodology}
+\input{evaluation}
+\input{impacts}
+\input{engineering}
+\input{conclusions}
+\input{appendices}
+\input{references}
+\end{document}

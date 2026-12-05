@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import CategoryGrid from "@/components/CategoryGrid";
@@ -15,7 +16,6 @@ import WhyMuktokormoSection from "@/components/home/WhyMuktokormoSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import TrustStrip from "@/components/home/TrustStrip";
 import FeatureTrioSection from "@/components/home/FeatureTrioSection";
-import PostJobModal from "@/components/PostJobModal";
 import BidModal from "@/components/BidModal";
 import JobBidsModal from "@/components/JobBidsModal";
 import MyBidsDrawer from "@/components/MyBidsDrawer";
@@ -23,35 +23,38 @@ import EscrowModal from "@/components/EscrowModal";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/client";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
-import { fetchOpenJobs, createJob } from "@/lib/data/jobs";
+import { countOpenJobs, fetchOpenJobs } from "@/lib/data/jobs";
 import {
+  acceptProposal,
   fetchMyJobBids,
   fetchProposalsForJob,
   submitProposal,
   updateProposalStatus,
   withdrawProposal,
 } from "@/lib/data/proposals";
-import { createContractFromProposal } from "@/lib/data/contracts";
-import { isUuid } from "@/lib/payments/constants";
 import { Job, ProposalSubmission, JobBid } from "@/types";
 import { ArrowRight, Briefcase, UserPlus } from "lucide-react";
 
 export default function Home() {
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const { freelancerId, clientId } = useCurrentUser();
 
   const [lang, setLang] = useState<"en" | "bn">("en");
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [isLoadingJobs, setIsLoadingJobs] = useState<boolean>(true);
+  const [openJobsCount, setOpenJobsCount] = useState(0);
+  const [proposalNotice, setProposalNotice] = useState<string | null>(null);
+  const [jobsRevision, setJobsRevision] = useState(0);
   const [freelancersCount, setFreelancersCount] = useState<number>(0);
   const [bids, setBids] = useState<JobBid[]>([]);
   const [myBids, setMyBids] = useState<JobBid[]>([]);
+  const [myBidsFailed, setMyBidsFailed] = useState(false);
+  const [myBidsRetry, setMyBidsRetry] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [talentSearchQuery, setTalentSearchQuery] = useState<string>("");
 
   // Modals & Drawers
-  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
   const [selectedBidJob, setSelectedBidJob] = useState<Job | null>(null);
   const [selectedJobForBids, setSelectedJobForBids] = useState<Job | null>(null);
   const [isMyBidsOpen, setIsMyBidsOpen] = useState(false);
@@ -69,11 +72,9 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      setIsLoadingJobs(true);
       const liveJobs = await fetchOpenJobs(supabase);
       if (cancelled) return;
       setJobs(liveJobs);
-      setIsLoadingJobs(false);
     })();
     return () => {
       cancelled = true;
@@ -83,94 +84,35 @@ export default function Home() {
   useEffect(() => {
     if (!freelancerId) return;
     let cancelled = false;
-    (async () => {
-      const liveBids = await fetchMyJobBids(supabase, freelancerId);
-      if (!cancelled) setMyBids(liveBids);
-    })();
+    void fetchMyJobBids(supabase, freelancerId).then((liveBids) => {
+      if (cancelled) return;
+      setMyBids(liveBids);
+      setMyBidsFailed(false);
+    }).catch(() => {
+      if (!cancelled) setMyBidsFailed(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [supabase, freelancerId]);
+  }, [supabase, freelancerId, myBidsRetry]);
 
   const handleToggleLang = () => {
     setLang((prev) => (prev === "en" ? "bn" : "en"));
   };
 
-  const handleJobCreated = async (newJob: Job) => {
-    let created: Job | null = null;
-
-    if (clientId) {
-      created = await createJob(supabase, clientId, {
-        title: newJob.title,
-        titleBn: newJob.titleBn,
-        description: newJob.description,
-        descriptionBn: newJob.descriptionBn,
-        category: newJob.category,
-        jobType: newJob.jobType,
-        experienceLevel: newJob.experienceLevel,
-        budgetBdt: newJob.budgetBdt,
-        timelineDays: newJob.deadlineDays,
-        skills: newJob.skills,
-      });
-    }
-
-    setJobs((prev) => [created ?? newJob, ...prev]);
-    const jobSection = document.getElementById("jobs-section");
-    if (jobSection) {
-      jobSection.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   const handleSubmitBid = async (submission: ProposalSubmission) => {
-    let newBid: JobBid | null = null;
+    if (!freelancerId) return "Sign in with a freelancer account to apply.";
+    const result = await submitProposal(supabase, {
+      ...submission, freelancerId, biddingType: submission.biddingType ?? "PROJECT",
+      payoutMethod: submission.payoutMethod ?? "BKASH", payoutAccount: "",
+    });
+    if (result.error) return result.error;
+    const newBid = result.proposal;
+    if (!newBid) return "Reload the project to see your proposal.";
 
-    if (freelancerId) {
-      newBid = await submitProposal(supabase, {
-        jobId: submission.jobId,
-        freelancerId,
-        bidAmountBdt: submission.bidAmountBdt,
-        platformFeeBdt: submission.platformFeeBdt,
-        netEarnedBdt: submission.netEarnedBdt,
-        deliveryDays: submission.deliveryDays,
-        biddingType: submission.biddingType || "PROJECT",
-        milestones: submission.milestones,
-        coverLetter: submission.coverLetter,
-        portfolioLinks: submission.portfolioLinks,
-        payoutMethod: submission.payoutMethod || "BKASH",
-        payoutAccount: submission.phone,
-      });
-    }
-
-    if (!newBid) {
-      newBid = {
-        id: `bid-${Date.now()}`,
-        jobId: submission.jobId,
-        freelancerId: freelancerId || "fl-current-user",
-        freelancerName: submission.freelancerName,
-        freelancerTitle: submission.freelancerTitle || "Full-Stack Specialist",
-        freelancerAvatar:
-          submission.freelancerAvatar ||
-          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-        freelancerRating: 5.0,
-        freelancerReviewsCount: 1,
-        isNidVerified: false,
-        bidAmountBdt: submission.bidAmountBdt,
-        platformFeeBdt: submission.platformFeeBdt,
-        netEarnedBdt: submission.netEarnedBdt,
-        deliveryDays: submission.deliveryDays,
-        biddingType: submission.biddingType || "PROJECT",
-        milestones: submission.milestones,
-        coverLetter: submission.coverLetter,
-        portfolioLinks: submission.portfolioLinks,
-        payoutMethod: submission.payoutMethod || "BKASH",
-        payoutAccount: submission.phone,
-        submittedAt: "Just now",
-        status: "PENDING",
-      };
-    }
-
-    setBids((prev) => [newBid!, ...prev]);
-    setMyBids((prev) => [newBid!, ...prev]);
+    setBids((prev) => [newBid, ...prev]);
+    setMyBids((prev) => [newBid, ...prev]);
+    setJobsRevision((value) => value + 1);
 
     setJobs((prev) =>
       prev.map((j) =>
@@ -179,69 +121,47 @@ export default function Home() {
           : j
       )
     );
+    return null;
   };
 
   const handleToggleShortlist = async (bidId: string) => {
-    let nextStatus: JobBid["status"] = "SHORTLISTED";
-    const updateBid = (b: JobBid) => {
-      if (b.id !== bidId) return b;
-      nextStatus = b.status === "SHORTLISTED" ? "PENDING" : "SHORTLISTED";
-      return { ...b, status: nextStatus };
-    };
-
-    setBids((prev) => prev.map(updateBid));
-    setMyBids((prev) => prev.map(updateBid));
-
-    await updateProposalStatus(supabase, bidId, nextStatus);
+    const bid = bids.find((entry) => entry.id === bidId);
+    if (!bid) return;
+    const nextStatus = bid.status === "SHORTLISTED" ? "PENDING" : "SHORTLISTED";
+    if (!await updateProposalStatus(bidId, nextStatus)) {
+      setProposalNotice("Unable to update the shortlist. Reload the project and try again.");
+      return;
+    }
+    setProposalNotice(null);
+    setBids((prev) => prev.map((entry) => entry.id === bidId ? { ...entry, status: nextStatus } : entry));
   };
 
-  const handleAcceptBidAndEscrow = async (job: Job, bid: JobBid) => {
-    const updateBid = (b: JobBid) =>
-      b.id === bid.id ? { ...b, status: "ACCEPTED" as const } : b;
-
-    setBids((prev) => prev.map(updateBid));
-    setMyBids((prev) => prev.map(updateBid));
-
-    setSelectedJobForBids(null);
-    setEscrowJob(job);
-    setEscrowContractId(isUuid(bid.id) ? `ctr-${bid.id}` : undefined);
-    setEscrowCustomAmount(bid.bidAmountBdt);
-    setEscrowFreelancerName(bid.freelancerName);
-
-    if (isUuid(bid.id)) {
-      const updated = await updateProposalStatus(supabase, bid.id, "ACCEPTED");
-      if (updated) {
-        const contract = await createContractFromProposal(supabase, bid.id);
-        if (contract?.id) {
-          setEscrowContractId(contract.id);
-        }
-      }
-    }
+  const handleAcceptBidAndEscrow = async (_job: Job, bid: JobBid) => {
+    const result = await acceptProposal(bid.id);
+    if (result.contractId) router.push(`/contracts/${result.contractId}`);
+    else setProposalNotice(result.error ?? "Unable to award this project.");
   };
 
-  const handleWithdrawBid = (bidId: string) => {
-    const bidToRemove = bids.find((b) => b.id === bidId);
-    setBids((prev) => prev.filter((b) => b.id !== bidId));
-    setMyBids((prev) => prev.filter((b) => b.id !== bidId));
-
-    if (bidToRemove) {
-      setJobs((prev) =>
-        prev.map((j) =>
-          j.id === bidToRemove.jobId
-            ? { ...j, proposalsCount: Math.max(0, j.proposalsCount - 1) }
-            : j
-        )
-      );
+  const handleWithdrawBid = async (bidId: string) => {
+    if (!await withdrawProposal(bidId)) {
+      setProposalNotice("Only pending or shortlisted proposals can be withdrawn.");
+      return;
     }
-
-    void withdrawProposal(supabase, bidId);
+    setProposalNotice(null);
+    setBids((prev) => prev.filter((bid) => bid.id !== bidId));
+    setMyBids((prev) => prev.filter((bid) => bid.id !== bidId));
+    setJobsRevision((value) => value + 1);
   };
 
   const handleViewJobBids = async (job: Job) => {
-    setSelectedJobForBids(job);
-    const fetched = await fetchProposalsForJob(supabase, job.id);
-    if (fetched.length === 0) return;
-    setBids((prev) => [...fetched, ...prev.filter((b) => b.jobId !== job.id)]);
+    setProposalNotice(null);
+    try {
+      const fetched = await fetchProposalsForJob(supabase, job.id);
+      setBids((prev) => [...fetched, ...prev.filter((b) => b.jobId !== job.id)]);
+      setSelectedJobForBids(job);
+    } catch {
+      setProposalNotice("Could not load this project's proposals. Try again.");
+    }
   };
 
   const handleSelectSkill = (skill: string) => {
@@ -268,7 +188,7 @@ export default function Home() {
   };
 
   const handleHireDirect = () => {
-    setIsPostJobOpen(true);
+    router.push("/post-job");
   };
 
   const handleOpenEscrowDefault = () => {
@@ -278,15 +198,19 @@ export default function Home() {
     setEscrowFreelancerName(undefined);
   };
 
-  const handleFreelancersLoaded = useCallback((count: number) => {
-    setFreelancersCount(count);
-  }, []);
+  useEffect(() => {
+    let alive = true;
+    void countOpenJobs(supabase).then((count) => { if (alive) setOpenJobsCount(count); });
+    void supabase.from("freelancers").select("id", { count: "exact", head: true }).eq("available", true)
+      .then(({ count }) => { if (alive && count !== null) setFreelancersCount(count); });
+    return () => { alive = false; };
+  }, [supabase]);
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col">
       {/* Navigation Bar */}
       <Navbar
-        onOpenPostJob={() => setIsPostJobOpen(true)}
+        onOpenPostJob={() => router.push("/post-job")}
         lang={lang}
         onToggleLang={handleToggleLang}
         searchQuery={searchQuery}
@@ -299,12 +223,12 @@ export default function Home() {
         {/* Hero */}
         <HeroSection
           lang={lang}
-          onOpenPostJob={() => setIsPostJobOpen(true)}
+          onOpenPostJob={() => router.push("/post-job")}
           onSelectSkill={handleSelectSkill}
           onSearchTalent={handleSearchTalent}
           onExploreJobs={handleExploreJobs}
           liveStats={{
-            openJobsCount: jobs.length,
+            openJobsCount,
             freelancersCount,
           }}
         />
@@ -318,20 +242,21 @@ export default function Home() {
           onSelectCategory={(cat) => setSelectedCategory(cat)}
           lang={lang}
           jobs={jobs}
-          onOpenPostJob={() => setIsPostJobOpen(true)}
+          onOpenPostJob={() => router.push("/post-job")}
         />
 
         {/* Popular Services */}
         <PopularServicesSection
           lang={lang}
           onSelectServiceQuery={handleSelectSkill}
-          onOpenPostJob={() => setIsPostJobOpen(true)}
+          onOpenPostJob={() => router.push("/post-job")}
         />
 
         {/* Live Marketplace Job Feed */}
         <JobFeed
-          jobs={jobs}
-          isLoading={isLoadingJobs}
+          clientId={clientId}
+          freelancerId={freelancerId}
+          refreshKey={jobsRevision}
           lang={lang}
           selectedCategory={selectedCategory}
           searchQuery={searchQuery}
@@ -342,9 +267,17 @@ export default function Home() {
             setEscrowCustomAmount(undefined);
             setEscrowFreelancerName(undefined);
           }}
-          onOpenPostJob={() => setIsPostJobOpen(true)}
+          onOpenPostJob={() => router.push("/post-job")}
           myBidsCount={myBids.length}
-          onOpenMyBids={() => setIsMyBidsOpen(true)}
+          onOpenMyBids={() => {
+            if (myBidsFailed) {
+              setProposalNotice("Could not load your proposals. Click My bids again after the refresh.");
+              setMyBidsRetry((value) => value + 1);
+            } else {
+              setProposalNotice(null);
+              setIsMyBidsOpen(true);
+            }
+          }}
         />
 
         {/* Verified Freelancers Directory */}
@@ -353,7 +286,6 @@ export default function Home() {
           lang={lang}
           onHireDirect={handleHireDirect}
           externalSearchQuery={talentSearchQuery}
-          onLoadedCount={handleFreelancersLoaded}
         />
 
         {/* Feature trio */}
@@ -365,7 +297,7 @@ export default function Home() {
         {/* Platform Statistics Band (live counts only) */}
         <PlatformStatsSection
           lang={lang}
-          openJobsCount={jobs.length}
+          openJobsCount={openJobsCount}
           freelancersCount={freelancersCount}
         />
 
@@ -405,7 +337,7 @@ export default function Home() {
                 <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
                   <button
                     type="button"
-                    onClick={() => setIsPostJobOpen(true)}
+                    onClick={() => router.push("/post-job")}
                     className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-white hover:bg-brand-soft text-navy font-medium text-[15px] transition-colors cursor-pointer"
                   >
                     <Briefcase className="w-4 h-4" aria-hidden="true" />
@@ -429,13 +361,9 @@ export default function Home() {
       <Footer lang={lang} />
 
       {/* Modals & Drawers */}
-      <PostJobModal
-        isOpen={isPostJobOpen}
-        onClose={() => setIsPostJobOpen(false)}
-        onJobCreated={handleJobCreated}
-        lang={lang}
-      />
 
+
+      {proposalNotice && <p role="alert" className="fixed bottom-5 right-5 z-[70] max-w-sm rounded-lg bg-danger-soft px-4 py-3 text-danger shadow">{proposalNotice}</p>}
       <BidModal
         key={selectedBidJob?.id}
         job={selectedBidJob}

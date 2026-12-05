@@ -382,7 +382,7 @@ export default function JobBidsModal({
                       <button
                         type="button"
                         onClick={() => onAcceptBidAndEscrow(job, bid)}
-                        disabled={isAccepted}
+                        disabled={bid.status !== "PENDING" && bid.status !== "SHORTLISTED"}
                         className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
                           isAccepted
                             ? "bg-subtle text-ink-4 cursor-not-allowed"
@@ -390,7 +390,7 @@ export default function JobBidsModal({
                         }`}
                       >
                         <Lock className="w-3.5 h-3.5" />
-                        <span>{isAccepted ? "Already Hired" : "Accept Bid & Hire (Escrow)"}</span>
+                        <span>{isAccepted ? "Already hired" : "Hire and open workspace"}</span>
                       </button>
                     </div>
 

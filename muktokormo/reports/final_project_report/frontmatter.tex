@@ -1,0 +1,11 @@
+\frontsection{Acknowledgment}
+
+The authors thank Almighty Allah for the strength and opportunity to complete this project. The authors gratefully acknowledge Md Tajmilur Rahman, Lecturer in the Department of Computer Science and Engineering at Khulna University of Engineering \& Technology, for his guidance and feedback during the development and evaluation of the system.
+
+The authors also thank the Department of Computer Science and Engineering for providing the academic setting in which the work was carried out. The technical documentation and research cited in this report informed the implementation and analysis.
+
+\begin{flushright}\textbf{Authors}\end{flushright}
+
+\frontsection{Abstract}
+
+When proposals, deliverables and payments are handled in separate tools, it can be difficult to trace a review back to the work on which it is based. Muktokormo was developed as a web-based freelance marketplace for Bangladesh in which project listings, proposals, milestone contracts, sandbox escrow, disputes and two-sided reviews are linked. Prices are displayed in Bangladeshi taka, and English and Bangla are supported on key marketplace screens. The application was implemented with Next.js and React, with authentication, database records and file storage provided by Supabase. For review screening, six signals are derived from review text, account history, contract payments and marketplace activity. Two Mamdani inference stages estimate content and transaction risk and behavioural risk, respectively. Their outputs are combined in a third stage to produce a score between 0 and 100. Suspicious and high-risk reviews are queued with the supporting evidence and rule results for an administrator to assess. The system was evaluated in an isolated instance using synthetic accounts, seeded records and automated tests. All 45 unit tests passed, including 23 for fuzzy review analysis. Project posting and proposal submission were observed in a browser walkthrough, and milestone review and moderation were examined using separate fixtures. These results establish the behaviour of the implementation under the tested conditions. Live payment settlement and fraud-detection accuracy on real marketplace reviews were outside the evaluation.

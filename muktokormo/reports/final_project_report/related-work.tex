@@ -1,0 +1,35 @@
+\chapter{Related Works}\label{chap:related}
+
+\section{Introduction}
+
+Two areas of prior work were considered. Fixed-price freelance workrooms were examined for payment protection and handover, and opinion-spam studies were reviewed for signals that could inform review screening. In Muktokormo, the same contract workflow is used to establish review eligibility and record the associated payment history.
+
+\section{Related Works}
+
+\subsection{Freelancing and Milestone Workrooms}
+
+Upwork's published workroom guidance describes how fixed-price engagements can be divided into funded milestones, followed by submission, approval or a request for changes \cite{upwork}. Milestone-based workrooms were adopted as an established pattern. In Muktokormo, the agreement, delivery and review are recorded separately, amounts are expressed in BDT, and approval and release are tracked as distinct actions. The comparison was limited to the public workflow described in the cited source.
+
+\subsection{Review Spam and Fuzzy Inference}
+
+Jindal and Liu examined opinion spam in product reviews, including duplication as an observable form of suspicious behaviour \cite{jindal}. Ott and colleagues studied deceptive hotel reviews using a labelled corpus and supervised text classification \cite{ott}. The data domains in those studies differ from two-sided freelancing. Reused text can also be ordinary templated feedback, particularly for short texts. A marketplace with its own contract records has the opportunity to interpret text alongside whether a delivery and settlement were recorded.
+
+Zadeh defines fuzzy membership as a degree rather than a binary assignment \cite{zadeh}. Mamdani and Assilian demonstrate how linguistic rules and fuzzy sets can support a deterministic inference system \cite{mamdani}. The Muktokormo implementation applies these established ideas to two risk branches and a final assessment. It relies on application evidence and a hand-coded rule base, and its score expresses suspicion on a defined scale.
+
+\section{Discussion}
+
+Table~\ref{tab:related} shows how known workroom patterns were adapted to link accepted bids, payments and eligible reviews. Screening was added after two-sided reviews and escrow records became available \cite{project}. The resulting interface shows the evidence behind a flag so a moderator can assess it. Comparative accuracy against a trained detector was outside the study.
+
+\begin{reporttable}
+\caption{Comparison of related approaches and project design choices}\label{tab:related}
+\begin{tabularx}{\linewidth}{@{}P{1.32in}YY@{}}
+\toprule
+Approach & Relevant contribution & Design choice in Muktokormo\\
+\midrule
+Upwork fixed-price workroom \cite{upwork} & Milestone funding, submission, revisions and approval. & Similar functional sequence with BDT amounts and an academic sandbox ledger.\\
+Opinion-spam analysis \cite{jindal} & Review duplication and observed behavioural patterns. & Combine token overlap with account and contract evidence.\\
+Supervised deception classification \cite{ott} & Evaluation with a labelled corpus of hotel reviews. & Use explainable expert rules with synthetic engineering checks while a local labelled corpus is unavailable.\\
+Mamdani inference \cite{mamdani} & Linguistic rules with graded input and output sets. & Apply three stages to content, transaction and behavioural signals and retain rule evidence.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}

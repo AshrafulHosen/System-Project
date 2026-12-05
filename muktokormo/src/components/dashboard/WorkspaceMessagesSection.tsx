@@ -31,13 +31,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { fetchUserContracts } from "@/lib/data/contracts";
-import {
-  TALKJS_APP_ID,
-  TalkUserDef,
-  formatTalkUser,
-  buildStableTalkUserId,
-  DEFAULT_TALK_AVATAR,
-} from "@/lib/talkjs";
+import { DEFAULT_TALK_AVATAR } from "@/lib/talkjs";
 import type { WorkspaceContract, WorkspaceMilestone } from "@/types";
 
 // Dynamically load TalkJSChat on client side (SSR false)
@@ -55,8 +49,6 @@ export interface ConversationThread {
   id: string;
   contractId: string;
   proposalId?: string;
-  participantId?: string;
-  participantUserId?: string;
   participantName: string;
   participantTitle: string;
   participantAvatar: string;
@@ -188,8 +180,6 @@ export default function WorkspaceMessagesSection({
         id: c.id,
         contractId: c.id,
         proposalId: c.proposalId,
-        participantId: partner.id,
-        participantUserId: partner.userId,
         participantName: partner.name || (isClient ? "Freelancer Partner" : "Client Partner"),
         participantTitle: partnerTitle,
         participantAvatar: partner.avatar || DEFAULT_TALK_AVATAR,
@@ -213,45 +203,6 @@ export default function WorkspaceMessagesSection({
     if (threads.length === 0) return null;
     return threads.find((t) => t.id === activeThreadId) || threads[0];
   }, [threads, activeThreadId]);
-
-  // TalkJS user representation for current user
-  const talkMe: TalkUserDef = useMemo(() => {
-    const cleanName = currentUserName || (role === "client" ? "Client User" : "Freelancer User");
-    const stableId = buildStableTalkUserId({
-      userId: currentUserId || currentEntityId,
-      role: role,
-      name: cleanName,
-    });
-    return formatTalkUser({
-      id: stableId,
-      name: cleanName,
-      role: role,
-      photoUrl: currentUserAvatar,
-      welcomeMessage:
-        role === "client"
-          ? "Hello! Welcome to the MuktoKormo contract workspace."
-          : "Hello! I am ready to collaborate on project deliverables.",
-      headerTitle: role === "client" ? "Verified Client" : "Verified Specialist",
-    });
-  }, [role, currentUserId, currentEntityId, currentUserName, currentUserAvatar]);
-
-  // TalkJS user representation for partner in the 1-to-1 conversation
-  const talkOther: TalkUserDef | null = useMemo(() => {
-    if (!activeThread) return null;
-    const stablePartnerId = buildStableTalkUserId({
-      userId: activeThread.participantUserId || activeThread.participantId,
-      role: activeThread.participantRole,
-      name: activeThread.participantName,
-    });
-    return formatTalkUser({
-      id: stablePartnerId,
-      name: activeThread.participantName,
-      role: activeThread.participantRole,
-      photoUrl: activeThread.participantAvatar,
-      welcomeMessage: "Looking forward to working together.",
-      headerTitle: activeThread.participantTitle,
-    });
-  }, [activeThread]);
 
   const filteredThreads = useMemo(() => {
     if (!searchFilter.trim()) return threads;
@@ -433,7 +384,7 @@ export default function WorkspaceMessagesSection({
               mobilePane === "chat" ? "flex" : "hidden lg:flex"
             }`}
           >
-            {activeThread && talkOther ? (
+            {activeThread ? (
               <>
                 {/* Header */}
                 <div className="px-4 sm:px-6 py-3.5 border-b border-line flex items-center justify-between gap-3 bg-white shrink-0">
@@ -498,16 +449,10 @@ export default function WorkspaceMessagesSection({
                 <div className="flex-1 flex flex-col min-h-[480px] w-full h-full overflow-hidden">
                   <TalkJSChat
                     mode="chatbox"
-                    conversationId={activeThread.proposalId || activeThread.contractId || activeThread.id}
-                    currentUser={talkMe}
-                    otherUser={talkOther}
-                    subject={activeThread.contractTitle}
+                    contractId={activeThread.contractId}
+                    key={currentUserId}
                     height="100%"
                     className="h-full flex-1 min-h-[480px]"
-                    customData={{
-                      contractId: activeThread.contractId,
-                      budgetBdt: String(activeThread.budgetBdt),
-                    }}
                   />
                 </div>
               </>

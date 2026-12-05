@@ -5,8 +5,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import ProfileReviews from "@/components/reviews/ProfileReviews";
 import {
-  fetchFreelancers,
-  fetchSavedTalent,
+  searchTalent,
+  fetchSavedTalentIds,
   saveTalent,
   unsaveTalent,
 } from "@/lib/data/freelancers";
@@ -22,10 +22,8 @@ import {
   Heart,
   MapPin,
   Award,
-  Briefcase,
   X,
   MessageSquare,
-  Layers,
 } from "lucide-react";
 import {
   Avatar,
@@ -40,14 +38,12 @@ interface FreelancerDirectoryProps {
   lang: "en" | "bn";
   onHireDirect: (freelancerName: string) => void;
   externalSearchQuery?: string;
-  onLoadedCount?: (count: number) => void;
 }
 
 export default function FreelancerDirectory({
   lang,
   onHireDirect,
   externalSearchQuery = "",
-  onLoadedCount,
 }: FreelancerDirectoryProps) {
   const supabase = useMemo(() => createClient(), []);
   const { clientId } = useCurrentUser();
@@ -58,7 +54,18 @@ export default function FreelancerDirectory({
   const [rateFilter, setRateFilter] = useState<
     "ALL" | "UNDER_1000" | "1000_2500" | "2500_PLUS"
   >("ALL");
+  const [experience, setExperience] = useState("");
+  const [experienceAvailable, setExperienceAvailable] = useState(true);
+  const [minRating, setMinRating] = useState(0);
+  const [available, setAvailable] = useState(true);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedForClient, setSavedForClient] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<Freelancer | null>(null);
   const [profileModalTab, setProfileModalTab] = useState<
@@ -66,43 +73,71 @@ export default function FreelancerDirectory({
   >("overview");
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
       setIsLoading(true);
-      const live = await fetchFreelancers(supabase);
-      if (cancelled) return;
-      setFreelancers(live);
-      setIsLoading(false);
-      onLoadedCount?.(live.length);
-    })();
+      setError(null);
+      try {
+        const result = await searchTalent(supabase, {
+          query: searchQuery, rate: rateFilter, experience, minRating, available,
+          savedBy: savedOnly ? clientId : null, page, signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setFreelancers(result.profiles);
+          setHasMore(result.hasMore);
+          setExperienceAvailable(result.experienceAvailable);
+          if (!result.experienceAvailable && experience) {
+            setExperience("");
+            setPage(0);
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted) setError("Unable to load talent. Try again.");
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    }, 220);
     return () => {
-      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, [supabase, onLoadedCount]);
+  }, [supabase, searchQuery, rateFilter, experience, minRating, available, savedOnly, clientId, page, revision]);
 
   useEffect(() => {
     if (!clientId) return;
     let cancelled = false;
-    (async () => {
-      const saved = await fetchSavedTalent(supabase, clientId);
-      if (!cancelled) setSavedIds(saved.map((f) => f.id));
-    })();
+    void fetchSavedTalentIds(supabase, clientId).then((ids) => {
+      if (cancelled) return;
+      setSavedIds(ids);
+      setSavedForClient(clientId);
+      setBookmarkError(null);
+    }).catch(() => {
+      if (cancelled) return;
+      setSavedForClient(null);
+      setBookmarkError("Unable to load your saved talent. Try again.");
+    });
     return () => {
       cancelled = true;
     };
-  }, [supabase, clientId]);
+  }, [supabase, clientId, revision]);
 
   const handleToggleSave = async (e: React.MouseEvent, freelancerId: string) => {
     e.stopPropagation();
-    if (!clientId || savingId) return;
+    if (!clientId || savedForClient !== clientId || savingId) return;
     setSavingId(freelancerId);
+    setBookmarkError(null);
     const isCurrentlySaved = savedIds.includes(freelancerId);
-    if (isCurrentlySaved) {
-      const ok = await unsaveTalent(supabase, clientId, freelancerId);
-      if (ok) setSavedIds((prev) => prev.filter((id) => id !== freelancerId));
+    const ok = await (isCurrentlySaved
+      ? unsaveTalent(supabase, clientId, freelancerId)
+      : saveTalent(supabase, clientId, freelancerId));
+    if (ok) {
+      setSavedIds((prev) => isCurrentlySaved ? prev.filter((id) => id !== freelancerId) : [...prev, freelancerId]);
+      if (savedOnly) {
+        setPage(0);
+        setRevision((value) => value + 1);
+      }
     } else {
-      const ok = await saveTalent(supabase, clientId, freelancerId);
-      if (ok) setSavedIds((prev) => [...prev, freelancerId]);
+      setBookmarkError("Unable to update your saved talent. Try again.");
     }
     setSavingId(null);
   };
@@ -111,29 +146,6 @@ export default function FreelancerDirectory({
     setProfileModalTab("overview");
     setSelectedProfile(freelancer);
   };
-
-  const filteredFreelancers = useMemo(() => {
-    return freelancers.filter((f) => {
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchName = f.name.toLowerCase().includes(q);
-        const matchTitle = f.title.toLowerCase().includes(q);
-        const matchLocation = f.location.toLowerCase().includes(q);
-        const matchSkill = f.skills.some((s) => s.toLowerCase().includes(q));
-        if (!matchName && !matchTitle && !matchLocation && !matchSkill) return false;
-      }
-
-      if (rateFilter === "UNDER_1000" && f.hourlyRateBdt >= 1000) return false;
-      if (
-        rateFilter === "1000_2500" &&
-        (f.hourlyRateBdt < 1000 || f.hourlyRateBdt > 2500)
-      )
-        return false;
-      if (rateFilter === "2500_PLUS" && f.hourlyRateBdt <= 2500) return false;
-
-      return true;
-    });
-  }, [freelancers, searchQuery, rateFilter]);
 
   const en = lang === "en";
   const rateOptions = [
@@ -151,18 +163,9 @@ export default function FreelancerDirectory({
           <div className="max-w-2xl">
             <span className="mk-eyebrow text-brand">{en ? "Find talent" : "ট্যালেন্ট খুঁজুন"}</span>
             <h2 className="mk-h2 mt-4 text-ink">
-              {en ? "Verified professionals, ready to start." : "শীর্ষ ভেরিফাইড ফ্রিল্যান্সারগণ"}
+              {en ? "Find freelancers for your project" : "আপনার প্রকল্পের জন্য ফ্রিল্যান্সার খুঁজুন"}
             </h2>
-            <p className="mt-4 text-[15px] text-ink-3">
-              {en
-                ? "Hire experts with reviewed NID documents and transparent hourly rates in Taka."
-                : "জাতীয় পরিচয়পত্র যাচাইকৃত নির্ভরযোগ্য দেশীয় এক্সপার্টদের সাথে সরাসরি কাজ করুন।"}
-            </p>
           </div>
-          <Badge variant="verified">
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            {en ? "Identity verified" : "পরিচয় যাচাইকৃত"}
-          </Badge>
         </div>
 
         {/* Search & rate filter */}
@@ -176,14 +179,14 @@ export default function FreelancerDirectory({
               id="talent-search"
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
               placeholder={en ? "Search by name, skill or city" : "নাম, দক্ষতা বা শহর লিখে খুঁজুন..."}
               className="w-full h-11 pl-10 pr-9 rounded-lg bg-white border border-line-strong text-sm text-ink placeholder:text-ink-4 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/12"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
+                onClick={() => { setSearchQuery(""); setPage(0); }}
                 aria-label={en ? "Clear search" : "খোঁজ মুছুন"}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-ink-4 hover:text-ink hover:bg-subtle cursor-pointer"
               >
@@ -198,7 +201,7 @@ export default function FreelancerDirectory({
                 key={item.id}
                 type="button"
                 aria-pressed={rateFilter === item.id}
-                onClick={() => setRateFilter(item.id)}
+                onClick={() => { setRateFilter(item.id); setPage(0); }}
                 className={`h-8 px-3 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   rateFilter === item.id
                     ? "bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)] border border-line"
@@ -211,28 +214,44 @@ export default function FreelancerDirectory({
           </div>
         </div>
 
-        {!isLoading && (
-          <p className="mb-3 text-[13px] text-ink-3 mk-tabular" aria-live="polite">
-            {en
-              ? `${filteredFreelancers.length} ${filteredFreelancers.length === 1 ? "professional" : "professionals"}`
-              : `${filteredFreelancers.length} জন পেশাজীবী`}
-          </p>
-        )}
+        <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
+          {experienceAvailable && <select aria-label="Experience" value={experience}
+            onChange={(event) => { setExperience(event.target.value); setPage(0); }} className="rounded-lg border border-line p-2">
+            <option value="">Any experience</option>
+            <option>Entry Level</option><option>Intermediate</option><option>Expert</option>
+          </select>}
+          <select aria-label="Minimum rating" value={minRating}
+            onChange={(event) => { setMinRating(Number(event.target.value)); setPage(0); }} className="rounded-lg border border-line p-2">
+            <option value={0}>Any rating</option><option value={4}>4 stars and up</option><option value={4.5}>4.5 stars and up</option>
+          </select>
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={available} onChange={(event) => { setAvailable(event.target.checked); setPage(0); }} /> Available only
+          </label>
+          {clientId && <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={savedOnly} onChange={(event) => { setSavedOnly(event.target.checked); setPage(0); }} /> Saved only
+          </label>}
+        </div>
+        {clientId && bookmarkError && <p role="alert" className="mb-3 text-sm text-danger">
+          {bookmarkError} <button type="button" className="underline" onClick={() => setRevision((value) => value + 1)}>Retry</button>
+        </p>}
+        {error && <p role="alert" className="mb-3 text-sm text-danger">
+          {error} <button type="button" className="underline" onClick={() => setRevision((value) => value + 1)}>Retry</button>
+        </p>}
 
         {/* Grid */}
-        {isLoading ? (
+        {error ? null : isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FreelancerCardSkeleton />
             <FreelancerCardSkeleton />
             <FreelancerCardSkeleton />
           </div>
-        ) : filteredFreelancers.length === 0 ? (
+        ) : freelancers.length === 0 ? (
           <EmptyState
             icon={<UserCheck className="w-6 h-6" />}
             title={en ? "No matching freelancers found" : "কোনো ফ্রিল্যান্সার পাওয়া যায়নি"}
             description={
               en
-                ? "Try clearing your skill search or hourly rate filter to explore all verified professionals."
+                ? "Try adjusting your search or filters."
                 : "অন্য কোনো দক্ষতা বা রেট দিয়ে খুঁজুন।"
             }
             action={
@@ -241,6 +260,11 @@ export default function FreelancerDirectory({
                 onClick={() => {
                   setSearchQuery("");
                   setRateFilter("ALL");
+                  setExperience("");
+                  setMinRating(0);
+                  setSavedOnly(false);
+                  setAvailable(true);
+                  setPage(0);
                 }}
                 className="h-10 px-4 rounded-lg bg-ink hover:bg-ink-hover text-white font-medium text-sm cursor-pointer"
               >
@@ -250,7 +274,7 @@ export default function FreelancerDirectory({
           />
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredFreelancers.map((freelancer) => {
+            {freelancers.map((freelancer) => {
               const isSaved = savedIds.includes(freelancer.id);
               return (
                 <li key={freelancer.id}>
@@ -287,7 +311,7 @@ export default function FreelancerDirectory({
                         <button
                           type="button"
                           onClick={(e) => handleToggleSave(e, freelancer.id)}
-                          disabled={savingId === freelancer.id}
+                          disabled={savedForClient !== clientId || savingId !== null}
                           aria-pressed={isSaved}
                           aria-label={isSaved ? (en ? "Remove from saved talent" : "সংরক্ষণ বাতিল") : en ? "Save talent" : "সংরক্ষণ করুন"}
                           className={`relative z-10 w-8 h-8 inline-flex items-center justify-center rounded-md border transition-colors cursor-pointer shrink-0 ${
@@ -360,6 +384,15 @@ export default function FreelancerDirectory({
             })}
           </ul>
         )}
+        {!error && (page > 0 || hasMore) && (
+          <nav aria-label="Talent pages" className="mt-5 flex justify-center gap-3 text-sm">
+            <button type="button" disabled={page === 0 || isLoading} onClick={() => setPage((value) => value - 1)}
+              className="rounded border border-line px-3 py-1.5 disabled:opacity-40">Previous</button>
+            <span className="self-center">Page {page + 1}</span>
+            <button type="button" disabled={!hasMore || isLoading} onClick={() => setPage((value) => value + 1)}
+              className="rounded border border-line px-3 py-1.5 disabled:opacity-40">Next</button>
+          </nav>
+        )}
       </div>
 
       {/* Freelancer Full Profile Modal */}
@@ -383,7 +416,7 @@ export default function FreelancerDirectory({
                     </Badge>
                   )}
                   <Badge variant="brand" pulse>
-                    Available for Work
+                    {selectedProfile.available ? "Available for new work" : "Unavailable for new work"}
                   </Badge>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-ink-3">
@@ -421,14 +454,9 @@ export default function FreelancerDirectory({
                   {selectedProfile.successRate}%
                 </span>
               </div>
-              <div className="p-3.5 rounded-lg bg-canvas border border-line">
-                <span className="text-[11px] text-ink-3 font-medium flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-brand" />
-                  {lang === "en" ? "Total Earned" : "মোট আয়"}
-                </span>
-                <span className="font-mono text-base font-bold text-ink mt-1 block mk-tabular">
-                  ৳{selectedProfile.earnedBdt.toLocaleString()}
-                </span>
+              <div className="rounded-lg border border-line p-3 text-center">
+                <span className="text-xs text-ink-3">Experience</span>
+                <span className="mt-1 block text-sm font-semibold">{selectedProfile.experienceLevel ?? "Unspecified"}</span>
               </div>
               <div className="p-3.5 rounded-lg bg-canvas border border-line">
                 <span className="text-[11px] text-ink-3 font-medium flex items-center gap-1">
@@ -465,7 +493,7 @@ export default function FreelancerDirectory({
 
                 <div>
                   <h4 className="mk-eyebrow text-ink-4 mb-2">
-                    {lang === "en" ? "Verified Core Skills" : "দক্ষতাসমূহ"}
+                    {lang === "en" ? "Core skills" : "দক্ষতাসমূহ"}
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedProfile.skills.map((skill) => (
@@ -482,34 +510,14 @@ export default function FreelancerDirectory({
             )}
 
             {profileModalTab === "portfolio" && (
-              <div className="space-y-3">
-                <div className="p-4 rounded-lg bg-canvas border border-line space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-ink flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-brand" />
-                      {lang === "en" ? "Core Engagement Tracks" : "প্রধান কাজের ধরন"}
-                    </span>
-                    <span className="text-[11px] text-brand font-semibold">
-                      BDT Escrow Ready
-                    </span>
-                  </div>
-                  <p className="text-xs text-ink-2 leading-relaxed">
-                    {lang === "en"
-                      ? `${selectedProfile.name} accepts structured milestone and fixed-price contracts covering ${selectedProfile.skills.slice(0, 4).join(", ")}. Live deliverable links and repository walkthroughs are shared directly upon project invitation.`
-                      : `${selectedProfile.name} মাইলস্টোন ও নির্দিষ্ট বাজেটের প্রজেক্টে ${selectedProfile.skills.slice(0, 3).join(", ")} বিষয়ে কাজ করেন।`}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {selectedProfile.skills.slice(0, 4).map((skill) => (
-                    <div
-                      key={skill}
-                      className="p-3 rounded-xl bg-white border border-[rgba(16,24,40,0.09)] flex items-center justify-between"
-                    >
-                      <span className="text-xs font-semibold text-ink">{skill}</span>
-                    </div>
+              selectedProfile.portfolioUrls?.length ? (
+                <ul className="space-y-2">
+                  {selectedProfile.portfolioUrls.map((url, index) => (
+                    <li key={index}><a href={url} target="_blank" rel="noreferrer"
+                      className="break-all text-sm text-brand underline">{url}</a></li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              ) : <p className="text-sm text-ink-3">No public portfolio links.</p>
             )}
 
             {profileModalTab === "track" && (
@@ -531,6 +539,7 @@ export default function FreelancerDirectory({
                   <button
                     type="button"
                     onClick={(e) => handleToggleSave(e, selectedProfile.id)}
+                    disabled={savedForClient !== clientId || savingId !== null}
                     className={`inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${
                       savedIds.includes(selectedProfile.id)
                         ? "bg-danger-soft border-danger-border text-danger-strong"

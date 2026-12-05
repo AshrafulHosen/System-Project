@@ -27,10 +27,11 @@ import EscrowLedgerCard from "@/components/payments/EscrowLedgerCard";
 import MilestonePanel from "@/components/milestones/MilestonePanel";
 import ContractReviewSection from "@/components/reviews/ContractReviewSection";
 import ProjectFiles from "@/components/projects/ProjectFiles";
+import ContractAgreementChanges from "@/components/projects/ContractAgreementChanges";
 import { INITIAL_WORKSPACE_CONTRACTS } from "@/data/mockContracts";
 import { isUuid, parseProposalContractAlias } from "@/lib/payments/constants";
 import { formatBdt } from "@/lib/format";
-import type { WorkspaceContract } from "@/types";
+import type { ContractAgreementChange, WorkspaceContract } from "@/types";
 import type {
   EscrowLedgerRecord,
   PaymentRecord,
@@ -51,6 +52,7 @@ interface LiveContractApiPayload {
   payments?: PaymentRecord[];
   transactions?: PaymentTransactionRecord[];
   refunds?: RefundRequestRecord[];
+  agreementChanges?: ContractAgreementChange[];
 }
 
 function formatIsoDate(iso?: string | null): string {
@@ -122,6 +124,9 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
   const [refundSuccess, setRefundSuccess] = useState<string | null>(null);
   // Resolved by MilestonePanel: milestone contracts hide the single-payment sections.
   const [billingMode, setBillingMode] = useState<"SINGLE" | "MILESTONE" | null>(null);
+  const [accepting, setAccepting] = useState(false);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
+  const [agreementChanges, setAgreementChanges] = useState<ContractAgreementChange[]>([]);
 
   const paymentCallbackStatus = searchParams.get("payment");
   const callbackTranId = searchParams.get("tran_id");
@@ -152,6 +157,7 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
       setPayments(data.payments ?? []);
       setTransactions(data.transactions ?? []);
       setRefunds(data.refunds ?? []);
+      setAgreementChanges(data.agreementChanges ?? []);
     },
     [contractId]
   );
@@ -606,7 +612,7 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brand-soft text-navy border border-brand/25 inline-flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-brand" />
-                  <span>{contract.stage} Contract</span>
+                  <span>{contract.stage === "PENDING_ACCEPTANCE" ? "Awaiting acceptance" : `${contract.stage} Contract`}</span>
                 </span>
                 <span className="text-xs text-ink-3 font-mono mk-tabular">
                   Started {formatIsoDate(contract.startedAt)} · Due{" "}
@@ -697,11 +703,65 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
           </div>
         </div>
 
+        {contract.agreement && (
+          <section className="space-y-4 rounded-xl border border-line bg-white p-6">
+            <div>
+              <h2 className="text-base font-semibold">Contract terms · Version {contract.agreement.version}</h2>
+              <p className="mt-1 text-sm text-ink-3">
+                {formatBdt(contract.agreement.terms.budgetBdt)} · {contract.agreement.terms.deliveryDays} days
+                {contract.agreement.terms.deadline && ` · Due ${contract.agreement.terms.deadline}`}
+              </p>
+            </div>
+            <p className="whitespace-pre-wrap break-words text-sm">{contract.agreement.terms.scope}</p>
+            {contract.agreement.terms.requirements && <p className="whitespace-pre-wrap text-sm">{contract.agreement.terms.requirements}</p>}
+            {contract.agreement.terms.milestones.length > 0 && (
+              <ul className="space-y-1 text-sm">
+                {contract.agreement.terms.milestones.map((item, index) => (
+                  <li key={index}>{item.title} · {formatBdt(item.amountBdt)} · {item.deliveryDays} days</li>
+                ))}
+              </ul>
+            )}
+            <div className="space-y-1 text-xs text-ink-3">
+              {contract.agreement.clientAcceptedAt && <p>Client accepted {formatIsoDate(contract.agreement.clientAcceptedAt)}</p>}
+              {contract.agreement.freelancerAcceptedAt && <p>Freelancer accepted {formatIsoDate(contract.agreement.freelancerAcceptedAt)}</p>}
+            </div>
+            {contract.stage === "PENDING_ACCEPTANCE" && (
+              <p className="text-sm text-ink-3">The freelancer must accept these terms before the client can fund the contract.</p>
+            )}
+            {contract.stage === "PENDING_ACCEPTANCE" && viewerRole === "freelancer"
+              && !agreementChanges.some((change) => change.status === "pending") && (
+              <button type="button" disabled={accepting} className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                onClick={async () => {
+                  setAccepting(true);
+                  setAgreementError(null);
+                  try {
+                    const response = await fetch(`/api/contracts/${contract.id}/accept`, {
+                      method: "POST", headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ version: contract.agreement?.version }),
+                    });
+                    if (!response.ok) {
+                      const result = await response.json();
+                      setAgreementError(result.error ?? "Unable to accept the contract.");
+                    } else {
+                      await fetchLiveContract();
+                    }
+                  } catch {
+                    setAgreementError("Unable to reach the server. Try again.");
+                  } finally {
+                    setAccepting(false);
+                  }
+                }}>{accepting ? "Accepting..." : "Accept contract terms"}</button>
+            )}
+            {agreementError && <p role="alert" className="text-sm text-danger">{agreementError}</p>}
+            <ContractAgreementChanges contract={contract} role={viewerRole} changes={agreementChanges} onChanged={fetchLiveContract} />
+          </section>
+        )}
+
         {/* Files the client attached to the job (client + hired freelancer) */}
         {isLiveContract && <ProjectFiles contractId={contract.id} lang={lang} />}
 
         {/* Milestone contract (per-milestone funding, delivery & release) */}
-        {isLiveContract && (
+        {isLiveContract && contract.stage !== "PENDING_ACCEPTANCE" && (
           <MilestonePanel
             contractId={contract.id}
             lang={lang}
@@ -711,7 +771,7 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
         )}
 
         {/* Stage A Payment & SSLCOMMERZ Sandbox Section */}
-        {billingMode === "MILESTONE" ? null : isLiveContract ? (
+        {contract.stage === "PENDING_ACCEPTANCE" || contract.billingMode === "MILESTONE" || billingMode === "MILESTONE" ? null : isLiveContract ? (
           <ContractPaymentSection
             contract={contract}
             latestPayment={latestPayment}
@@ -728,7 +788,7 @@ function ContractWorkspaceContent({ contractId }: { contractId: string }) {
         )}
 
         {/* Phase 6 & 7: Work Delivery, Client Approval & Internal Release Section */}
-        {isLiveContract && billingMode !== "MILESTONE" && (
+        {isLiveContract && contract.stage !== "PENDING_ACCEPTANCE" && contract.billingMode !== "MILESTONE" && billingMode !== "MILESTONE" && (
           <WorkDeliverySection
             contract={contract}
             viewerRole={viewerRole}

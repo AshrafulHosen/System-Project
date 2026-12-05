@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readAllRows } from "@/lib/data/postgrest";
 import type {
   WorkspaceContract,
   WorkspaceMilestone,
@@ -110,6 +111,10 @@ export interface RawContractRow {
   start_date?: string | null;
   end_date?: string | null;
   status?: string | null;
+  agreement_terms?: NonNullable<WorkspaceContract["agreement"]>["terms"] | null;
+  agreement_version?: number | null;
+  client_accepted_at?: string | null;
+  freelancer_accepted_at?: string | null;
   proposals?: RawProposalRow | RawProposalRow[] | null;
   proposal?: RawProposalRow | null;
 }
@@ -346,6 +351,7 @@ export function mapRowToWorkspaceContract(
 
   const rawStage = String(row.status ?? "active").toUpperCase();
   const normalizedStage: ContractStage =
+    rawStage === "PENDING_ACCEPTANCE" ||
     rawStage === "COMPLETED" ||
     rawStage === "DISPUTED" ||
     rawStage === "TERMINATED"
@@ -359,7 +365,13 @@ export function mapRowToWorkspaceContract(
       `MK-CTR-${String(row.id).slice(0, 6).toUpperCase()}`,
     jobId: row.project_id || project?.id || proposal?.project_id || "job-1",
     proposalId: row.proposal_id || proposal?.id || undefined,
-    title: project?.title || "Contract Engagement",
+    title: row.agreement_terms?.title || project?.title || "Contract Engagement",
+    agreement: row.agreement_terms && row.agreement_version ? {
+      terms: row.agreement_terms,
+      version: row.agreement_version,
+      clientAcceptedAt: row.client_accepted_at ?? undefined,
+      freelancerAcceptedAt: row.freelancer_accepted_at ?? undefined,
+    } : undefined,
     titleBn: project?.title_bn || project?.title || "চুক্তি",
     category: (project?.category || "Web & App Development") as JobCategory,
     client: {
@@ -436,87 +448,6 @@ export function mapRowToWorkspaceContract(
   };
 }
 
-export function mapProposalToContract(prop: RawProposalRow): WorkspaceContract {
-  const project = pickFirst(prop?.projects) ?? prop?.project ?? undefined;
-  const client = pickFirst(project?.clients) ?? project?.client ?? undefined;
-  const freelancer =
-    pickFirst(prop?.freelancers) ?? prop?.freelancer ?? undefined;
-  const totalBdt = Number(prop.bid_amount || 0);
-  const breakdown = calculateContractFeeBreakdown(
-    totalBdt,
-    DEFAULT_PLATFORM_FEE_PCT
-  );
-
-  return {
-    id: `ctr-${prop.id}`,
-    contractCode: `MK-CTR-${String(prop.id).slice(0, 6).toUpperCase()}`,
-    jobId: project?.id || prop.project_id || "job-1",
-    proposalId: prop.id,
-    title: project?.title || "Contract Engagement",
-    titleBn: project?.title_bn || project?.title || "চুক্তি",
-    category: (project?.category || "Web & App Development") as JobCategory,
-    client: {
-      id: client?.id || project?.client_id || undefined,
-      userId: client?.user_id || undefined,
-      name: client?.display_name || client?.company_name || "Verified Client",
-      company: client?.company_name || "SME Enterprise BD",
-      location: client?.location || "Dhaka, Bangladesh",
-      avatar:
-        client?.avatar_url ||
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80",
-      rating: Number(client?.rating ?? 0),
-      isVerified: client?.is_verified ?? false,
-    },
-    freelancer: {
-      id: freelancer?.id || prop.freelancer_id || undefined,
-      userId: freelancer?.user_id || undefined,
-      name: freelancer?.display_name || "Freelancer Partner",
-      title: freelancer?.title || "Specialist",
-      avatar:
-        freelancer?.avatar_url ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-      rating: Number(freelancer?.rating ?? 0),
-      isNidVerified: freelancer?.is_nid_verified ?? false,
-      phone: "Verified on account",
-      payoutMethod:
-        prop.payout_method === "NAGAD" ||
-        prop.payout_method === "ROCKET" ||
-        prop.payout_method === "BANK"
-          ? prop.payout_method
-          : "BKASH",
-      payoutAccount: prop.payout_account || "Internal Ledger",
-    },
-    totalBdt,
-    platformFeePct: breakdown.platformFeePct,
-    platformFeeAmount: breakdown.platformFeeAmount,
-    netEarningsBdt: breakdown.freelancerPayableAmount,
-    escrowHeldBdt: 0,
-    fundedBdt: 0,
-    releasedBdt: 0,
-    refundedBdt: 0,
-    remainingBdt: totalBdt,
-    paymentStatus: "UNPAID",
-    workStatus: "NOT_STARTED",
-    escrowLedger: [],
-    latestPayment: null,
-    startedAt: "Just now",
-    deadlineDate: `${prop.delivery_days || 14} days`,
-    stage: "ACTIVE",
-    milestones: [
-      {
-        id: `ms-prop-${prop.id}`,
-        order: 1,
-        title: project?.title || "Full Contract Deliverable",
-        description: "Awaiting contract row creation and SSLCOMMERZ Sandbox funding.",
-        amountBdt: totalBdt,
-        dueDate: `${prop.delivery_days || 14} days`,
-        status: "PENDING_FUNDING",
-      },
-    ],
-    activityLogs: [],
-  };
-}
-
 async function fetchLedgerAndPaymentsForContracts(
   supabase: SupabaseClient,
   contractIds: string[]
@@ -531,144 +462,46 @@ async function fetchLedgerAndPaymentsForContracts(
     return { ledgerByContract, paymentsByContract };
   }
 
-  try {
-    const [{ data: ledgerRows }, { data: paymentRows }] = await Promise.all([
-      supabase
-        .from("escrow_ledger")
-        .select("*")
-        .in("contract_id", contractIds)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("payments")
-        .select("*")
-        .in("contract_id", contractIds)
-        .order("created_at", { ascending: false }),
+  for (let start = 0; start < contractIds.length; start += 50) {
+    const ids = contractIds.slice(start, start + 50);
+    const [ledger, payments] = await Promise.allSettled([
+      readAllRows((from, to) => supabase.from("escrow_ledger").select("*").in("contract_id", ids)
+        .order("created_at", { ascending: false }).order("id").range(from, to)),
+      readAllRows((from, to) => supabase.from("payments").select("*").in("contract_id", ids)
+        .order("created_at", { ascending: false }).order("id").range(from, to)),
     ]);
-
-    for (const row of (ledgerRows ?? []) as unknown as EscrowLedgerRecord[]) {
-      const list = ledgerByContract.get(row.contract_id) ?? [];
-      list.push({
-        ...row,
-        amount: Number(row.amount),
-        platform_fee_amount: Number(row.platform_fee_amount),
-        freelancer_net_amount: Number(row.freelancer_net_amount),
-      });
-      ledgerByContract.set(row.contract_id, list);
+    if (ledger.status === "fulfilled") {
+      for (const row of ledger.value as EscrowLedgerRecord[]) {
+        const list = ledgerByContract.get(row.contract_id) ?? [];
+        list.push({
+          ...row,
+          amount: Number(row.amount),
+          platform_fee_amount: Number(row.platform_fee_amount),
+          freelancer_net_amount: Number(row.freelancer_net_amount),
+        });
+        ledgerByContract.set(row.contract_id, list);
+      }
+    } else {
+      console.error("Contract activity could not be loaded:", ledger.reason);
     }
-
-    for (const row of (paymentRows ?? []) as unknown as PaymentRecord[]) {
-      const list = paymentsByContract.get(row.contract_id) ?? [];
-      list.push({
-        ...row,
-        amount: Number(row.amount),
-        platform_fee_pct: Number(row.platform_fee_pct),
-        platform_fee: Number(row.platform_fee),
-        freelancer_amount: Number(row.freelancer_amount),
-      });
-      paymentsByContract.set(row.contract_id, list);
+    if (payments.status === "fulfilled") {
+      for (const row of payments.value as PaymentRecord[]) {
+        const list = paymentsByContract.get(row.contract_id) ?? [];
+        list.push({
+          ...row,
+          amount: Number(row.amount),
+          platform_fee_pct: Number(row.platform_fee_pct),
+          platform_fee: Number(row.platform_fee),
+          freelancer_amount: Number(row.freelancer_amount),
+        });
+        paymentsByContract.set(row.contract_id, list);
+      }
+    } else {
+      console.error("Contract payments could not be loaded:", payments.reason);
     }
-  } catch {
-    // Gracefully continue if financial tables haven't been queried or migrated yet
   }
 
   return { ledgerByContract, paymentsByContract };
-}
-
-export async function createContractFromProposal(
-  supabase: SupabaseClient,
-  proposalId: string
-): Promise<WorkspaceContract | null> {
-  try {
-    const { data: existing } = await supabase
-      .from("contracts")
-      .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
-      .eq("proposal_id", proposalId)
-      .maybeSingle();
-
-    if (existing) {
-      const { ledgerByContract, paymentsByContract } =
-        await fetchLedgerAndPaymentsForContracts(supabase, [
-          (existing as { id: string }).id,
-        ]);
-      const cid = (existing as { id: string }).id;
-      return mapRowToWorkspaceContract(existing as unknown as RawContractRow, {
-        ledger: ledgerByContract.get(cid) ?? [],
-        payments: paymentsByContract.get(cid) ?? [],
-      });
-    }
-
-    const { data: prop, error: propErr } = await supabase
-      .from("proposals")
-      .select("*, projects(*, clients(*)), freelancers(*), proposal_milestones(*)")
-      .eq("id", proposalId)
-      .single();
-
-    if (propErr || !prop) {
-      console.error("createContractFromProposal proposal lookup failed:", propErr?.message);
-      return null;
-    }
-
-    const propTyped = prop as unknown as RawProposalRow;
-    const deliveryDays = propTyped.delivery_days || 14;
-    const startDate = new Date();
-    const endDate = new Date(Date.now() + deliveryDays * 86400000);
-
-    const { data: created, error: insertErr } = await supabase
-      .from("contracts")
-      .insert({
-        proposal_id: proposalId,
-        total_amount: Number(propTyped.bid_amount),
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        status: "active",
-      })
-      .select()
-      .maybeSingle();
-
-    if (!insertErr && created) {
-      const { data: fullContract } = await supabase
-        .from("contracts")
-        .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
-        .eq("id", (created as { id: string }).id)
-        .maybeSingle();
-
-      if (fullContract) {
-        return mapRowToWorkspaceContract(fullContract as unknown as RawContractRow);
-      }
-      return mapRowToWorkspaceContract({
-        ...(created as unknown as RawContractRow),
-        proposals: propTyped,
-      });
-    }
-
-    if (insertErr) {
-      // Handle race condition if another tab/server call materialized the contract row first
-      const { data: racedExisting } = await supabase
-        .from("contracts")
-        .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
-        .eq("proposal_id", proposalId)
-        .maybeSingle();
-
-      if (racedExisting) {
-        const cid = (racedExisting as { id: string }).id;
-        const { ledgerByContract, paymentsByContract } =
-          await fetchLedgerAndPaymentsForContracts(supabase, [cid]);
-        return mapRowToWorkspaceContract(
-          racedExisting as unknown as RawContractRow,
-          {
-            ledger: ledgerByContract.get(cid) ?? [],
-            payments: paymentsByContract.get(cid) ?? [],
-          }
-        );
-      }
-      console.warn("createContractFromProposal insert fallback:", insertErr.message);
-    }
-
-    return mapProposalToContract(propTyped);
-  } catch (err) {
-    console.error("createContractFromProposal failed:", err);
-    return null;
-  }
 }
 
 export async function fetchUserContracts(
@@ -679,153 +512,45 @@ export async function fetchUserContracts(
     entityId?: string | null;
   }
 ): Promise<WorkspaceContract[]> {
-  try {
-    const { data: contractRows } = await supabase
-      .from("contracts")
-      .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
-      .order("start_date", { ascending: false });
+  const contractRows = await readAllRows((start, end) => supabase.from("contracts")
+    .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
+    .order("start_date", { ascending: false }).order("id").range(start, end));
+  const rows = contractRows as unknown as RawContractRow[];
+  const { ledgerByContract, paymentsByContract } =
+    await fetchLedgerAndPaymentsForContracts(supabase, rows.map((row) => row.id));
 
-    const typedRows = (contractRows ?? []) as unknown as RawContractRow[];
-    const contractIds = typedRows.map((r) => r.id).filter(Boolean);
-    const { ledgerByContract, paymentsByContract } =
-      await fetchLedgerAndPaymentsForContracts(supabase, contractIds);
-
-    const liveContracts = typedRows.map((row) =>
-      mapRowToWorkspaceContract(row, {
-        ledger: ledgerByContract.get(row.id) ?? [],
-        payments: paymentsByContract.get(row.id) ?? [],
-      })
-    );
-    const existingProposalIds = new Set(
-      liveContracts.map((c) => c.proposalId).filter(Boolean)
-    );
-
-    const { data: acceptedProps } = await supabase
-      .from("proposals")
-      .select("*, projects(*, clients(*)), freelancers(*), proposal_milestones(*)")
-      .in("status", ["accepted", "ACCEPTED"])
-      .order("created_at", { ascending: false });
-
-    const uncontractedPropRows = (
-      (acceptedProps ?? []) as unknown as RawProposalRow[]
-    ).filter((p) => p.id && !existingProposalIds.has(p.id));
-
-    if (opts?.userId || opts?.entityId || opts?.role) {
-      const matchClient = (c: WorkspaceContract) => {
-        const uId = opts.userId;
-        const eId = opts.entityId;
-        if (!uId && !eId) return false;
-        if (uId && (c.client.userId === uId || c.client.id === uId)) return true;
-        if (eId && (c.client.id === eId || c.client.userId === eId)) return true;
-        return false;
-      };
-
-      const matchFreelancer = (c: WorkspaceContract) => {
-        const uId = opts.userId;
-        const eId = opts.entityId;
-        if (!uId && !eId) return false;
-        if (uId && (c.freelancer.userId === uId || c.freelancer.id === uId)) return true;
-        if (eId && (c.freelancer.id === eId || c.freelancer.userId === eId)) return true;
-        return false;
-      };
-
-      const matchContractByOpts = (c: WorkspaceContract) => {
-        if (opts.role === "client") return matchClient(c);
-        if (opts.role === "freelancer") return matchFreelancer(c);
-        if (opts.role === "admin") return true;
-        return matchClient(c) || matchFreelancer(c);
-      };
-
-      const mappedUncontracted = uncontractedPropRows
-        .map(mapProposalToContract)
-        .filter(matchContractByOpts);
-
-      let resolvedUncontracted: WorkspaceContract[] = mappedUncontracted;
-      if (
-        mappedUncontracted.length > 0 &&
-        opts.role !== "admin" &&
-        (opts.userId || opts.entityId)
-      ) {
-        resolvedUncontracted = await Promise.all(
-          mappedUncontracted.map(async (fallbackContract) => {
-            if (!fallbackContract.proposalId) return fallbackContract;
-            const created = await createContractFromProposal(
-              supabase,
-              fallbackContract.proposalId
-            );
-            return created ?? fallbackContract;
-          })
-        );
-      }
-
-      const filteredLive = liveContracts.filter(matchContractByOpts);
-      const seenContracts = new Set(filteredLive.map((c) => c.id));
-      const merged = [...filteredLive];
-      for (const c of resolvedUncontracted) {
-        if (!seenContracts.has(c.id)) {
-          merged.push(c);
-          seenContracts.add(c.id);
-        }
-      }
-
-      const localMatches = getLocalStore().filter((c) => {
-        if (opts.role === "client") return matchClient(c);
-        if (opts.role === "freelancer") return matchFreelancer(c);
-        return matchClient(c) || matchFreelancer(c);
-      });
-
-      for (const lc of localMatches) {
-        if (!seenContracts.has(lc.id) && (!lc.proposalId || !seenContracts.has(`ctr-${lc.proposalId}`))) {
-          merged.push(lc);
-          seenContracts.add(lc.id);
-        }
-      }
-
-      return merged;
-    }
-
-    return getLocalStore();
-  } catch (err) {
-    console.warn("fetchUserContracts query fallback:", err);
-    return [];
-  }
+  const liveContracts = rows.map((row) => mapRowToWorkspaceContract(row, {
+    ledger: ledgerByContract.get(row.id) ?? [],
+    payments: paymentsByContract.get(row.id) ?? [],
+  }));
+  if (!opts || opts.role === "admin") return liveContracts;
+  const identities = new Set([opts.userId, opts.entityId].filter(Boolean));
+  const matches = (party: WorkspaceContract["client"] | WorkspaceContract["freelancer"]) =>
+    identities.has(party.userId) || identities.has(party.id);
+  return liveContracts.filter((contract) => {
+    if (opts.role === "client") return matches(contract.client);
+    if (opts.role === "freelancer") return matches(contract.freelancer);
+    return matches(contract.client) || matches(contract.freelancer);
+  });
 }
 
 export async function fetchContractById(
   supabase: SupabaseClient,
   contractId: string
 ): Promise<WorkspaceContract | null> {
-  if (isUuid(contractId)) {
-    const { data: row, error } = await supabase
-      .from("contracts")
-      .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
-      .eq("id", contractId)
-      .maybeSingle();
-
-    if (error || !row) {
-      return null;
-    }
-
-    const { ledgerByContract, paymentsByContract } =
-      await fetchLedgerAndPaymentsForContracts(supabase, [contractId]);
-
-    return mapRowToWorkspaceContract(row as unknown as RawContractRow, {
-      ledger: ledgerByContract.get(contractId) ?? [],
-      payments: paymentsByContract.get(contractId) ?? [],
-    });
-  }
-
-  const aliasProposalId = parseProposalContractAlias(contractId);
-  if (aliasProposalId) {
-    return createContractFromProposal(supabase, aliasProposalId);
-  }
-
-  const allContracts = await fetchUserContracts(supabase);
-  const found = allContracts.find((c) => c.id === contractId);
-  if (found) return found;
-
-  const local = getLocalStore();
-  return local.find((c) => c.id === contractId) || INITIAL_WORKSPACE_CONTRACTS[0] || null;
+  const proposalId = parseProposalContractAlias(contractId);
+  if (!proposalId && !isUuid(contractId)) return null;
+  const { data: row, error } = await supabase
+    .from("contracts")
+    .select("*, proposals(*, projects(*, clients(*)), freelancers(*), proposal_milestones(*))")
+    .eq(proposalId ? "proposal_id" : "id", proposalId ?? contractId)
+    .maybeSingle();
+  if (error || !row) return null;
+  const { ledgerByContract, paymentsByContract } = await fetchLedgerAndPaymentsForContracts(supabase, [row.id]);
+  return mapRowToWorkspaceContract(row as RawContractRow, {
+    ledger: ledgerByContract.get(row.id) ?? [],
+    payments: paymentsByContract.get(row.id) ?? [],
+  });
 }
 
 export async function submitMilestoneDeliverable(

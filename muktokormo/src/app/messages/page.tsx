@@ -37,7 +37,6 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchUserContracts } from "@/lib/data/contracts";
 import useCurrentUser from "@/lib/hooks/useCurrentUser";
 import {
-  TALKJS_APP_ID,
   TalkUserDef,
   formatTalkUser,
   buildStableTalkUserId,
@@ -72,11 +71,6 @@ function MessagesHubContent() {
   const searchParams = useSearchParams();
   const urlConvId = searchParams.get("conversationId");
   const urlContractId = searchParams.get("contractId");
-  const urlPartnerId = searchParams.get("partnerId");
-  const urlPartnerName = searchParams.get("partnerName");
-  const urlPartnerRole = searchParams.get("partnerRole");
-  const urlPartnerAvatar = searchParams.get("partnerAvatar");
-  const urlSubject = searchParams.get("subject");
 
   const supabase = useMemo(() => createClient(), []);
   const {
@@ -84,7 +78,6 @@ function MessagesHubContent() {
     clientId,
     freelancerId,
     name: currentUserName,
-    email: currentUserEmail,
     role: userRole,
     avatarUrl: currentUserAvatar,
   } = useCurrentUser();
@@ -94,6 +87,8 @@ function MessagesHubContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [contracts, setContracts] = useState<WorkspaceContract[]>([]);
   const [loadingContracts, setLoadingContracts] = useState(true);
+  const [contractsError, setContractsError] = useState(false);
+  const [contractsRetry, setContractsRetry] = useState(0);
 
   // Selected conversation thread ID (null falls back to URL / first conversation)
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
@@ -101,7 +96,7 @@ function MessagesHubContent() {
   // View mode: 'chatbox' (workspace view with context sidebars) vs 'inbox' (TalkJS native full inbox)
   const [viewMode, setViewMode] = useState<"chatbox" | "inbox">("chatbox");
   const [mobilePane, setMobilePane] = useState<"list" | "chat" | "info">(() =>
-    urlPartnerId || urlContractId || urlConvId ? "chat" : "list"
+    urlContractId || urlConvId ? "chat" : "list"
   );
   const [showContractContext, setShowContractContext] = useState(true);
   const [timelineOpen, setTimelineOpen] = useState(true);
@@ -138,9 +133,11 @@ function MessagesHubContent() {
         });
         if (!isCancelled) {
           setContracts(data);
+          setContractsError(false);
         }
       } catch (err) {
         console.error("Failed to fetch messaging contracts:", err);
+        if (!isCancelled) setContractsError(true);
       } finally {
         if (!isCancelled) {
           setLoadingContracts(false);
@@ -153,9 +150,9 @@ function MessagesHubContent() {
     return () => {
       isCancelled = true;
     };
-  }, [supabase, userRole, userId, clientId, freelancerId]);
+  }, [supabase, userRole, userId, clientId, freelancerId, contractsRetry]);
 
-  // Transform dynamic contracts and URL params into real 1-to-1 conversation items
+  // Display conversations for the viewer's contracts
   const conversations: ConversationItem[] = useMemo(() => {
     const isClient = userRole === "client";
     const items: ConversationItem[] = contracts.map((c) => {
@@ -193,77 +190,25 @@ function MessagesHubContent() {
       };
     });
 
-    // If a partner was provided via URL query params (e.g., from profile or bid modal "Contact"),
-    // inject this 1-to-1 thread at the top if not already present
-    if (urlPartnerId && urlPartnerName) {
-      const directId = urlConvId || `direct-${urlPartnerId}`;
-      if (!items.some((i) => i.id === directId)) {
-        items.unshift({
-          id: directId,
-          contractId: urlContractId || undefined,
-          subject: urlSubject || `Discussion with ${urlPartnerName}`,
-          partner: formatTalkUser({
-            id: urlPartnerId,
-            name: urlPartnerName,
-            role: urlPartnerRole || "default",
-            photoUrl: urlPartnerAvatar || DEFAULT_TALK_AVATAR,
-            welcomeMessage: "Hello! Let's discuss the project requirements.",
-            headerTitle: urlPartnerRole === "client" ? "Verified Client" : "Verified Freelancer",
-          }),
-          status: "DIRECT",
-        });
-      }
-    }
-
     return items;
-  }, [contracts, userRole, urlPartnerId, urlPartnerName, urlPartnerRole, urlPartnerAvatar, urlSubject, urlConvId, urlContractId]);
+  }, [contracts, userRole]);
 
   // Derive active conversation thread (respecting explicit user click, URL params, or first conversation)
   const activeConvId = useMemo(() => {
     if (selectedConvId && conversations.some((c) => c.id === selectedConvId)) {
       return selectedConvId;
     }
-    if (urlConvId && conversations.some((c) => c.id === urlConvId)) {
-      return urlConvId;
-    }
-    if (urlContractId) {
-      const match = conversations.find(
-        (c) => c.contractId === urlContractId || c.id === urlContractId || c.id === `conv-${urlContractId}`
-      );
-      if (match) return match.id;
+    const linkedId = urlContractId || urlConvId;
+    if (linkedId) {
+      return conversations.find((item) =>
+        linkedId === item.contractId || linkedId === item.proposalId
+        || (item.proposalId && linkedId === `ctr-${item.proposalId}`)
+      )?.id ?? null;
     }
     return conversations[0]?.id ?? null;
   }, [selectedConvId, conversations, urlConvId, urlContractId]);
 
-  // Selected conversation item
-  const activeConversation = useMemo(() => {
-    if (!activeConvId || conversations.length === 0) return null;
-    return conversations.find((c) => c.id === activeConvId) || conversations[0];
-  }, [conversations, activeConvId]);
-
-  // Construct current user TalkJS profile
-  const currentUser: TalkUserDef = useMemo(() => {
-    const cleanRole = userRole || "client";
-    const cleanName = currentUserName || (cleanRole === "client" ? "Client User" : "Freelancer User");
-    const stableId = buildStableTalkUserId({
-      userId,
-      role: cleanRole,
-      name: cleanName,
-    });
-
-    return formatTalkUser({
-      id: stableId,
-      name: cleanName,
-      email: currentUserEmail,
-      role: cleanRole,
-      photoUrl: currentUserAvatar || DEFAULT_TALK_AVATAR,
-      welcomeMessage:
-        cleanRole === "client"
-          ? "Hello! Welcome to the MuktoKormo contract workspace."
-          : "Hello! Ready to collaborate on project deliverables.",
-      headerTitle: cleanRole === "client" ? "Verified Client" : "Verified Specialist",
-    });
-  }, [userId, currentUserName, currentUserEmail, userRole, currentUserAvatar]);
+  const activeConversation = conversations.find((item) => item.id === activeConvId) ?? null;
 
   // Filter conversations in sidebar
   const filteredConversations = useMemo(() => {
@@ -337,10 +282,8 @@ function MessagesHubContent() {
           <div className="bg-white border border-line rounded-xl shadow-xs overflow-hidden flex flex-col flex-1 h-[calc(100vh-170px)] min-h-[600px]">
             <TalkJSChat
               mode="inbox"
-              conversationId={activeConversation?.contractId || activeConversation?.id}
-              currentUser={currentUser}
-              otherUser={activeConversation?.partner}
-              subject={activeConversation?.subject}
+              contractId={activeConversation?.contractId}
+              key={userId}
               height="100%"
               className="h-full flex-1 min-h-[580px]"
             />
@@ -353,6 +296,12 @@ function MessagesHubContent() {
               {lang === "en" ? "Loading conversations..." : "কথোপকথন লোড হচ্ছে..."}
             </p>
           </div>
+        ) : contractsError ? (
+          <p role="alert" className="rounded-lg border border-line bg-white p-4 text-sm">
+            Could not load contract conversations.{" "}
+            <button type="button" className="font-semibold text-brand underline"
+              onClick={() => setContractsRetry((value) => value + 1)}>Retry</button>
+          </p>
         ) : conversations.length === 0 ? (
           /* Empty State when no conversations or contracts exist */
           <div className="bg-white border border-line rounded-xl p-12 flex flex-col items-center justify-center text-center flex-1 shadow-xs">
@@ -590,26 +539,16 @@ function MessagesHubContent() {
                   <div className="flex-1 flex flex-col min-h-[480px] w-full h-full overflow-hidden">
                     <TalkJSChat
                       mode="chatbox"
-                      conversationId={activeConversation.proposalId || activeConversation.contractId || activeConversation.id}
-                      currentUser={currentUser}
-                      otherUser={activeConversation.partner}
-                      subject={activeConversation.subject}
+                      contractId={activeConversation?.contractId}
+                      key={userId}
                       height="100%"
                       className="h-full flex-1 min-h-[480px]"
-                      customData={
-                        activeConversation.contractId
-                          ? {
-                              contractId: activeConversation.contractId,
-                              budgetBdt: String(activeConversation.budgetBdt || 0),
-                            }
-                          : undefined
-                      }
                     />
                   </div>
                 </>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-ink-3 text-xs p-6">
-                  {lang === "en" ? "Select a direct conversation to start messaging" : "বার্তা আদান-প্রদান করতে একটি কথোপকথন বেছে নিন"}
+                  {lang === "en" ? "Select a contract conversation to start messaging" : "বার্তা আদান-প্রদান করতে একটি কথোপকথন বেছে নিন"}
                 </div>
               )}
             </div>
@@ -827,11 +766,11 @@ function MessagesHubContent() {
                     <div className="p-3 pt-2 border-t border-line space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <img
-                          src={currentUser.photoUrl}
+                          src={currentUserAvatar || DEFAULT_TALK_AVATAR}
                           alt="You"
                           className="w-6 h-6 rounded-full object-cover"
                         />
-                        <span className="font-semibold text-ink truncate">{currentUser.name} (You)</span>
+                        <span className="font-semibold text-ink truncate">{currentUserName} (You)</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <img

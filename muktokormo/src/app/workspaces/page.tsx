@@ -24,13 +24,13 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PostJobModal from "@/components/PostJobModal";
+import { useRouter } from "next/navigation";
 
 export default function WorkspacesOverviewPage() {
   const [lang, setLang] = useState<"en" | "bn">("en");
   const toggleLang = () => setLang((prev) => (prev === "en" ? "bn" : "en"));
 
-  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
   const [activeTourTab, setActiveTourTab] = useState<
@@ -166,7 +166,7 @@ export default function WorkspacesOverviewPage() {
       <Navbar
         lang={lang}
         onToggleLang={toggleLang}
-        onOpenPostJob={() => setIsPostJobOpen(true)}
+        onOpenPostJob={() => router.push("/post-job")}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
@@ -699,14 +699,7 @@ export default function WorkspacesOverviewPage() {
 
       <Footer lang={lang} />
 
-      {isPostJobOpen && (
-        <PostJobModal
-          isOpen={isPostJobOpen}
-          onClose={() => setIsPostJobOpen(false)}
-          onJobCreated={() => setIsPostJobOpen(false)}
-          lang={lang}
-        />
-      )}
+
     </div>
   );
 }

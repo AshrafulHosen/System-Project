@@ -224,6 +224,8 @@ export async function getContractWorkspacePayload(
     { data: paymentRows },
     { data: ledgerRows },
     { data: refundRows },
+    { data: activityRows, error: activityError },
+    { data: changes, error: changesError },
   ] = await Promise.all([
     paymentsQuery,
     adminDb
@@ -238,7 +240,13 @@ export async function getContractWorkspacePayload(
       .select("*")
       .eq("contract_id", contractId)
       .order("created_at", { ascending: false }),
+    adminDb.from("milestone_events").select("id, milestone_id, actor_role, event_type, created_at")
+      .eq("contract_id", contractId).order("created_at", { ascending: false }).limit(60),
+    adminDb.from("marketplace_agreement_changes")
+      .select("id, requester_role, base_version, previous_terms, proposed_terms, status, created_at, decided_at")
+      .eq("contract_id", contractId).order("created_at", { ascending: false }).limit(30),
   ]);
+  if (activityError || changesError) console.error("Contract history could not be loaded", activityError?.code, changesError?.code);
 
   const normalizedPayments: PaymentRecord[] = (paymentRows ?? []).map((row) => ({
     id: String(row.id),
@@ -342,6 +350,22 @@ export async function getContractWorkspacePayload(
     ledger: normalizedLedger,
     payments: normalizedPayments,
   });
+  const activity = activityRows ?? [];
+  if (activity.length) {
+    const extras = contract.billingMode === "MILESTONE" ? [] : contract.activityLogs.filter((entry) => !entry.id.startsWith("init-"));
+    const contractEvents = activity.map((event) => ({
+      id: event.id,
+      timestamp: event.created_at,
+      actor: event.actor_role === "client" ? contract.client.name
+        : event.actor_role === "freelancer" ? contract.freelancer.name
+          : event.actor_role === "admin" ? "Administrator" : "System",
+      actorRole: "SYSTEM" as const,
+      action: event.event_type.toLowerCase().replace(/_/g, " ").replace(/^./, (letter: string) => letter.toUpperCase()),
+      details: "",
+      badgeType: "INFO" as const,
+    }));
+    contract.activityLogs = [...contractEvents, ...extras].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+  }
 
   return {
     ok: true,
@@ -357,6 +381,7 @@ export async function getContractWorkspacePayload(
     payments: normalizedPayments,
     transactions,
     refunds: normalizedRefunds,
+    agreementChanges: changes ?? [],
   };
 }
 

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { JobBid, BidMilestone, TrackedProposal } from "@/types";
+import { readAllRows } from "./postgrest";
 import {
   mapProposalRow,
   mapProposalToTracked,
@@ -15,59 +16,39 @@ export async function fetchProposalsForJob(
   supabase: SupabaseClient,
   jobId: string
 ): Promise<JobBid[]> {
-  const { data, error } = await supabase
+  const rows = await readAllRows((start, end) => supabase
     .from("proposals")
     .select(PROPOSAL_SELECT)
     .eq("project_id", jobId)
-    .neq("status", "withdrawn")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("fetchProposalsForJob failed:", error.message);
-    return [];
-  }
-
-  return ((data ?? []) as ProposalRow[]).map(mapProposalRow);
+    .order("created_at", { ascending: false }).order("id").range(start, end));
+  return (rows as ProposalRow[]).map(mapProposalRow);
 }
 
 export async function fetchMyJobBids(
   supabase: SupabaseClient,
   freelancerId: string
 ): Promise<JobBid[]> {
-  const { data, error } = await supabase
+  const rows = await readAllRows((start, end) => supabase
     .from("proposals")
     .select(PROPOSAL_SELECT)
     .eq("freelancer_id", freelancerId)
     .neq("status", "withdrawn")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("fetchMyJobBids failed:", error.message);
-    return [];
-  }
-
-  return ((data ?? []) as ProposalRow[]).map(mapProposalRow);
+    .order("created_at", { ascending: false }).order("id").range(start, end));
+  return (rows as ProposalRow[]).map(mapProposalRow);
 }
 
 export async function fetchMyProposals(
   supabase: SupabaseClient,
   freelancerId: string
 ): Promise<TrackedProposal[]> {
-  const { data, error } = await supabase
+  const rows = await readAllRows((start, end) => supabase
     .from("proposals")
     .select(
       "*, projects(id, title, title_bn, created_at, clients(display_name, company_name))"
     )
     .eq("freelancer_id", freelancerId)
-    .neq("status", "withdrawn")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("fetchMyProposals failed:", error.message);
-    return [];
-  }
-
-  return ((data ?? []) as ProposalRow[]).map(mapProposalToTracked);
+    .order("created_at", { ascending: false }).order("id").range(start, end));
+  return (rows as ProposalRow[]).map(mapProposalToTracked);
 }
 
 export interface ClientProposal {
@@ -95,21 +76,15 @@ export async function fetchClientProposals(
   supabase: SupabaseClient,
   clientId: string
 ): Promise<ClientProposal[]> {
-  const { data, error } = await supabase
+  const rows = await readAllRows((start, end) => supabase
     .from("proposals")
     .select(
       "*, projects!inner(id, title, title_bn, client_id), freelancers(id, display_name, title, avatar_url, rating, reviews_count)"
     )
     .eq("projects.client_id", clientId)
     .neq("status", "withdrawn")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("fetchClientProposals failed:", error.message);
-    return [];
-  }
-
-  return ((data ?? []) as ProposalRow[]).map((row) => {
+    .order("created_at", { ascending: false }).order("id").range(start, end));
+  return (rows as ProposalRow[]).map((row) => {
     const freelancer = firstEmbed(row.freelancers);
     const project = firstEmbed(row.projects);
     const status = (row.status ?? "pending").toLowerCase();
@@ -144,128 +119,58 @@ export interface SubmitProposalInput {
   milestones?: BidMilestone[];
   coverLetter: string;
   portfolioLinks?: string[];
+  relevantSkills?: string[];
+  screeningAnswers?: string[];
   payoutMethod: "BKASH" | "NAGAD" | "ROCKET" | "BANK";
   payoutAccount: string;
 }
 
 export async function submitProposal(
   supabase: SupabaseClient,
-  input: SubmitProposalInput
-): Promise<JobBid | null> {
-  const { data, error } = await supabase
-    .from("proposals")
-    .insert({
-      project_id: input.jobId,
-      freelancer_id: input.freelancerId,
-      bid_amount: input.bidAmountBdt,
-      cover_letter: input.coverLetter,
-      delivery_days: input.deliveryDays,
-      bidding_type: input.biddingType,
-      platform_fee: input.platformFeeBdt,
-      net_earned: input.netEarnedBdt,
-      payout_method: input.payoutMethod,
-      payout_account: input.payoutAccount,
-      portfolio_links: input.portfolioLinks ?? [],
-      status: "pending",
-    })
-    .select(PROPOSAL_SELECT)
-    .single();
-
-  if (error) {
-    console.error("submitProposal failed:", error.message);
-    return null;
-  }
-
-  const proposal = data as ProposalRow;
-
-  if (
-    input.biddingType === "MILESTONES" &&
-    input.milestones &&
-    input.milestones.length > 0
-  ) {
-    const rows = input.milestones.map((m, index) => ({
-      proposal_id: proposal.id,
-      sort_order: index + 1,
-      title: m.title,
-      amount_bdt: m.amountBdt,
-      delivery_days: m.deliveryDays,
-    }));
-
-    const { error: milestoneError } = await supabase
-      .from("proposal_milestones")
-      .insert(rows);
-
-    if (milestoneError) {
-      console.error("submitProposal milestones failed:", milestoneError.message);
-    } else {
-      proposal.proposal_milestones = rows.map((r, index) => ({
-        id: `${proposal.id}-m${index}`,
-        sort_order: r.sort_order,
-        title: r.title,
-        amount_bdt: r.amount_bdt,
-        delivery_days: r.delivery_days,
-      }));
-    }
-  }
-
-  // Attempt to increment proposals_count on the project
-  try {
-    const { data: proj } = await supabase
-      .from("projects")
-      .select("proposals_count")
-      .eq("id", input.jobId)
-      .maybeSingle();
-    if (proj) {
-      await supabase
-        .from("projects")
-        .update({ proposals_count: (proj.proposals_count || 0) + 1 })
-        .eq("id", input.jobId);
-    }
-  } catch {
-    // Non-fatal
-  }
-
-  return mapProposalRow(proposal);
+  input: SubmitProposalInput,
+  proposalId?: string,
+): Promise<{ proposal?: JobBid; error?: string }> {
+  const result = await proposalRequest(proposalId ? `/api/proposals/${proposalId}` : "/api/proposals",
+    proposalId ? "PATCH" : "POST", {
+      jobId: input.jobId, coverLetter: input.coverLetter, bidAmountBdt: input.bidAmountBdt,
+      deliveryDays: input.deliveryDays, biddingType: input.biddingType,
+      milestones: input.milestones, portfolioLinks: input.portfolioLinks, relevantSkills: input.relevantSkills,
+      screeningAnswers: input.screeningAnswers, action: proposalId ? "edit" : undefined,
+    });
+  if (!result.id) return { error: result.error ?? "Unable to save your proposal." };
+  const { data } = await supabase.from("proposals").select(PROPOSAL_SELECT).eq("id", result.id).maybeSingle();
+  return data ? { proposal: mapProposalRow(data as ProposalRow) } : {};
 }
 
-const DB_STATUS: Record<JobBid["status"], string> = {
-  PENDING: "pending",
-  SHORTLISTED: "shortlisted",
-  ACCEPTED: "accepted",
-  REJECTED: "rejected",
-};
+async function proposalRequest(url: string, method: string, input: object): Promise<{
+  id?: string; status?: string; contractId?: string; error?: string;
+}> {
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    return await response.json();
+  } catch {
+    return { error: "The request failed. Try again." };
+  }
+}
+
+export function acceptProposal(proposalId: string) {
+  return proposalRequest(`/api/proposals/${proposalId}`, "PATCH", { action: "accept" });
+}
 
 export async function updateProposalStatus(
-  supabase: SupabaseClient,
   proposalId: string,
-  status: JobBid["status"]
+  status: "PENDING" | "SHORTLISTED" | "REJECTED",
 ): Promise<boolean> {
-  const { error } = await supabase
-    .from("proposals")
-    .update({ status: DB_STATUS[status] })
-    .eq("id", proposalId);
-
-  if (error) {
-    console.error("updateProposalStatus failed:", error.message);
-    return false;
-  }
-
-  return true;
+  const action = { PENDING: "unshortlist", SHORTLISTED: "shortlist", REJECTED: "reject" }[status];
+  const result = await proposalRequest(`/api/proposals/${proposalId}`, "PATCH", { action });
+  return Boolean(result.status);
 }
 
-export async function withdrawProposal(
-  supabase: SupabaseClient,
-  proposalId: string
-): Promise<boolean> {
-  const { error } = await supabase
-    .from("proposals")
-    .update({ status: "withdrawn" })
-    .eq("id", proposalId);
-
-  if (error) {
-    console.error("withdrawProposal failed:", error.message);
-    return false;
-  }
-
-  return true;
+export async function withdrawProposal(proposalId: string): Promise<boolean> {
+  const result = await proposalRequest(`/api/proposals/${proposalId}`, "PATCH", { action: "withdraw" });
+  return result.status === "withdrawn";
 }

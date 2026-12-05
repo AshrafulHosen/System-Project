@@ -1,0 +1,90 @@
+\chapter{Introduction}\label{chap:intro}
+
+\section{Introduction}
+
+Muktokormo was developed as a two-sided marketplace for digital work. Fixed-price engagements are followed from the initial brief through proposal selection, delivery, settlement and feedback. Public listings can be browsed by visitors. Private work is handled through role-specific dashboards, with separate views for disputes and verification. The CSE 3200 implementation was assessed at repository commit \texttt{34bd48b} \cite{project}.
+
+A campus-events dashboard with keyboard-accessible filters was used as the running example. The listing specifies a budget and deliverables, and the submitted proposal gives a price and delivery estimate. Award, milestone review and feedback mark points at which responsibility passes between the parties and the platform.
+
+\section{Background and Problem Statement}
+
+A job brief, a price, a work submission and a payment reference describe different parts of an agreement. When participants store them in unrelated conversations or documents, they have to reconstruct what was agreed and whether the latest deliverable satisfies it. A marketplace can preserve that context by treating a proposal, contract and milestone as linked records and exposing the current state to both parties.
+
+Three requirements were identified. Listings, bidding and selection were to be supported in local currency. Delivery and payments were to advance only after the authorized party or verified provider had acted. Review eligibility, moderation evidence and the outcome of a flag were to remain traceable. A national market survey and an estimate of fraud prevalence were outside the evaluation.
+
+\section{Objectives}
+
+\begin{reporttable}
+\caption{Project objectives and acceptance evidence}\label{tab:objectives}
+\begin{tabularx}{\linewidth}{@{}P{.45in}YY@{}}
+\toprule
+ID & Objective & Evidence required for evaluation\\
+\midrule
+O1 & Support discovery, job posting, proposals and role-based dashboard access. & A client posts a sample job and a freelancer submits a proposal and sees its status.\\
+O2 & Model a fixed-price contract with milestone planning, delivery, revision and approval. & The contract design records permitted transitions and displays submitted work and review actions.\\
+O3 & Demonstrate sandbox payment validation and an internal escrow ledger. & Tests exercise fee calculation, gateway response handling and ledger arithmetic.\\
+O4 & Protect account, role, private-file and verification workflows. & Source and tests show role, ownership and session controls and limited document access.\\
+O5 & Screen two-sided reviews with explainable fuzzy inference and administrator moderation. & Tests cover scoring and rule behaviour, and an administrator can inspect a seeded case.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:objectives} links the implementation objectives to observable evidence. The report later distinguishes a browser observation, a unit test and a source inspection, because each supports a different strength of conclusion.
+
+\section{Scope and Modern Tools}
+
+The prototype covers listings, proposals, milestone workspaces, project files, messaging, verification, disputes and two-sided reviews. Prices are shown in Bangladeshi taka (BDT), with English and Bangla labels on selected screens. The application uses the Next.js App Router and React \cite{nextjs,react}, with TypeScript and Tailwind CSS \cite{typescript,tailwind}. Supabase provides PostgreSQL, authentication and storage, with row-level security (RLS) governing database access. SSLCOMMERZ was evaluated with sandbox and mocked responses. TalkJS, Nishchit SMS and AI features require provider configuration. Production service levels, registry integration and a full accessibility audit were outside scope.
+
+\section{Unfamiliarity of the Problem, Topic and Solution}
+
+Milestone workrooms and reputation systems are established concepts. The project contribution was the integration of Bangladesh-oriented workflows, settlement records and review screening linked to the same contract. Published Mamdani inference was adapted to six application-specific signals, two risk branches and an administrator queue that retains evidence for each flag. This development sequence is traceable in the progress reports and repository \cite{project}.
+
+\section{Project Planning and Work Distribution}
+
+\subsection{Gantt Chart}
+
+Table~\ref{tab:gantt} shows the reporting periods with surviving evidence. A mark means the workstream was documented in that period, with other weeks omitted because the provided reports are discontinuous. Week 11 describes a research toolkit in its report. Its source is absent from the assessed application tree, so toolkit functionality and its historical test counts are excluded from the results in Chapter~\ref{chap:evaluation}.
+
+\begin{reporttable}
+\caption{Evidence-based project timeline}\label{tab:gantt}
+\setlength{\tabcolsep}{4pt}
+\newcommand{\scheduled}{\rule{12pt}{5pt}}
+\begin{tabularx}{\linewidth}{@{}Ycccccccc@{}}
+\toprule
+Workstream & W3 & W4 & W5 & W6 & W9 & W10 & W11 & W12\\
+\midrule
+Marketplace and onboarding interface&\scheduled&\scheduled&&&&&&\\
+Authentication and database foundation&&&\scheduled&\scheduled&&&&\\
+Live listings, proposals and dashboards&&&&\scheduled&&&&\\
+Sandbox payment and escrow&&&&&\scheduled&&&\\
+Milestones, reviews and verification&&&&&&\scheduled&&\\
+Research toolkit described in sprint report&&&&&&&\scheduled&\\
+Fuzzy screening and account hardening&&&&&&&&\scheduled\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+\subsection{Work Distribution}
+
+\begin{reporttable}
+\caption{Documented team responsibilities and contribution evidence}\label{tab:roles}
+\begin{tabularx}{\linewidth}{@{}P{1.55in}YY@{}}
+\toprule
+Participant & Documented role & Evidence boundary\\
+\midrule
+Abdul Ahad Akid & Student project author and co-presenter. & Named on the final slide deck and later shared progress reports.\\
+Ashraful Hosen & Student project author and co-presenter, with repository contributions recorded under \texttt{AshrafulHosen}. & Named on the same deliverables and identifiable in repository metadata.\\
+Md Tajmilur Rahman & Academic supervisor. & Supervisor details provided for the project and shown on the title page.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Both students are named on the submitted project documentation. The progress reports describe activities at team level, and the repository account identifies submitted commits. Table~\ref{tab:roles} is limited to documented responsibilities. Feature-level ownership could not be established from the available records.
+
+\section{Applications of the Work}
+
+Short digital engagements, such as designing an interface or implementing a dashboard, can be demonstrated in the system. Its sandbox and fixtures can also be used to examine state transitions, access boundaries, dispute handling and administrator review without live settlement.
+
+\section{Organization of the Project}
+
+Chapter~\ref{chap:related} reviews prior work. Chapters~\ref{chap:method} and~\ref{chap:evaluation} describe the design, implementation and evaluation. Chapters~\ref{chap:impacts} and~\ref{chap:engineering} examine project impacts and engineering complexity. Chapter~\ref{chap:conclusions} gives the conclusions, limitations and future work.

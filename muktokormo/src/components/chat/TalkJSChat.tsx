@@ -1,228 +1,120 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import type TalkType from "talkjs";
-import {
-  getTalkJS,
-  TALKJS_APP_ID,
-  TalkUserDef,
-  DEFAULT_TALK_AVATAR,
-} from "@/lib/talkjs";
-import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { getTalkJS } from "@/lib/talkjs";
+import { AlertCircle } from "lucide-react";
 
-export interface TalkJSChatProps {
+interface TalkJSChatProps {
   mode?: "inbox" | "chatbox";
-  conversationId?: string;
-  currentUser: TalkUserDef;
-  otherUser?: TalkUserDef;
-  subject?: string;
-  customData?: Record<string, string>;
+  contractId?: string;
   height?: string;
   className?: string;
 }
 
+async function chatRequest(path: string, signal: AbortSignal) {
+  const response = await fetch(path, { method: "POST", cache: "no-store", signal });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload) {
+    const reason = typeof payload?.error === "string" ? payload.error : "Unable to connect to chat. Try again.";
+    throw new Error(reason);
+  }
+  return payload;
+}
+
 export default function TalkJSChat({
   mode = "chatbox",
-  conversationId,
-  currentUser,
-  otherUser,
-  subject = "Direct 1-on-1 Workspace Conversation",
-  customData,
+  contractId,
   height = "640px",
   className = "",
 }: TalkJSChatProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Track the mounted UI and session so cleanup can properly destroy them
-  const uiRef = useRef<TalkType.Inbox | TalkType.Chatbox | null>(null);
-  const sessionRef = useRef<TalkType.Session | null>(null);
-
-  const cleanup = useCallback(() => {
-    // Destroy the UI (inbox/chatbox) first, then the session
-    if (uiRef.current) {
-      try {
-        uiRef.current.destroy();
-      } catch (e) {
-        // Ignore — may already be detached from DOM
-      }
-      uiRef.current = null;
-    }
-    if (sessionRef.current) {
-      try {
-        sessionRef.current.destroy();
-      } catch (e) {
-        // Ignore — session may already be destroyed
-      }
-      sessionRef.current = null;
-    }
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let isCancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let session: TalkType.Session | undefined;
+    let ui: TalkType.Inbox | TalkType.Chatbox | undefined;
 
-    async function initTalkJS() {
-      if (!currentUser || !currentUser.id) {
-        setLoading(false);
-        return;
+    function dispose() {
+      try { ui?.destroy(); } catch {}
+      try { session?.destroy(); } catch {}
+      ui = undefined;
+      session = undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      dispose();
+      setError("Chat took too long to load. Try again.");
+      setLoading(false);
+    }, 25_000);
+
+    async function loadSession() {
+      const data = await chatRequest("/api/account/chat-token", signal);
+      if (typeof data.userId !== "string" || typeof data.appId !== "string" || typeof data.token !== "string" || !data.token) {
+        throw new Error("Chat session details could not be loaded. Try again.");
       }
+      return { appId: data.appId, userId: data.userId, token: data.token };
+    }
 
+    async function connect() {
       setLoading(true);
       setError(null);
-
       try {
-        // getTalkJS() handles CDN script injection + singleton caching.
-        // It returns the real TalkJS SDK object (not the npm stub).
-        // No `await Talk.ready` needed — our loader guarantees it.
+        if (mode === "chatbox" && !contractId) throw new Error("Select a contract to open chat.");
+        const credentials = await loadSession();
+        let conversationId: string | undefined;
+        if (contractId) {
+          const data = await chatRequest(`/api/contracts/${encodeURIComponent(contractId)}/chat`, signal);
+          if (typeof data.conversationId !== "string" || !data.conversationId) {
+            throw new Error("The contract conversation could not be opened.");
+          }
+          conversationId = data.conversationId;
+        }
+
         const Talk = await getTalkJS();
-        if (!Talk) {
-          throw new Error("TalkJS can only be loaded in a browser environment.");
-        }
+        if (signal.aborted || !containerRef.current) return;
+        if (!Talk) throw new Error("The chat service could not be loaded. Try again.");
 
-        if (isCancelled || !containerRef.current) return;
-
-        // 1. Create Current User
-        const me = new Talk.User({
-          id: currentUser.id,
-          name: currentUser.name || "MuktoKormo User",
-          email: currentUser.email || `${currentUser.id}@muktokormo.bd`,
-          photoUrl: currentUser.photoUrl || DEFAULT_TALK_AVATAR,
-          role: currentUser.role || "default",
-          welcomeMessage: currentUser.welcomeMessage,
+        session = new Talk.Session({
+          appId: credentials.appId,
+          me: new Talk.User(credentials.userId),
+          token: credentials.token,
+          tokenFetcher: async () => {
+            const refreshed = await loadSession();
+            if (refreshed.userId !== credentials.userId || refreshed.appId !== credentials.appId) {
+              throw new Error("Your chat session changed. Reopen chat to continue.");
+            }
+            return refreshed.token;
+          },
         });
-
-        // 2. Initialize TalkJS Session
-        const loadChatToken = async (): Promise<string | null> => {
-          const response = await fetch("/api/account/chat-token", { cache: "no-store" });
-          if (!response.ok) throw new Error("Could not authenticate your chat session.");
-          const data: { token: string | null } = await response.json();
-          return data.token;
-        };
-        const token = await loadChatToken();
-        if (isCancelled) return;
-        const session = new Talk.Session({
-          appId: TALKJS_APP_ID,
-          me,
-          ...(token ? { token, tokenFetcher: async () => {
-            const refreshed = await loadChatToken();
-            if (!refreshed) throw new Error("Could not refresh your chat session.");
-            return refreshed;
-          } } : {}),
-        });
-        if (isCancelled) {
-          try { session.destroy(); } catch {}
-          return;
-        }
-        sessionRef.current = session;
-
-        // 3. Create or select 1-on-1 conversation
-        let targetConversation: TalkType.ConversationBuilder | null = null;
-
-        if (otherUser && otherUser.id) {
-          const other = new Talk.User({
-            id: otherUser.id,
-            name: otherUser.name || "Partner",
-            email: otherUser.email || `${otherUser.id}@muktokormo.bd`,
-            photoUrl: otherUser.photoUrl || DEFAULT_TALK_AVATAR,
-            role: otherUser.role || "default",
-            welcomeMessage: otherUser.welcomeMessage,
-          });
-
-          // Guaranteed isolated 1-on-1 conversation ID between me and otherUser
-          const oneOnOneId = Talk.oneOnOneId(me, other);
-          const convId = conversationId
-            ? `one_on_one_${conversationId.replace(/[^a-zA-Z0-9_-]/g, "_")}__${oneOnOneId}`
-            : `one_on_one_direct__${oneOnOneId}`;
-
-          targetConversation = session.getOrCreateConversation(convId);
-          targetConversation.setParticipant(me);
-          targetConversation.setParticipant(other);
-
-          targetConversation.setAttributes({
-            subject: subject,
-            ...(customData ? { custom: customData } : {}),
-          });
-        } else if (conversationId) {
-          targetConversation = session.getOrCreateConversation(conversationId);
-          targetConversation.setParticipant(me);
-          if (subject) {
-            targetConversation.setAttributes({
-              subject,
-              ...(customData ? { custom: customData } : {}),
-            });
-          }
-        }
-
-        if (isCancelled || !containerRef.current) {
-          cleanup();
-          return;
-        }
-
-        // 4. Mount UI (Inbox or Chatbox)
-        let ui: TalkType.Inbox | TalkType.Chatbox;
-        if (mode === "inbox") {
-          const inbox = session.createInbox({
-            showFeedHeader: true,
-          });
-          if (targetConversation) {
-            inbox.select(targetConversation);
-          }
-          ui = inbox;
-        } else {
-          // Hide duplicate internal TalkJS header in Chatbox mode since custom header is already present
-          const chatbox = session.createChatbox({
-            showChatHeader: false,
-          });
-          if (targetConversation) {
-            chatbox.select(targetConversation);
-          }
-          ui = chatbox;
-        }
-
-        uiRef.current = ui;
-
-        if (isCancelled || !containerRef.current) {
-          cleanup();
-          return;
-        }
-
+        ui = mode === "inbox" ? session.createInbox({ showFeedHeader: true })
+          : session.createChatbox({ showChatHeader: false });
         await ui.mount(containerRef.current);
-
-        if (!isCancelled) {
-          setLoading(false);
-        }
-      } catch (err: unknown) {
-        console.error("TalkJS mount error:", err);
-        if (!isCancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to connect to TalkJS real-time messaging service."
-          );
-          setLoading(false);
-        }
+        if (signal.aborted) return;
+        if (conversationId) await ui?.select(conversationId);
+        if (!signal.aborted) setLoading(false);
+      } catch (failure) {
+        if (signal.aborted) return;
+        dispose();
+        setError(failure instanceof Error ? failure.message : "Unable to connect to chat. Try again.");
+        setLoading(false);
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
 
-    initTalkJS();
-
+    void connect();
     return () => {
-      isCancelled = true;
-      cleanup();
+      window.clearTimeout(timeout);
+      controller.abort();
+      dispose();
     };
-  }, [
-    currentUser.id,
-    currentUser.name,
-    currentUser.photoUrl,
-    otherUser?.id,
-    otherUser?.name,
-    otherUser?.photoUrl,
-    conversationId,
-    mode,
-    subject,
-    cleanup,
-  ]);
+  }, [attempt, contractId, mode]);
 
   return (
     <div className={`relative flex flex-col flex-1 w-full h-full min-h-[520px] bg-white overflow-hidden talkjs-chat-wrapper ${className}`}>
@@ -251,13 +143,13 @@ export default function TalkJSChat({
 
       {/* Error State */}
       {error && !loading && (
-        <div className="p-8 text-center bg-danger-soft border border-danger/20 rounded-xl m-4">
+        <div role="alert" className="absolute inset-x-4 top-4 z-20 rounded-xl border border-danger/20 bg-danger-soft p-8 text-center">
           <AlertCircle className="w-8 h-8 text-danger mx-auto mb-2" />
-          <h4 className="text-sm font-semibold text-ink mb-1">TalkJS Connection Notice</h4>
+          <h4 className="text-sm font-semibold text-ink mb-1">Chat could not connect</h4>
           <p className="text-xs text-danger mb-4">{error}</p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => setAttempt((value) => value + 1)}
             className="px-4 py-2 bg-navy hover:bg-brand text-white rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
           >
             Retry Connection

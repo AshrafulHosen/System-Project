@@ -105,8 +105,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Validate required server configuration & initialize admin client
-    getSslCommerzSandboxEnv();
     const adminDb = createAdminClient();
 
     // 4. Load contract authoritatively from Supabase
@@ -337,6 +335,7 @@ export async function POST(request: NextRequest) {
           : "01700000000";
     const customerAddress = clientRecord.location?.trim() || "Dhaka, Bangladesh";
 
+    getSslCommerzSandboxEnv();
     // 8. Create PENDING payment record in Supabase
     const { data: pendingPayment, error: insertPayErr } = await adminDb
       .from("payments")

@@ -32,6 +32,8 @@ const STATUS_STYLES: Record<TrackedProposalStatus, { cls: string; label: string;
     label: "Not selected",
     labelBn: "বাতিল",
   },
+  WITHDRAWN: { cls: "bg-subtle text-ink-2 border-line", label: "Withdrawn", labelBn: "প্রত্যাহার করা হয়েছে" },
+  EXPIRED: { cls: "bg-subtle text-ink-2 border-line", label: "Expired", labelBn: "মেয়াদ শেষ" },
 };
 
 export function ProposalTracker({
@@ -72,9 +74,9 @@ export function ProposalTracker({
               return (
                 <tr key={p.id} className="hover:bg-canvas transition-colors">
                   <td className="px-4 sm:px-5 py-3.5">
-                    <p className="text-xs font-semibold text-ink leading-snug">
+                    <Link href={`/jobs/${p.jobId}`} className="text-xs font-semibold text-ink leading-snug hover:underline">
                       {lang === "en" ? p.jobTitle : p.jobTitleBn}
-                    </p>
+                    </Link>
                     <p className="text-[10px] text-ink-3 mt-0.5">{p.clientName}</p>
                   </td>
                   <td className="px-4 sm:px-5 py-3.5 text-xs font-semibold font-mono mk-tabular text-ink whitespace-nowrap">
@@ -115,7 +117,7 @@ export function ProposalTracker({
                             </Link>
                           )}
                           <Link
-                            href="/contracts"
+                            href={`/contracts/ctr-${p.id}`}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-navy hover:bg-navy-ink text-white transition-colors"
                           >
                             <span>Workspace</span>

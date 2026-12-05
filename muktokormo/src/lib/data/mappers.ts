@@ -83,6 +83,10 @@ function toBidStatus(value?: string | null): JobBid["status"] {
       return "ACCEPTED";
     case "rejected":
       return "REJECTED";
+    case "withdrawn":
+      return "WITHDRAWN";
+    case "expired":
+      return "EXPIRED";
     default:
       return "PENDING";
   }
@@ -98,6 +102,10 @@ function toTrackedStatus(value?: string | null): TrackedProposalStatus {
       return "REJECTED";
     case "interview":
       return "INTERVIEW";
+    case "withdrawn":
+      return "WITHDRAWN";
+    case "expired":
+      return "EXPIRED";
     default:
       return "PENDING";
   }
@@ -148,6 +156,11 @@ export interface ProjectRow {
   budget_min?: number | null;
   budget_max?: number | null;
   timeline_days?: number | null;
+  application_deadline?: string | null;
+  delivery_deadline?: string | null;
+  additional_requirements?: string | null;
+  screening_questions?: string[] | null;
+  visibility?: "public" | "unlisted";
   skills_required?: string[] | null;
   proposals_count?: number | null;
   status?: string | null;
@@ -173,6 +186,8 @@ export interface FreelancerRow {
   success_rate?: number | null;
   bio?: string | null;
   available?: boolean | null;
+  experience_level?: Job["experienceLevel"] | null;
+  portfolio_urls?: string[] | null;
 }
 
 export interface ProposalMilestoneRow {
@@ -199,6 +214,8 @@ export interface ProposalRow {
   payout_method?: string | null;
   payout_account?: string | null;
   portfolio_links?: string[] | null;
+  relevant_skills?: string[] | null;
+  screening_answers?: string[] | null;
   freelancers?: FreelancerEmbed | FreelancerEmbed[] | null;
   proposal_milestones?: ProposalMilestoneRow[] | null;
   projects?: ProjectRow | ProjectRow[] | null;
@@ -220,9 +237,9 @@ export function mapJobRow(row: ProjectRow): Job {
     clientId: row.client_id ?? undefined,
     title: row.title,
     titleBn: row.title_bn ?? undefined,
-    clientName: client?.display_name || client?.company_name || "Verified Client",
+    clientName: client?.display_name || client?.company_name || "Client",
     clientLocation: client?.location || "Bangladesh",
-    clientRating: client?.rating ?? 5,
+    clientRating: client?.rating ?? 0,
     clientVerified: client?.is_verified ?? false,
     category: toJobCategory(row.category),
     description: row.description,
@@ -234,6 +251,13 @@ export function mapJobRow(row: ProjectRow): Job {
     proposalsCount: liveProposalCount,
     postedAt: relativeTime(row.created_at),
     deadlineDays: row.timeline_days ?? 7,
+    applicationDeadline: row.application_deadline ?? undefined,
+    deliveryDeadline: row.delivery_deadline ?? undefined,
+    additionalRequirements: row.additional_requirements ?? undefined,
+    screeningQuestions: row.screening_questions ?? [],
+    listingStatus: row.status ?? undefined,
+    budgetMinBdt: row.budget_min ?? undefined,
+    budgetMaxBdt: row.budget_max ?? undefined,
     status: toJobStatus(row.status),
   };
 }
@@ -253,6 +277,9 @@ export function mapFreelancerRow(row: FreelancerRow): Freelancer {
     skills: row.skills ?? [],
     successRate: row.success_rate ?? 0,
     bio: row.bio || "",
+    available: row.available ?? undefined,
+    experienceLevel: row.experience_level ?? undefined,
+    portfolioUrls: row.portfolio_urls ?? [],
   };
 }
 
@@ -293,6 +320,8 @@ export function mapProposalRow(row: ProposalRow): JobBid {
     milestones: milestones.length > 0 ? milestones : undefined,
     coverLetter: row.cover_letter,
     portfolioLinks: row.portfolio_links ?? [],
+    relevantSkills: row.relevant_skills ?? [],
+    screeningAnswers: row.screening_answers ?? [],
     payoutMethod: toPayoutMethod(row.payout_method),
     payoutAccount: row.payout_account || "",
     submittedAt: relativeTime(row.created_at),
@@ -328,6 +357,7 @@ export function mapProjectToDraft(row: ProjectRow): DraftJob {
     updatedLabel: `Updated ${relativeTime(row.updated_at || row.created_at)}`,
     completionPct: row.completion_pct ?? 100,
     proposalCount,
+    listingStatus: row.status ?? undefined,
     status: toDraftStatus(row.status),
   };
 }

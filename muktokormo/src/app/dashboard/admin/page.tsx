@@ -104,6 +104,7 @@ function AdminDashboardContent() {
   const [proposals, setProposals] = useState<AdminProposalRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [projectNotice, setProjectNotice] = useState<string | null>(null);
   const [moderatingProjectId, setModeratingProjectId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
@@ -325,31 +326,22 @@ function AdminDashboardContent() {
 
   const handleToggleProjectStatus = async (projectId: string, currentStatus: string) => {
     if (moderatingProjectId) return;
-    const nextDbStatus = currentStatus === "OPEN" ? "closed" : "open";
+    const action = currentStatus === "ARCHIVED" ? "restore" : "archive";
+    const reason = window.prompt(action === "archive" ? "Reason for archiving this listing" : "Reason for restoring this listing");
+    if (reason === null) return;
     setModeratingProjectId(projectId);
+    setProjectNotice(null);
     try {
-      const { error } = await supabase
-        .from("projects")
-        .update({ status: nextDbStatus })
-        .eq("id", projectId);
-      if (!error) {
-        setProjects((prev) =>
-          prev.map((p) =>
-            p.id === projectId ? { ...p, status: nextDbStatus.toUpperCase() } : p
-          )
-        );
-        setOverview((prev) =>
-          prev
-            ? {
-                ...prev,
-                openProjects:
-                  nextDbStatus === "open"
-                    ? prev.openProjects + 1
-                    : Math.max(0, prev.openProjects - 1),
-              }
-            : prev
-        );
-      }
+      const response = await fetch(`/api/admin/projects/${projectId}/moderation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, reason: reason.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) setProjectNotice(data.error ?? "Unable to update the project.");
+      else setRefreshTick((value) => value + 1);
+    } catch {
+      setProjectNotice("Could not reach the server. Try again.");
     } finally {
       setModeratingProjectId(null);
     }
@@ -643,6 +635,7 @@ function AdminDashboardContent() {
               lang={lang}
             />
 
+            {projectNotice && <p role="alert" className="text-sm text-danger">{projectNotice}</p>}
             <div className="bg-white border border-line rounded-xl shadow-[var(--mk-shadow-xs)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[740px]">
@@ -697,23 +690,23 @@ function AdminDashboardContent() {
                         </td>
                         <td className="px-4 sm:px-5 py-3.5 text-[11px] text-ink-3 whitespace-nowrap font-mono mk-tabular">{row.postedLabel}</td>
                         <td className="px-4 sm:px-5 py-3.5 whitespace-nowrap">
-                          {(row.status === "OPEN" || row.status === "CLOSED") && (
+                          {["OPEN", "PAUSED", "CLOSED", "ARCHIVED"].includes(row.status) && (
                             <button
                               type="button"
                               disabled={moderatingProjectId === row.id}
                               onClick={() => handleToggleProjectStatus(row.id, row.status)}
                               className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                                row.status === "OPEN"
+                                row.status !== "ARCHIVED"
                                   ? "bg-accent-soft hover:bg-accent-soft text-accent border-accent/25"
                                   : "bg-brand-soft hover:bg-brand-soft-2 text-navy border-brand/25"
                               }`}
                             >
-                              {row.status === "OPEN"
+                              {row.status !== "ARCHIVED"
                                 ? lang === "en"
-                                  ? "Close Post"
+                                  ? "Archive listing"
                                   : "বন্ধ করুন"
                                 : lang === "en"
-                                  ? "Reopen Post"
+                                  ? "Restore listing"
                                   : "চালু করুন"}
                             </button>
                           )}

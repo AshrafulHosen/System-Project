@@ -1,0 +1,194 @@
+\chapter{Implementation, Results and Discussions}\label{chap:evaluation}
+
+\section{Introduction}
+
+The implemented workflows and review-scoring logic were assessed using automated unit tests, reproducible synthetic inference cases, source inspection and a local browser walkthrough. Production traffic, external service reliability and the behaviour of real marketplace participants were outside the evaluation.
+
+\section{Experimental Setup}
+
+\begin{reporttable}
+\caption{Application and evaluation environment}\label{tab:setup}
+\begin{tabularx}{\linewidth}{@{}P{1.55in}Y@{}}
+\toprule
+Component & Configuration and purpose\\
+\midrule
+Application snapshot & Repository commit \texttt{34bd48b}; Next.js 16.3.6 and React 19.2.8 in the project manifest.\\
+Runtime and browser & Node.js 24.17.0 for the unit rerun. A local Chromium-based Edge browser was used for captured workflows.\\
+Data and authentication & Disposable local Supabase stack with synthetic profiles, jobs, proposals, contracts and reviews.\\
+Payment coverage & Unit tests use a mocked SSLCOMMERZ gateway. The application targets sandbox checkout.\\
+Review analysis & Repository Mamdani engine and deterministic input vectors. The administrator screenshot comes from a seeded moderation case.\\
+Evidence scope & Source inspection, unit tests, browser captures and local walkthrough records.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:setup} records the environment for the 3 December 2026 unit-test rerun. Additional interface captures were taken on 5 December 2026 in a local instance of the revised marketplace, with synthetic users and projects. They illustrate the workflow available in that revision. Live disbursement and provider reliability were outside both evaluations.
+
+The repository is the authority for version and configuration claims when the weekly reports differ. The early payment report recorded an older fee percentage, and the assessed code uses the later 7\% default. The specification discussed other prospective provider choices, while the implemented payment adapter is for SSLCOMMERZ \cite{project}.
+
+\section{Evaluation Metrics}
+
+The unit-level metric is expected-behaviour pass count. A group passes when its executed assertions match the expected values. Browser evidence records whether a specific action and its observable outcome were seen. Where an action was reviewed only in code, the report identifies it as source evidence.
+
+The inference measurements are the two intermediate risk values, the final score and the resulting class. The automated checks cover membership, numerical bounds, sample rule activation and directional symmetry. A sensitivity check changes inputs around specified example conditions.
+
+To measure real-world decision quality, independent reference labels and a sampling protocol would be needed. Queue-level evaluation should count true positives, false positives and false negatives using a predefined definition of fraud. Precision would be \(TP/(TP+FP)\) and recall would be \(TP/(TP+FN)\). A later investigation should also report false-positive rates and moderator workloads across account-age and language groups. These measurements were outside the present evaluation.
+
+\section{Dataset}
+
+Fictional campus-events and accessibility projects were created for the browser walkthrough. Synthetic client and freelancer accounts were used to inspect the links between the listing, application and contract screens. A seeded milestone example contains a paid item, a submitted item and a funded item, so status labels and review actions are visible together.
+
+The fuzzy unit fixtures include ordinary wording and verified work, repeated text, younger accounts, inconsistent transaction records, review bursts and reciprocal activity. Some tests supply complete review records for feature extraction. Others call the inference engine with explicit normalized inputs, isolating rule behaviour from data loading. A separate synthetic moderator case is included as qualitative evidence.
+
+Specific behaviours and boundary cases were checked with the fixtures. An independently labelled sample would be required to estimate marketplace fraud prevalence or construct a confusion matrix for real users.
+
+\section{Implementation and Results}
+
+\subsection{Qualitative Results}
+
+\subsubsection{Project Discovery and Publication}
+
+The homepage in Figure~\ref{fig:landing} gives clients and freelancers separate entry points. Its sample contract card introduces the escrow workflow by showing the project budget, funds held for the work and the amount payable to the freelancer.
+
+\capturehere{landing.png}{Marketplace homepage with hiring, job discovery and sample escrow}{fig:landing}
+\capturehere[.54\linewidth]{role-signin.png}{Role selection and sign-in for the client and freelancer portals}{fig:role-signin}
+
+Figure~\ref{fig:role-signin} shows the hiring and work portals alongside the sign-in fields. Users enter through the portal for their role before opening their workspace.
+
+\clearpage
+\capturehere[.94\linewidth]{discovery.png}{Job feed with project filters, skills and prices in Bangladeshi taka}{fig:discovery}
+\capturehere[.94\linewidth]{job-details.png}{Campus-events project details with the brief, skills and budget}{fig:job}
+
+Figure~\ref{fig:discovery} shows how freelancers can compare project titles, skills and budgets and narrow the results using filters. The campus events dashboard listing was located using this feed.
+
+In Figure~\ref{fig:job}, the project brief and skills are displayed alongside the budget and client information. This view gives freelancers the context needed to decide whether to apply.
+
+\subsubsection{Proposal Submission and Review}
+
+The project title was entered in the posting wizard shown in Figure~\ref{fig:posting}, and the synthetic listing was published after the remaining fields were supplied. The wizard displayed a phone verification reminder. External SMS delivery was outside the evaluation.
+
+The proposal form in Figure~\ref{fig:proposal} shows the bid, cover letter and fee preview. For the captured bid of BDT~45,000, a 7\% fee of BDT~3,150 was displayed, leaving BDT~41,850 payable to the freelancer. Both amounts were visible before submission.
+
+\begin{reportfigure}
+\pairedcapture[trim=435bp 75bp 435bp 120bp,clip]{posting.png}{Project title in the posting wizard}{fig:posting}
+\hfill
+\pairedcapture{proposal.png}{Bid, fee and payable amount before submission}{fig:proposal}
+\end{reportfigure}
+
+After submission, the bid was visible in the client's proposal queue (Figure~\ref{fig:selection}) and in the freelancer's dashboard (Figure~\ref{fig:dashboard}). In the client view, the applicant's bid is presented with the hiring action. In the freelancer view, the job, amount and proposal status are recorded. Submission and inspection were observed in the original browser walkthrough.
+
+\capturehere{selection.png}{Client proposal queue with the sample bid and hiring action}{fig:selection}
+\capturehere{dashboard.png}{Freelancer dashboard with the saved bid and proposal status}{fig:dashboard}
+
+\subsubsection{Shortlisting and Contract Acceptance}
+
+A second walkthrough followed a campus registration dashboard from the proposal queue into an agreement. The shortlisting step left the bid in the queue and displayed the hiring action alongside the option to remove it from the shortlist (Figure~\ref{fig:shortlist}). This let the client keep a proposal under consideration before opening a workspace.
+
+\capturehere{client-shortlist.png}{Shortlisted proposal with the client's hiring options}{fig:shortlist}
+
+\capturehere{contract-accept.png}{Contract terms and acceptance control in the freelancer workspace}{fig:accept-contract}
+\capturehere{contract-active.png}{Active contract in the client workspace after freelancer acceptance}{fig:active-contract}
+
+The workspace was opened with the amount and delivery terms visible to the freelancer. Figure~\ref{fig:accept-contract} shows the agreement awaiting acceptance and the notice that funding can proceed after acceptance. Once the freelancer accepted the terms, the client view displayed an active contract (Figure~\ref{fig:active-contract}). The walkthrough ended at acceptance, before funding was attempted.
+
+\subsubsection{Milestone Delivery and Feedback}
+
+A seeded contract was used for the milestone views. Figure~\ref{fig:milestones} shows paid, submitted and funded items beneath the held and released totals, so work progress can be read alongside payment status. Live settlement was outside the experiment.
+
+\capturehere{milestones.png}{Seeded plan showing milestone states and escrow balances}{fig:milestones}
+
+In Figure~\ref{fig:delivery}, approval and revision actions are presented for the same submitted work item. A revision can be requested while the submitted version remains unapproved.
+
+\capturehere{work-review.png}{Client approval and revision controls for a submitted milestone}{fig:delivery}
+
+In Figure~\ref{fig:review-form}, sample ratings and written feedback were entered for a separate completed contract. The review was left unpublished.
+
+\capturehere[.72\linewidth]{feedback.png}{Structured rating and feedback form for a completed demo contract}{fig:review-form}
+
+\subsubsection{Moderation of Flagged Reviews}
+
+In Figure~\ref{fig:admin-queue}, flagged reviews are organised by risk and review status. A synthetic case classified as high risk was opened, with a score of 82.15. The evidence panel in Figure~\ref{fig:admin-evidence} displays the normalized inputs and separate inference outputs. Repeated text and incomplete payment evidence contributed to the score in this fixture. The panel was used to inspect how the score had been reached before a moderation decision was considered.
+
+\capturehere{admin-queue.png}{Fraud-screening queue showing risk categories and review status}{fig:admin-queue}
+\capturehere{admin-evidence.png}{Evidence panel with normalized signals and staged inference outputs}{fig:admin-evidence}
+
+The platform-record comparison in Figure~\ref{fig:moderation-contract} gives context for a high score. In the seeded example, the contract was marked completed, while the payment checks found neither a recorded escrow release nor a matching ledger entry. The individual checks give the moderator specific evidence to examine alongside the review text.
+
+\capturehere{moderation-contract.png}{Review text beside the matching contract and payment checks}{fig:moderation-contract}
+
+Figure~\ref{fig:moderation-actions} shows how a moderator records the decision and supporting notes. A reason must be entered before a review can be hidden.
+
+\capturehere{moderation-actions.png}{Moderator decision notes and review disposition controls}{fig:moderation-actions}
+
+\subsection{Quantitative Results}
+
+\begin{reporttable}
+\caption{Executed unit test results by area}\label{tab:test-results}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Area & Executed & Passed & Failed\\
+\midrule
+Fuzzy functions, features and review screening & 23 & 23 & 0\\
+Payment, fee and ledger logic & 9 & 9 & 0\\
+AI adapter and provider response handling & 7 & 7 & 0\\
+Account and file validation helpers & 6 & 6 & 0\\
+\midrule
+Total & 45 & 45 & 0\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:test-results} groups the tests for fuzzy screening, sandbox payments, AI responses and account validation. The payment tests checked the fee split and ledger totals with mocked gateway responses. All tests completed in about 1.41 seconds.
+
+The fuzzy rule suite exercised 625 combinations. Four inputs varied independently over five levels, and the other two were tied to selected grid values.
+
+\begin{reporttable}
+\caption{Observed inference outputs for synthetic input vectors}\label{tab:fuzzy-results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}YrrrP{1.0in}@{}}
+\toprule
+Case & Content & Behaviour & Final & Class\\
+\midrule
+Ordinary baseline & 11.54 & 11.54 & 11.54 & Likely genuine\\
+Repeated text and unverified transaction & 82.15 & 11.54 & 82.15 & High risk\\
+Reciprocal exchange with a review burst & 11.54 & 82.15 & 82.15 & High risk\\
+New account as the only change & 11.54 & 11.54 & 11.54 & Likely genuine\\
+Moderate evidence across branches & 42.50 & 42.50 & 42.50 & Suspicious\\
+Weak transaction evidence only & 42.50 & 11.54 & 42.50 & Suspicious\\
+Weak transaction evidence and account age & 82.15 & 11.54 & 82.15 & High risk\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:fuzzy-results} reports the two intermediate risks and the final class. The six input values used for each case are listed in Appendix~\ref{app:fixtures}.
+
+\subsection{Analysis of the Results}
+
+In the test cases, account age alone did not trigger a flag. Weak transaction evidence was classed as suspicious, and both signals together made the case high risk. Legitimate users can have short histories or work repeatedly with the same partners, so the recorded evidence is reviewed before a decision is taken.
+
+In the repeated-text case, the high final score was driven by the content and transaction branch. The reciprocal-exchange case reached the same score through the behaviour branch. The intermediate values and the contract checks show a moderator where to look next. Accuracy against independently labelled reviews remains an open evaluation objective.
+
+\section{Objectives Achieved}
+
+\begin{reporttable}
+\caption{Traceability from objectives to implementation evidence}\label{tab:trace}
+\begin{tabularx}{\linewidth}{@{}P{.43in}YY@{}}
+\toprule
+ID & Achievement & Evidence and limits\\
+\midrule
+O1 & Project discovery, posting and proposals exercised. & Browser walkthrough and role dashboard captures.\\
+O2 & Milestone state, delivery and revision actions implemented. & Database and handler source plus a seeded local work review.\\
+O3 & Sandbox adapter, fee split and ledger rules implemented. & Unit tests and gateway mocks. Live settlement was outside the experiment.\\
+O4 & Role, session, file and verification boundaries implemented. & Source evidence and validation-helper tests. Live providers were not assessed.\\
+O5 & Three-stage fuzzy screening and evidence review demonstrated. & Fixture scoring, rule tests and the seeded administrator queue.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:trace} links the evaluation evidence to the objectives in Table~\ref{tab:objectives}. In the browser, the submitted bid appeared in the client's queue and the contract became active after freelancer acceptance. The milestone fixture showed delivery progress alongside funding status.
+
+Tests checked fees, ledger behaviour and mocked payment callbacks. The account and file controls were assessed through code inspection and validation tests. External verification services remain to be evaluated.
+
+\section{Conclusion}
+
+All 45 unit tests passed, the sample job and proposal workflow was observed, and the seeded review case showed an inspectable moderation path. Remaining evaluation work includes operational resilience and accuracy and fairness studies with independent evidence.

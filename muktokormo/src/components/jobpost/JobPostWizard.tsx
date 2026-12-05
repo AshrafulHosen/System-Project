@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isMissingDatabaseFeature } from "@/lib/data/postgrest";
 import {
   ArrowRight,
   Check,
@@ -19,12 +20,11 @@ import OnboardingShell, { WizardStep } from "@/components/onboarding/OnboardingS
 import {
   EXAMPLE_JOB_TITLES,
   POPULAR_SKILLS,
-  DURATION_OPTIONS,
   EXPERIENCE_OPTIONS,
 } from "@/data/dashboardData";
 import { JobCategory } from "@/types";
 import { CATEGORIES } from "@/data/mockData";
-import { formatBdt } from "@/lib/format";
+import type { ProjectRow } from "@/lib/data/mappers";
 import BriefGenerator, { type AppliedBrief } from "@/components/ai/BriefGenerator";
 import {
   PROJECT_FILE_ACCEPT,
@@ -55,28 +55,31 @@ const MAX_DESCRIPTION = 50000;
 export default function JobPostWizard({
   initialStep = 0,
   onExit,
+  project,
 }: {
   initialStep?: number;
   onExit?: () => void;
+  project?: ProjectRow;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
-  const [lang, setLang] = useState<"en" | "bn">("en");
+  const [lang] = useState<"en" | "bn">("en");
 
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<JobCategory>(CATEGORIES[0].name);
-  const [skills, setSkills] = useState<string[]>(["Web Development"]);
+  const [title, setTitle] = useState(project?.title ?? "");
+  const [category, setCategory] = useState<JobCategory>(CATEGORIES.find((entry) => entry.name === project?.category)?.name ?? CATEGORIES[0].name);
+  const [skills, setSkills] = useState<string[]>(project?.skills_required ?? ["Web Development"]);
   const [skillQuery, setSkillQuery] = useState("");
-  const [duration, setDuration] = useState("");
-  const [experience, setExperience] = useState("Intermediate");
-  const [contractToHire, setContractToHire] = useState(false);
-  const [pricing, setPricing] = useState<"fixed" | "hourly">("fixed");
-  const [minBudget, setMinBudget] = useState(15000);
-  const [maxBudget, setMaxBudget] = useState(45000);
-  const [hourlyMin, setHourlyMin] = useState(500);
-  const [hourlyMax, setHourlyMax] = useState(1500);
-  const [milestones, setMilestones] = useState(3);
-  const [description, setDescription] = useState("");
+  const [duration, setDuration] = useState(project?.timeline_days ?? 14);
+  const [experience, setExperience] = useState(project?.experience_level ?? "Intermediate");
+  const [jobType, setJobType] = useState(project?.job_type === "Milestone Based" ? "Milestone Based" : "Fixed Price");
+  const [minBudget, setMinBudget] = useState(project?.budget_min ?? project?.budget_bdt ?? 15000);
+  const [maxBudget, setMaxBudget] = useState(project?.budget_max ?? project?.budget_bdt ?? 45000);
+  const [description, setDescription] = useState(project?.description ?? "");
+  const [requirements, setRequirements] = useState(project?.additional_requirements ?? "");
+  const [questions, setQuestions] = useState(project?.screening_questions?.join("\n") ?? "");
+  const [visibility, setVisibility] = useState(project?.visibility ?? "public");
+  const [applicationDeadline, setApplicationDeadline] = useState(project?.application_deadline ?? "");
+  const [deliveryDeadline, setDeliveryDeadline] = useState(project?.delivery_deadline ?? "");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
@@ -98,7 +101,6 @@ export default function JobPostWizard({
     if (b.budgetText) {
       const nums = (b.budgetText.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((n) => n >= 100);
       if (nums.length) {
-        setPricing("fixed");
         setMinBudget(Math.min(...nums));
         setMaxBudget(Math.max(...nums));
       }
@@ -125,12 +127,13 @@ export default function JobPostWizard({
       : step === 1
         ? skills.length > 0
         : step === 2
-          ? duration !== ""
+          ? Number.isInteger(duration) && duration >= 1 && duration <= 730
           : step === 3
-            ? maxBudget > 0 && hourlyMax > 0
-            : description.trim().length >= 20;
+            ? minBudget > 0 && maxBudget >= minBudget && maxBudget <= 9999999999.99
+            : description.trim().length >= 20 && (!applicationDeadline || !deliveryDeadline || applicationDeadline <= deliveryDeadline);
 
-  const handleNext = async () => {
+  const handleNext = async (draft = false) => {
+    if (isPublishing || !canContinue) return;
     if (step < STEPS.length - 1) {
       setStep(step + 1);
       return;
@@ -143,44 +146,35 @@ export default function JobPostWizard({
     try {
       const supabase = createClient();
 
-      // 1. Get authenticated user
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      console.log("[JobPost] auth.getUser →", { user: user?.id, userError });
-      if (userError || !user) throw new Error("You must be logged in to post a job.");
-
-      // 2. Resolve the client record for this user
-      const { data: clientRow, error: clientError } = await supabase
-        .from("clients")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      console.log("[JobPost] clients lookup →", { clientRow, clientError });
-
-      if (clientError) throw new Error(clientError.message);
-      if (!clientRow) throw new Error("No client profile found. Please complete your onboarding first.");
-
-      // 3. Insert the project
-      const payload = {
-        client_id: clientRow.id,
-        title: title.trim(),
-        description: description.trim(),
-        budget_min: pricing === "fixed" ? minBudget : hourlyMin,
-        budget_max: pricing === "fixed" ? maxBudget : hourlyMax,
-        skills_required: skills,
-        status: "open",
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("You must be logged in to save a project.");
+      const { data: clientRow } = await supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle();
+      if (!clientRow) throw new Error("Complete your client profile before posting.");
+      const coreFields = {
+        title: title.trim(), description: description.trim(), skills_required: skills,
+        category, job_type: jobType, experience_level: experience, timeline_days: duration,
+        budget_min: minBudget, budget_max: maxBudget, budget_bdt: maxBudget,
       };
-      console.log("[JobPost] inserting project →", payload);
-
-      const { data: inserted, error: insertError } = await supabase
-        .from("projects")
-        .insert(payload)
-        .select();
-      console.log("[JobPost] insert result →", { inserted, insertError });
-
-      if (insertError) throw new Error(insertError.message);
-
-      // 4. Upload attachments to private project storage (shared with the hired freelancer).
-      const projectId = inserted?.[0]?.id as string | undefined;
+      const marketplaceFields = {
+        application_deadline: applicationDeadline || null, delivery_deadline: deliveryDeadline || null,
+        additional_requirements: requirements.trim(), visibility,
+        screening_questions: questions.split("\n").map((question) => question.trim()).filter(Boolean),
+      };
+      const projects = supabase.from("projects");
+      const save = (payload: typeof coreFields | (typeof coreFields & typeof marketplaceFields)) => (project
+        ? projects.update({ ...payload, ...(project.status === "draft" && !draft ? { status: "open" } : {}) })
+            .eq("id", project.id).eq("client_id", clientRow.id)
+        : projects.insert({ ...payload, client_id: clientRow.id, status: draft ? "draft" : "open" })).select("id").single();
+      let { data, error } = await save({ ...coreFields, ...marketplaceFields });
+      if (isMissingDatabaseFeature(error)) {
+        if (applicationDeadline || deliveryDeadline || marketplaceFields.additional_requirements
+          || marketplaceFields.screening_questions.length > 0 || visibility === "unlisted") {
+          throw new Error("Deadlines, requirements, screening questions, and unlisted projects require the marketplace database update.");
+        }
+        ({ data, error } = await save(coreFields));
+      }
+      if (error || !data) throw new Error(error?.message ?? "The project could not be saved.");
+      const projectId = data.id as string;
       const failed: string[] = [];
       if (projectId && attachments.length) {
         for (let i = 0; i < attachments.length; i++) {
@@ -198,7 +192,7 @@ export default function JobPostWizard({
 
       setUploadWarning(
         failed.length
-          ? `Your job was posted, but ${failed.length} file(s) could not be uploaded (${failed.join(", ")}). You can add them from the job page.`
+          ? `Your project was saved, but ${failed.length} file(s) could not be uploaded (${failed.join(", ")}). You can add them from the job page.`
           : null
       );
       setIsSuccess(true);
@@ -221,9 +215,9 @@ export default function JobPostWizard({
           <div className="w-16 h-16 rounded-full bg-brand-soft text-brand flex items-center justify-center mx-auto border border-brand/25">
             <Check className="w-9 h-9" />
           </div>
-          <h2 className="text-2xl font-semibold text-ink">Job Posted Successfully</h2>
+          <h2 className="text-2xl font-semibold text-ink">Project saved</h2>
           <p className="text-xs text-ink-3 leading-relaxed">
-            Your job is now live on the marketplace. Verified freelancers can now apply.
+            You can view and manage the project in your client dashboard.
           </p>
           {uploadWarning && (
             <p className="text-[12px] text-accent-strong bg-accent-soft border border-accent/25 rounded-lg p-3 text-left">
@@ -282,7 +276,7 @@ export default function JobPostWizard({
 
           <button
             type="button"
-            onClick={handleNext}
+            onClick={() => void handleNext()}
             disabled={!canContinue || isPublishing}
             className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-navy hover:bg-brand disabled:opacity-40 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
@@ -290,7 +284,7 @@ export default function JobPostWizard({
               ? `Next: ${STEPS[step + 1].label}`
               : isPublishing
                 ? "Publishing..."
-                : "Create job post"}
+                : project && project.status !== "draft" ? "Save changes" : "Create job post"}
             {step < STEPS.length - 1 ? (
               <ArrowRight className="w-3.5 h-3.5" />
             ) : (
@@ -468,27 +462,11 @@ export default function JobPostWizard({
         {/* STEP 3: SCOPE */}
         {step === 2 && (
           <div className="space-y-5 animate-in fade-in duration-200">
-            <div className="space-y-2.5">
-              <label className="block text-xs font-semibold text-ink">
-                How long will your work take?
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {DURATION_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setDuration(opt.value)}
-                    className={`px-3 py-3 rounded-lg border-2 text-left text-xs font-semibold transition-all cursor-pointer ${
-                      duration === opt.value
-                        ? "border-brand bg-brand-soft text-navy"
-                        : "border-line bg-white text-ink-2 hover:border-line-strong"
-                    }`}
-                  >
-                    {lang === "bn" ? opt.labelBn : opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <label className="block space-y-2 text-xs font-semibold">
+              Estimated duration in days
+              <input type="number" min={1} max={730} value={duration} onChange={(e) => setDuration(Number(e.target.value))}
+                className="block w-full p-2.5 rounded-lg border border-line" />
+            </label>
 
             <div className="space-y-2.5">
               <label className="block text-xs font-semibold text-ink">
@@ -537,55 +515,19 @@ export default function JobPostWizard({
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 cursor-pointer p-3 rounded-lg bg-canvas border border-line">
-              <input
-                type="checkbox"
-                checked={contractToHire}
-                onChange={(e) => setContractToHire(e.target.checked)}
-                className="mt-0.5 rounded border-line-strong accent-brand"
-              />
-              <span className="text-xs font-semibold text-ink">
-                {lang === "bn" ? "এটি কি চুক্তিতে নিয়োগের সুযোগ?" : "Is this job a contract-to-hire opportunity?"}
-                <span className="block text-[11px] font-normal text-ink-3 mt-0.5">
-                  This helps set expectations with talent and won&apos;t restrict who can submit
-                  proposals.
-                </span>
-              </span>
-            </label>
           </div>
         )}
 
         {/* STEP 4: BUDGET */}
         {step === 3 && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: "fixed", label: "Fixed price", labelBn: "নির্দিষ্ট মূল্য", hint: "One clear deliverable" },
-                { id: "hourly", label: "Hourly rate", labelBn: "ঘণ্টাপ্রতি", hint: "Ongoing collaboration" },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPricing(p.id as "fixed" | "hourly")}
-                  className={`px-3.5 py-3 rounded-lg border-2 text-left transition-all cursor-pointer ${
-                    pricing === p.id
-                      ? "border-brand bg-brand-soft"
-                      : "border-line bg-white hover:border-line-strong"
-                  }`}
-                >
-                  <span
-                    className={`block text-xs font-semibold ${
-                      pricing === p.id ? "text-navy" : "text-ink"
-                    }`}
-                  >
-                    {lang === "bn" ? p.labelBn : p.label}
-                  </span>
-                  <span className="block text-[11px] text-ink-3 mt-0.5">{lang === "bn" ? (p.id === "fixed" ? "নির্দিষ্ট লক্ষ্য অর্জনের জন্য" : "ধারাবাহিক সহযোগিতার জন্য") : p.hint}</span>
-                </button>
-              ))}
-            </div>
-
-            {pricing === "fixed" ? (
+            <label className="block space-y-2 text-xs font-semibold">
+              Payment structure
+              <select value={jobType} onChange={(e) => setJobType(e.target.value === "Milestone Based" ? "Milestone Based" : "Fixed Price")}
+                className="block w-full p-2.5 rounded-lg border border-line">
+                <option>Fixed Price</option><option>Milestone Based</option>
+              </select>
+            </label>
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
@@ -622,90 +564,7 @@ export default function JobPostWizard({
                   </div>
                 </div>
 
-                <p className="text-[11px] text-ink-3 leading-relaxed font-mono mk-tabular">
-                  Professionals on MuktoKormo typically charge ৳{hourlyMin.toLocaleString()} - ৳
-                  {hourlyMax.toLocaleString()}/hour for {category} projects like yours.
-                </p>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-ink">
-                    Milestone escrow split
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min={2}
-                      max={6}
-                      value={milestones}
-                      onChange={(e) => setMilestones(Number(e.target.value))}
-                      className="flex-1 accent-brand"
-                    />
-                    <span className="text-xs font-mono mk-tabular font-semibold text-ink w-24 text-right">
-                      {lang === "bn" ? `${milestones}টি মাইলস্টোন` : `${milestones} milestones`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-ink-3">
-                    {lang === "bn" ? "তহবিল মাইলস্টোন অনুযায়ী মুক্ত করা হয়, অনুমোদনের আগ পর্যন্ত বিডিটি এসক্রোতে সংরক্ষিত থাকে।" : "Funds are released per milestone, held in BDT escrow until you approve."}
-                  </p>
-                </div>
               </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink">From /hr</label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-ink-3">
-                        ৳
-                      </span>
-                      <input
-                        type="number"
-                        step={100}
-                        min={0}
-                        value={hourlyMin}
-                        onChange={(e) => setHourlyMin(Number(e.target.value))}
-                        className="w-full pl-7 pr-3 py-2.5 bg-canvas border border-line-strong rounded-lg text-sm font-mono mk-tabular font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink">To /hr</label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-ink-3">
-                        ৳
-                      </span>
-                      <input
-                        type="number"
-                        step={100}
-                        min={0}
-                        value={hourlyMax}
-                        onChange={(e) => setHourlyMax(Number(e.target.value))}
-                        className="w-full pl-7 pr-3 py-2.5 bg-canvas border border-line-strong rounded-lg text-sm font-mono mk-tabular font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-line bg-canvas divide-y divide-line overflow-hidden">
-                  {[
-                    { label: "Estimated monthly cost (160 hrs)", value: hourlyMax * 160 },
-                    { label: "MuktoKormo service fee (7%)", value: Math.round(hourlyMax * 160 * 0.07) },
-                  ].map((row) => (
-                    <div key={row.label} className="px-4 py-3 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-ink-2">{row.label}</span>
-                      <span className="text-xs font-mono mk-tabular font-semibold text-ink">
-                        {formatBdt(row.value)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <p className="text-[11px] text-ink-3 leading-relaxed">
-                  Hourly budgets are best for broader projects and ongoing collaboration, with
-                  flexibility to change scope and weekly hour limits.
-                </p>
-              </div>
-            )}
 
             <div className="flex items-start gap-2.5 bg-brand-soft border border-brand/20 rounded-lg p-3">
               <Lock className="w-4 h-4 text-brand shrink-0 mt-0.5" />
@@ -762,6 +621,29 @@ export default function JobPostWizard({
                 </span>
               </div>
             </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold">Application deadline
+                <input type="date" value={applicationDeadline} onChange={(e) => setApplicationDeadline(e.target.value)} className="block w-full p-2 border border-line rounded" />
+              </label>
+              <label className="block text-xs font-semibold">Delivery deadline
+                <input type="date" value={deliveryDeadline} min={applicationDeadline || undefined} onChange={(e) => setDeliveryDeadline(e.target.value)} className="block w-full p-2 border border-line rounded" />
+              </label>
+            </div>
+            <label className="block text-xs font-semibold">Listing visibility
+              <select value={visibility} onChange={(e) => setVisibility(e.target.value === "unlisted" ? "unlisted" : "public")} className="block w-full p-2 border border-line rounded">
+                <option value="public">Public marketplace</option><option value="unlisted">Unlisted link</option>
+              </select>
+            </label>
+            <label className="block text-xs font-semibold">Additional requirements
+              <textarea rows={3} maxLength={4000} value={requirements} onChange={(e) => setRequirements(e.target.value)} className="block w-full p-2 border border-line rounded" />
+            </label>
+            <label className="block text-xs font-semibold">Screening questions (up to five, one per line)
+              <textarea rows={3} maxLength={1254} value={questions} onChange={(e) => setQuestions(e.target.value)}
+                className="block w-full p-2 border border-line rounded" />
+            </label>
+            {(!project || project.status === "draft") && <button type="button" disabled={isPublishing || !canContinue}
+              onClick={() => void handleNext(true)} className="px-3 py-2 border border-line rounded disabled:opacity-40">Save draft</button>}
 
             <div className="space-y-2">
               <input

@@ -64,6 +64,7 @@ export default function WorkspaceSection({
   const supabase = useMemo(() => createClient(), []);
   const [contracts, setContracts] = useState<WorkspaceContract[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [searchFilter, setSearchFilter] = useState("");
   const [stageFilter, setStageFilter] = useState<"ALL" | "ACTIVE" | "COMPLETED">("ALL");
 
@@ -105,9 +106,10 @@ export default function WorkspaceSection({
         entityId: currentEntityId,
       });
       setContracts(live || []);
+      setLoadError(false);
     } catch (err) {
       console.error("Failed to load user workspace contracts:", err);
-      setContracts([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -121,11 +123,14 @@ export default function WorkspaceSection({
       entityId: currentEntityId,
     })
       .then((live) => {
-        if (active) setContracts(live || []);
+        if (active) {
+          setContracts(live);
+          setLoadError(false);
+        }
       })
       .catch((err) => {
         console.error("Failed to load user workspace contracts:", err);
-        if (active) setContracts([]);
+        if (active) setLoadError(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -511,6 +516,10 @@ export default function WorkspaceSection({
       </div>
 
       {/* Main Content Area */}
+      {loadError && <p role="alert" className="mb-3 rounded-lg border border-line bg-white p-4 text-sm">
+        Could not load your workspaces.{" "}
+        <button type="button" className="font-semibold text-brand underline" onClick={() => void loadContracts()}>Retry</button>
+      </p>}
       {loading ? (
         <div className="bg-white border border-line rounded-xl p-12 text-center flex flex-col items-center justify-center">
           <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mb-3" />
@@ -518,7 +527,7 @@ export default function WorkspaceSection({
             {lang === "en" ? "Loading your project workspaces..." : "ওয়ার্কস্পেস লোড হচ্ছে..."}
           </p>
         </div>
-      ) : filteredContracts.length === 0 ? (
+      ) : loadError && contracts.length === 0 ? null : filteredContracts.length === 0 ? (
         /* Empty State: Only real database contracts shown. No static mock leaks. */
         <div className="bg-white border border-line rounded-xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
           <div className="w-14 h-14 rounded-xl bg-brand-soft border border-brand/25 text-brand flex items-center justify-center mx-auto shadow-xs">
@@ -679,7 +688,7 @@ export default function WorkspaceSection({
                         {contract.contractCode}
                       </span>
                       <span className="px-2 py-0.5 rounded-full mk-eyebrow bg-brand-soft text-brand-strong border border-brand-strong/20">
-                        {contract.stage}
+                        {contract.stage === "PENDING_ACCEPTANCE" ? "Awaiting acceptance" : contract.stage}
                       </span>
                       {isRealContract && (
                         <>

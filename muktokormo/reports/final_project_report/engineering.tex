@@ -1,0 +1,45 @@
+\chapter{Addressing Complex Engineering Problems and Activities}\label{chap:engineering}
+
+\section{Complex Engineering Problems Associated with the Current Project}
+
+The International Engineering Alliance describes complex problems in terms of engineering knowledge, conflicting requirements, analysis depth, stakeholders and interdependent subproblems \cite{iea}. This chapter maps selected characteristics to the work carried out in Muktokormo.
+
+\begin{reporttable}
+\caption{Complex engineering problem characteristics applied to Muktokormo}\label{tab:complex-problems}
+\begin{tabularx}{\linewidth}{@{}P{.47in}P{1.52in}Y@{}}
+\toprule
+Code & Characteristic & Project application\\
+\midrule
+WP1 & Depth of knowledge & Role and state design require transaction semantics, relational constraints, identity boundaries and fuzzy inference.\\
+WP2 & Conflicting requirements & The platform balances hiring speed, privacy, ease of posting, reliable financial state and review fairness.\\
+WP3 & Depth of analysis & It must combine weak evidence and retain reasons without treating superficial anomalies as proof.\\
+WP6 & Stakeholder involvement & Clients, freelancers, administrators and providers have different permissions, costs and expectations.\\
+WP7 & Interdependence & Roles, proposals, contracts, releases, review eligibility and moderation depend on other parts of the system.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+The characteristics in Table~\ref{tab:complex-problems} can be seen in a request to release funds. The request is tied to an authenticated actor, an approved delivery, a verified funding record and an auditable ledger entry. The outcome must remain consistent if the request is retried. A shared contract record makes these conditions traceable for both parties.
+
+A review presents a different kind of complexity. Its wording may be similar to prior feedback for legitimate reasons, and a young account may be new without being harmful. The project represents such factors as grades of membership, separates behavioural and transaction evidence and provides administrator interpretation. The design keeps the amount of scrutiny proportional to the available evidence.
+
+\section{Complex Engineering Activities Associated with the Current Project}
+
+\begin{reporttable}
+\caption{Complex engineering activities and associated project evidence}\label{tab:complex-activities}
+\begin{tabularx}{\linewidth}{@{}P{.47in}P{1.52in}Y@{}}
+\toprule
+Code & Characteristic & Project activity\\
+\midrule
+EA1 & Range of resources & Coordinate the browser, application, database, provider interfaces, test records and team documentation.\\
+EA2 & Interactions & Integrate source-of-truth checks, work delivery, payment callbacks and state transitions.\\
+EA3 & Applied innovation & Reuse Mamdani inference with domain-specific evidence and traceable administration.\\
+EA4 & Consequences & Evaluate how review decisions, private data and payment state could affect users and support workload.\\
+EA5 & Familiarity & Reproduce unusual states in isolated tests rather than rely only on routine happy-path checks.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+Table~\ref{tab:complex-activities} identifies activities and their immediate evidence. The test practice combines unit checks with a seeded environment and an observed browser workflow. Each test level reduces a different uncertainty. Local fixtures make known cases reproducible, whereas gateway and production reliability require an operational setting designed for those questions.
+
+The development process also involved reconciling changing requirements. Earlier UI work used mock records, then the same workflows were connected to durable data and additional authorization. Documentation and shortlist examples were updated as the assessed implementation moved from single-payment work through milestone settlement and two-sided reviews.
