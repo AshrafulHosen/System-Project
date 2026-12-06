@@ -1,0 +1,5929 @@
+{
+  "detector_summary": {
+    "high": 345,
+    "medium": 17,
+    "estimate_percent": 69
+  },
+  "counts_by_chapter": {
+    "Abstract and acknowledgment": {
+      "matched_high": 15
+    },
+    "Chapter I": {
+      "matched_high": 40,
+      "matched_medium": 3
+    },
+    "Chapter II": {
+      "matched_medium": 3,
+      "matched_high": 14
+    },
+    "Chapter III": {
+      "matched_high": 65,
+      "unmatched_color_run_high": 7,
+      "matched_medium": 4
+    },
+    "Chapter IV": {
+      "matched_high": 123,
+      "unmatched_color_run_medium": 3,
+      "matched_medium": 4,
+      "unmatched_color_run_high": 8
+    },
+    "Chapter V": {
+      "matched_high": 34
+    },
+    "Chapter VI": {
+      "matched_high": 16,
+      "unmatched_color_run_high": 1
+    },
+    "Chapter VII": {
+      "matched_high": 12
+    },
+    "Appendices": {
+      "matched_high": 21,
+      "matched_medium": 1,
+      "unmatched_color_run_high": 1
+    }
+  },
+  "notes": "Matched entries use LaTeX source wording and exact source offsets. Unmatched entries are colour-bearing PDF text runs, not asserted sentence boundaries. Partial highlights require manual review.",
+  "entries": [
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The workroom brings together the accepted offer, the files sent for each milestone and the related payments so that both parties can trace the job if a delivery is returned or feedback is flagged.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 67,
+        "end": 263
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The sandbox ledger records when test funds are held or released.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 264,
+        "end": 328
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "An AI tool drafts job descriptions for clients and cover letters for freelancers, who can edit the text before using it.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 329,
+        "end": 449
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "Review screening uses six signals in three Mamdani stages.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 450,
+        "end": 508
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The first stage checks text similarity, account age and payment evidence.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 509,
+        "end": 582
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The second covers review frequency, ratings exchanged between accounts and unusual ratings.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 583,
+        "end": 674
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The third combines the two scores.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 675,
+        "end": 709
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The site puts suspicious or high-risk reviews in the admin queue.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 710,
+        "end": 775
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "One test case with repeated wording and missing payment evidence scored 82.15.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 776,
+        "end": 854
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "During the browser walkthrough a bid for a campus-events dashboard reached the client, and a separate hiring example reached contract acceptance.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 855,
+        "end": 1000
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "Other sample records supplied the milestone and review examples.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 1001,
+        "end": 1065
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "All 45 unit tests passed, including 23 screening tests.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 1066,
+        "end": 1121
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "In the tuning experiment 10 of 625 cases moved to the suspicious group without changing the high-risk count.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 1122,
+        "end": 1230
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "The results describe the test cases.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 1231,
+        "end": 1267
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "iii",
+      "pdf_page": 4,
+      "scan_page": 6,
+      "chapter": "Abstract and acknowledgment",
+      "shade": "high",
+      "sentence": "Accuracy on real reviews and settlement of live payments remain unmeasured.",
+      "source": {
+        "file": "frontmatter.tex",
+        "line": 9,
+        "start": 1268,
+        "end": 1343
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Visitors can browse the public job feed before signing in.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 0,
+        "end": 58
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The login page then directs clients to the hiring dashboard and freelancers to the work dashboard.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 59,
+        "end": 157
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "A client's dashboard groups bids under the jobs they posted, while freelancers can open a brief, send a bid and follow its status from their own accounts.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 158,
+        "end": 312
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The review check draws on studies of review spam \\cite{jindal,ott}, fuzzy logic \\cite{zadeh,mamdani} and comparisons between sets of words \\cite{jaccard}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 313,
+        "end": 467
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The report also considers three methods that learn from labelled reviews \\cite{cox,breiman,cortes}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 468,
+        "end": 567
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The unit tests used code version 34bd48b \\cite{project}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 568,
+        "end": 624
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "A browser test followed a proposal for a campus-events dashboard from one account to the other.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 625,
+        "end": 720
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "In a separate hiring example the workroom showed an active contract after the freelancer accepted its terms.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 5,
+        "start": 721,
+        "end": 829
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "When a client returns a milestone, the freelancer needs to know which version needs changes and what has already been paid.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 9,
+        "start": 0,
+        "end": 123
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The Muktokormo contract keeps the accepted offer, earlier deliveries and payment entries together.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 9,
+        "start": 124,
+        "end": 222
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Workroom payments go through sandbox checkout, and the ledger records funding after a successful payment result.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 9,
+        "start": 223,
+        "end": 335
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Both parties may leave feedback once the job qualifies for reviews.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 9,
+        "start": 336,
+        "end": 403
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "1",
+      "pdf_page": 11,
+      "scan_page": 13,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "If the site flags a review, the administrator can open the reason for the flag alongside the contract.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 9,
+        "start": 404,
+        "end": 506
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:objectives} pairs each goal with its test.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 28,
+        "start": 0,
+        "end": 57
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The two dashboards show whether the same bid reached both parties, while the payment tests compare fees and ledger totals against known amounts.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 28,
+        "start": 58,
+        "end": 202
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "React renders the screens while the Next.js App Router handles page requests \\cite{nextjs,react}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 32,
+        "start": 0,
+        "end": 97
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The code uses TypeScript and the pages use Tailwind CSS \\cite{typescript,tailwind}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 32,
+        "start": 98,
+        "end": 181
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Supabase handles sign-in and uploads.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 32,
+        "start": 182,
+        "end": 219
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "PostgreSQL rules limit access to records.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 32,
+        "start": 220,
+        "end": 261
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Prices are in taka, with Bangla labels on some screens.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 32,
+        "start": 262,
+        "end": 317
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Payment tests used the SSLCOMMERZ sandbox or fixed replies.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 34,
+        "start": 0,
+        "end": 59
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chat, SMS and drafting need configured services.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 34,
+        "start": 60,
+        "end": 108
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "2",
+      "pdf_page": 12,
+      "scan_page": 14,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Live settlement, capacity, registry access and full accessibility checks remain untested.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 34,
+        "start": 109,
+        "end": 198
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The admin panel places review evidence next to the payment record.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 38,
+        "start": 0,
+        "end": 66
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The text check finds the strongest word match within 180 days, while the payment check looks for an escrow release even if the job is marked complete.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 38,
+        "start": 67,
+        "end": 217
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The site could reuse both records because the contract and payment features came before screening \\cite{project}.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 38,
+        "start": 218,
+        "end": 331
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Similar final scores may point to different records.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 40,
+        "start": 0,
+        "end": 52
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "A payment flag leads to the ledger, while a flag based on ratings leads to recent review activity.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 40,
+        "start": 53,
+        "end": 151
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "By showing the branch scores separately, the queue gives the moderator a place to start and a way to record the decision.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 40,
+        "start": 152,
+        "end": 273
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:gantt} puts the interface and sign-in work before payments and milestones.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 46,
+        "start": 0,
+        "end": 89
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The weekly progress entries place review screening in Week 12.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 46,
+        "start": 90,
+        "end": 152
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "3",
+      "pdf_page": 13,
+      "scan_page": 15,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The Week 11 toolkit was outside the tested code, so Chapter~\\ref{chap:evaluation} does not count its results.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 46,
+        "start": 153,
+        "end": 262
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "medium",
+      "sentence": "Both students in Table~\\ref{tab:roles} are named in the slides and reports.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 82,
+        "start": 0,
+        "end": 75
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "medium",
+      "sentence": "Commits are recorded by account.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 82,
+        "start": 76,
+        "end": 108
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "medium",
+      "sentence": "The shared files credit the project to both students.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 82,
+        "start": 109,
+        "end": 162
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The workroom lets clients approve a delivery or return it for changes.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 86,
+        "start": 0,
+        "end": 70
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Freelancers follow bids and submit work from their dashboard, and administrators use the contract to investigate flagged reviews.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 86,
+        "start": 71,
+        "end": 200
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "The examples demonstrate these steps with test records and no real payments.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 86,
+        "start": 201,
+        "end": 277
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chapter~\\ref{chap:related} covers earlier work on contracts and reviews.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 90,
+        "start": 0,
+        "end": 72
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chapter~\\ref{chap:method} describes how the website was built.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 90,
+        "start": 73,
+        "end": 135
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chapter~\\ref{chap:evaluation} shows how it was tested.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 90,
+        "start": 136,
+        "end": 190
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chapters~\\ref{chap:impacts} and~\\ref{chap:engineering} explain its effects and the engineering work.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 90,
+        "start": 191,
+        "end": 291
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "4",
+      "pdf_page": 14,
+      "scan_page": 16,
+      "chapter": "Chapter I",
+      "shade": "high",
+      "sentence": "Chapter~\\ref{chap:conclusions} gives the results, limits and next steps.",
+      "source": {
+        "file": "introduction.tex",
+        "line": 90,
+        "start": 292,
+        "end": 364
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "medium",
+      "sentence": "Two parts of a freelance job guided the search.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 5,
+        "start": 0,
+        "end": 47
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "While work is in progress, the site needs a record of what was funded and which delivery was approved.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 5,
+        "start": 48,
+        "end": 150
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "medium",
+      "sentence": "After the job ends, the same history can help a moderator make sense of a review.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 5,
+        "start": 151,
+        "end": 232
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "medium",
+      "sentence": "Upwork's help page describes the order of funding, delivery, approval and revisions for fixed-price milestones \\cite{upwork}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 11,
+        "start": 0,
+        "end": 125
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Muktokormo follows that order for jobs priced in taka and records approval separately from the release of payment.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 11,
+        "start": 126,
+        "end": 240
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Jindal and Liu treated repeated text as an indicator in their study of product reviews \\cite{jindal}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 15,
+        "start": 0,
+        "end": 101
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "The data in Ott and colleagues' study came from labelled hotel reviews \\cite{ott}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 15,
+        "start": 102,
+        "end": 184
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "A common phrase can appear in feedback on two genuine freelance jobs.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 15,
+        "start": 185,
+        "end": 254
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "The agreement and payment records give a moderator something else to check.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 15,
+        "start": 255,
+        "end": 330
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "An input can belong partly to more than one fuzzy set.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 17,
+        "start": 0,
+        "end": 54
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Zadeh's scale expresses that membership as a degree between zero and one \\cite{zadeh}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 17,
+        "start": 55,
+        "end": 141
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "The method of Mamdani and Assilian uses those degrees to determine how strongly each rule fires \\cite{mamdani}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 17,
+        "start": 142,
+        "end": 253
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "5",
+      "pdf_page": 15,
+      "scan_page": 17,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "The site displays the two branch scores so an administrator can see how a final score was reached.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 17,
+        "start": 254,
+        "end": 352
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "6",
+      "pdf_page": 16,
+      "scan_page": 18,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:related} connects the project choices to the workroom and review studies.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 21,
+        "start": 0,
+        "end": 88
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "6",
+      "pdf_page": 16,
+      "scan_page": 18,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Repeated wording serves as a clue, while the accepted bid and payment release provide evidence from the contract itself \\cite{project}.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 21,
+        "start": 89,
+        "end": 224
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "6",
+      "pdf_page": 16,
+      "scan_page": 18,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Tests with fixed inputs show how the rules respond.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 21,
+        "start": 225,
+        "end": 276
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "6",
+      "pdf_page": 16,
+      "scan_page": 18,
+      "chapter": "Chapter II",
+      "shade": "high",
+      "sentence": "Section~\\ref{sec:model-choice} compares this approach with methods that need labelled reviews.",
+      "source": {
+        "file": "related-work.tex",
+        "line": 21,
+        "start": 277,
+        "end": 371
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "7",
+      "pdf_page": 17,
+      "scan_page": 19,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "If the client chooses it, the site uses that record to open the agreement.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 5,
+        "start": 101,
+        "end": 175
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "7",
+      "pdf_page": 17,
+      "scan_page": 19,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Submitted work, sandbox payments and review decisions can then be linked back to the accepted offer.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 5,
+        "start": 176,
+        "end": 276
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "7",
+      "pdf_page": 17,
+      "scan_page": 19,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Visitors do not need an account to browse the job feed.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 11,
+        "start": 0,
+        "end": 55
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "7",
+      "pdf_page": 17,
+      "scan_page": 19,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Inside the workspace, the site checks the role on the session.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 11,
+        "start": 56,
+        "end": 118
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "7",
+      "pdf_page": 17,
+      "scan_page": 19,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A contract request also needs a check against the parties on that agreement because a role alone does not give access to every job.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 11,
+        "start": 119,
+        "end": 250
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:actors} lists the records each role can act on.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 29,
+        "start": 0,
+        "end": 62
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Clients act on their own listings and selected freelancers act on the related contracts.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 29,
+        "start": 63,
+        "end": 151
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Moderation requires a separate administrator check.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 29,
+        "start": 152,
+        "end": 203
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Permission to see a payment record does not by itself give permission to change it.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 29,
+        "start": 204,
+        "end": 287
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The Next.js server in Figure~\\ref{fig:architecture} checks the browser request and the session before it reads or updates records.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 38,
+        "start": 0,
+        "end": 130
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "PostgreSQL functions can save related changes together, while row-level security (RLS) limits the rows each account can read \\cite{supabase}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 38,
+        "start": 131,
+        "end": 272
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The service issues a signed link when an authorised user needs a private file.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 38,
+        "start": 273,
+        "end": 351
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "BOUNDARY: sandbox payment flow; escrow is an internal ledger.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "bank / mobile-wallet payout is not implemented.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "8",
+      "pdf_page": 18,
+      "scan_page": 20,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "provider flows require separate verification.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The server requests SMS codes from Nishchit and signed tokens are used for TalkJS chat.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 40,
+        "start": 0,
+        "end": 87
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A configured Gemini or OpenAI service returns draft text.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 40,
+        "start": 88,
+        "end": 145
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Payment follows a separate path: the server checks the SSLCOMMERZ result before recording the amount in the sandbox ledger.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 40,
+        "start": 146,
+        "end": 269
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "In Figure~\\ref{fig:marketplace}, the listing appears in the freelancer's search results.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 47,
+        "start": 0,
+        "end": 88
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A bid then appears on the client's side of the job.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 47,
+        "start": 89,
+        "end": 140
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The selected freelancer is given an agreement to accept before funding can begin.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 47,
+        "start": 141,
+        "end": 222
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Submitted work returns to the client for review.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 47,
+        "start": 223,
+        "end": 271
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The site saves the agreed terms, deliveries and payments against their milestones.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 49,
+        "start": 0,
+        "end": 82
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "If a client asks for changes or opens a dispute, that history identifies which item is involved.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 49,
+        "start": 83,
+        "end": 179
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "When funds are released, the workroom shows the change from the ledger.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 49,
+        "start": 180,
+        "end": 251
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The routes in \\path{src/app} open the job and dashboard pages.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 53,
+        "start": 0,
+        "end": 62
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Page controls come from \\path{src/components} and the server uses code in \\path{src/lib}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 53,
+        "start": 63,
+        "end": 152
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Database changes go in \\path{supabase/migrations}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 53,
+        "start": 153,
+        "end": 203
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The diagrams can be opened for editing in \\path{schema}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 53,
+        "start": 204,
+        "end": 260
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "BOUNDARY: milestone release credits the internal ledger; freelancer bank / wallet payout is not implemented.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Payment provider shown in sandbox mode.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "9",
+      "pdf_page": 19,
+      "scan_page": 21,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Figure 3.2: Cross-functional workflow for hiring, milestone delivery and oversight",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "14",
+      "pdf_page": 24,
+      "scan_page": 26,
+      "chapter": "Chapter III",
+      "shade": "medium",
+      "sentence": "A score above 30 places the review in the moderation queue and leaves it visible while the evidence is considered.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 104,
+        "start": 92,
+        "end": 206
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "14",
+      "pdf_page": 24,
+      "scan_page": 26,
+      "chapter": "Chapter III",
+      "shade": "medium",
+      "sentence": "The moderator records the decision separately.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 104,
+        "start": 207,
+        "end": 253
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "14",
+      "pdf_page": 24,
+      "scan_page": 26,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Figure~\\ref{fig:funding-sequence} follows the client from hosted checkout to the payment record.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 108,
+        "start": 0,
+        "end": 96
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "14",
+      "pdf_page": 24,
+      "scan_page": 26,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "On callback the server matches the gateway result with the expected reference.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 108,
+        "start": 97,
+        "end": 175
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "14",
+      "pdf_page": 24,
+      "scan_page": 26,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The ledger records funding after that check.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 108,
+        "start": 176,
+        "end": 220
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Funding follows plan acceptance in Figure~\\ref{fig:state}, and payment release follows approval.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 141,
+        "start": 0,
+        "end": 96
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "If the client asks for changes, the freelancer receives the item again.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 141,
+        "start": 97,
+        "end": 168
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The next submission uses a new ID so the earlier version stays in the workroom.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 141,
+        "start": 169,
+        "end": 248
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The browser opens hosted checkout, but funding depends on the callback.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 143,
+        "start": 0,
+        "end": 71
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The server checks the gateway result and matches it to the expected transaction \\cite{ssl}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 143,
+        "start": 72,
+        "end": 163
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A repeated callback can be compared with the saved ID and state.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 143,
+        "start": 164,
+        "end": 228
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The ledger records funding, releases and refunds.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 143,
+        "start": 229,
+        "end": 278
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Tests used sandbox replies or a mock gateway.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 143,
+        "start": 279,
+        "end": 324
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "16",
+      "pdf_page": 26,
+      "scan_page": 28,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Figure 3.10: Simplified milestone state transitions and revision loop",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Let \\(A\\) be the contract value in taka.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 145,
+        "start": 0,
+        "end": 40
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "At the default rate the platform receives 7\\% and the nominal freelancer share is 93\\%.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 145,
+        "start": 41,
+        "end": 128
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The fee is \\(F\\) and the amount left is \\(N\\).",
+      "source": {
+        "file": "methodology.tex",
+        "line": 145,
+        "start": 129,
+        "end": 175
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "For the BDT 45,000 example, the proposal form displays BDT 3,150 as the fee.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 152,
+        "start": 0,
+        "end": 76
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The balance after deducting it is BDT 41,850.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 152,
+        "start": 77,
+        "end": 122
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A protected request starts with the Supabase session.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 156,
+        "start": 0,
+        "end": 53
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The server checks the caller's role and whether the account has access to the record.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 156,
+        "start": 54,
+        "end": 139
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Session and authenticator controls sit in account settings.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 156,
+        "start": 140,
+        "end": 199
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "An origin check on browser writes helps prevent cross-site request forgery \\cite{owasp-csrf}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 156,
+        "start": 200,
+        "end": 293
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Redirects and payment callbacks also have their own checks.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 156,
+        "start": 294,
+        "end": 353
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "An owner or authorised participant receives a signed link to a private file.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 158,
+        "start": 0,
+        "end": 76
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The link expires.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 158,
+        "start": 77,
+        "end": 94
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "SMS codes are also short-lived, while an administrator reviews each submitted NID file.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 158,
+        "start": 95,
+        "end": 182
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Connecting to a national register and deciding when files should be removed would need separate arrangements.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 158,
+        "start": 183,
+        "end": 292
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The posting and proposal forms can request draft text from a configured service.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 160,
+        "start": 0,
+        "end": 80
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The draft can be edited before it is used.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 160,
+        "start": 81,
+        "end": 123
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "If chat is turned on, TalkJS opens it with an authenticated session \\cite{talkjs}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 160,
+        "start": 124,
+        "end": 206
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Once a finished job qualifies for reviews, either party can leave one.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 164,
+        "start": 0,
+        "end": 70
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "17",
+      "pdf_page": 27,
+      "scan_page": 29,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The inputs in Table~\\ref{tab:signals} are grouped by text and payment evidence or review activity.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 164,
+        "start": 71,
+        "end": 169
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "18",
+      "pdf_page": 28,
+      "scan_page": 30,
+      "chapter": "Chapter III",
+      "shade": "medium",
+      "sentence": "Jaccard compares tokens shared by \\(A\\) and \\(B\\) with all tokens in either set \\cite{jaccard}.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 182,
+        "start": 0,
+        "end": 95
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "medium",
+      "sentence": "The test group should include ordinary reviews and flagged ones to show which flags were wrong and which cases were missed.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 215,
+        "start": 164,
+        "end": 287
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Mamdani rules were selected because the project lacked local labelled reviews and the moderator needed a reason for each flag.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 232,
+        "start": 0,
+        "end": 126
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The tests compared how the rules behave on known inputs.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 232,
+        "start": 127,
+        "end": 183
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Ranking the methods by accuracy would require the same labelled reviews and a split that keeps related cases together.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 232,
+        "start": 184,
+        "end": 302
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The final score tells the moderator which reviews need attention.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 0,
+        "end": 65
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The two branches guide the next check: a high content and transaction score points to the wording, accepted agreement and payment release, while a high behaviour score points to the dates of earlier reviews and ratings exchanged by the same accounts.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 66,
+        "end": 316
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "The delivery history adds a record of what happened on the job before the review was written.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 317,
+        "end": 410
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A moderator can use those records and the rules that fired when deciding how to resolve the case.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 411,
+        "end": 508
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "A flag leaves the review visible until a decision is made.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 509,
+        "end": 567
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "20",
+      "pdf_page": 30,
+      "scan_page": 32,
+      "chapter": "Chapter III",
+      "shade": "high",
+      "sentence": "Chapter~\\ref{chap:evaluation} shows the information available in the test queue.",
+      "source": {
+        "file": "methodology.tex",
+        "line": 236,
+        "start": 568,
+        "end": 648
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "21",
+      "pdf_page": 31,
+      "scan_page": 33,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The browser walkthrough followed a bid from the freelancer's account to the client's and then checked what changed when the agreement was accepted.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 5,
+        "start": 0,
+        "end": 147
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "21",
+      "pdf_page": 31,
+      "scan_page": 33,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The unit tests answered a different question by comparing fees, ledger entries and screening scores against known results.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 5,
+        "start": 148,
+        "end": 270
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "21",
+      "pdf_page": 31,
+      "scan_page": 33,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Both used a local setup.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 5,
+        "start": 271,
+        "end": 295
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "21",
+      "pdf_page": 31,
+      "scan_page": 33,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Live traffic and service reliability were not measured.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 5,
+        "start": 296,
+        "end": 351
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "21",
+      "pdf_page": 31,
+      "scan_page": 33,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "checks, unit tests and screenshots of the local website.",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:setup} lists the revision and environment for the unit rerun on 3 December 2026.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 25,
+        "start": 0,
+        "end": 95
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The added screenshots came from a revised local instance on 5 December, so they document a different setup.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 25,
+        "start": 96,
+        "end": 203
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Both used fictional jobs and accounts.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 25,
+        "start": 204,
+        "end": 242
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "This chapter uses the 7\\% fee in the tested code and the SSLCOMMERZ connection in that version \\cite{project}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 27,
+        "start": 0,
+        "end": 110
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The older weekly report records a different fee.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 27,
+        "start": 111,
+        "end": 159
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A browser step counted once the result appeared in the account that was supposed to receive it.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 31,
+        "start": 0,
+        "end": 95
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Unit tests compared outputs with known values.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 31,
+        "start": 96,
+        "end": 142
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Where the check came from reading the code, it is reported as source evidence.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 31,
+        "start": 143,
+        "end": 221
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A review can end up in the expected class even if one branch gives the wrong score.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 33,
+        "start": 0,
+        "end": 83
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The unit cases compare both branches with the final result and also check memberships, score limits and which rules fired.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 33,
+        "start": 84,
+        "end": 206
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Feedback from both sides of a job was included.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 33,
+        "start": 207,
+        "end": 254
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A field test would need review labels assigned independently of the scores.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 35,
+        "start": 0,
+        "end": 75
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Precision \\(TP/(TP+FP)\\) and recall \\(TP/(TP+FN)\\) could then be calculated.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 35,
+        "start": 76,
+        "end": 152
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The labels would also allow a comparison of false flags and review time across languages or account ages.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 35,
+        "start": 153,
+        "end": 258
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The local jobs included campus events and accessibility work.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 39,
+        "start": 0,
+        "end": 61
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "One bid was opened from both accounts.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 39,
+        "start": 62,
+        "end": 100
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The milestone labels were checked on another contract with items that had been funded, submitted and paid.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 39,
+        "start": 101,
+        "end": 207
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Stored reviews were used to check how the six values are obtained.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 41,
+        "start": 0,
+        "end": 66
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Rule tests used fixed values so a run could be repeated with the same inputs.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 41,
+        "start": 67,
+        "end": 144
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "Among the examples were ordinary feedback, repeated words, new accounts, missing payment records, bursts and ratings exchanged by the same accounts.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 41,
+        "start": 145,
+        "end": 293
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "The same inputs can be used for another run.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 43,
+        "start": 0,
+        "end": 44
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "22",
+      "pdf_page": 32,
+      "scan_page": 34,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "To count correct flags, false flags and missed reviews on the live site, independent labels would be needed.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 43,
+        "start": 45,
+        "end": 153
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure~\\ref{fig:landing} offers separate routes into hiring and job search.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 51,
+        "start": 0,
+        "end": 75
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The example contract beside them introduces a distinction used later in the workroom: funds held for the job and the amount payable to the freelancer.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 51,
+        "start": 76,
+        "end": 226
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The role is chosen on the sign-in page shown in Figure~\\ref{fig:role-signin}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 54,
+        "start": 0,
+        "end": 77
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The hiring option leads to the client dashboard and the work option leads to the freelancer dashboard.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 54,
+        "start": 78,
+        "end": 180
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A visitor can still read public jobs before signing in.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 54,
+        "start": 181,
+        "end": 236
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The public feed lists what the client needs and how much the job is worth.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 56,
+        "start": 0,
+        "end": 74
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The brief can be opened without an account.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 56,
+        "start": 75,
+        "end": 118
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Sending an offer takes a sign-in because the proposal has to be saved against the freelancer who sent it.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 56,
+        "start": 119,
+        "end": 224
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "23",
+      "pdf_page": 33,
+      "scan_page": 35,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.1: Marketplace homepage with hiring, job discovery and sample escrow",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "The campus-events job was found in the feed shown in Figure~\\ref{fig:discovery}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 60,
+        "start": 0,
+        "end": 80
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Its budget and requested skills appear beside the search filters.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 60,
+        "start": 81,
+        "end": 146
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The full brief and client details can be read after the job is opened (Figure~\\ref{fig:job}).",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 64,
+        "start": 0,
+        "end": 93
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The scope and skills can be checked before a bid is written.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 64,
+        "start": 94,
+        "end": 154
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "Figure 4.2: Role selection and sign-in for the client and freelancer portals",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "24",
+      "pdf_page": 34,
+      "scan_page": 36,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.3: Job feed with project filters, skills and prices in Bangladeshi taka",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "25",
+      "pdf_page": 35,
+      "scan_page": 37,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The posting wizard begins with the job title in Figure~\\ref{fig:posting}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 70,
+        "start": 0,
+        "end": 73
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "25",
+      "pdf_page": 35,
+      "scan_page": 37,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The client then enters skills, scope, budget and description.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 70,
+        "start": 74,
+        "end": 135
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "25",
+      "pdf_page": 35,
+      "scan_page": 37,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The listing appeared after those steps were completed.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 70,
+        "start": 136,
+        "end": 190
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "25",
+      "pdf_page": 35,
+      "scan_page": 37,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A phone verification reminder was visible, although the test did not check SMS delivery.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 70,
+        "start": 191,
+        "end": 279
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "25",
+      "pdf_page": 35,
+      "scan_page": 37,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "For the BDT~45,000 offer in Figure~\\ref{fig:proposal}, the form shows a fee of BDT~3,150 at 7\\% and a nominal balance of BDT~41,850.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 72,
+        "start": 0,
+        "end": 132
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "27",
+      "pdf_page": 37,
+      "scan_page": 39,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "Opening the agreement does not record a payment.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 93,
+        "start": 137,
+        "end": 185
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure~\\ref{fig:accept-contract} puts the funding notice next to the terms the freelancer has to accept.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 98,
+        "start": 0,
+        "end": 104
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Once that happened, the client screen in Figure~\\ref{fig:active-contract} showed the agreement as active.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 98,
+        "start": 105,
+        "end": 210
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The browser test stopped before any payment attempt.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 98,
+        "start": 211,
+        "end": 263
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The totals at the top of Figure~\\ref{fig:milestones} show what is held and what has been released.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 102,
+        "start": 0,
+        "end": 98
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Each test milestone also has a status such as paid, funded or submitted, so the payment totals can be read alongside the work that still needs review.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 102,
+        "start": 99,
+        "end": 249
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "28",
+      "pdf_page": 38,
+      "scan_page": 40,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.11: Active contract in the client workspace after freelancer acceptance",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "29",
+      "pdf_page": 39,
+      "scan_page": 41,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The options in Figure~\\ref{fig:delivery} apply to the current submission.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 106,
+        "start": 0,
+        "end": 73
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "29",
+      "pdf_page": 39,
+      "scan_page": 41,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The client can approve that version or ask the freelancer to send a revised one.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 106,
+        "start": 74,
+        "end": 154
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "29",
+      "pdf_page": 39,
+      "scan_page": 41,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Ratings and sample text were entered on the completed job in Figure~\\ref{fig:review-form}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 108,
+        "start": 0,
+        "end": 90
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "29",
+      "pdf_page": 39,
+      "scan_page": 41,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The feedback was left as a draft.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 108,
+        "start": 91,
+        "end": 124
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "29",
+      "pdf_page": 39,
+      "scan_page": 41,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.12: Seeded plan showing milestone states and escrow balances",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The example in Figure~\\ref{fig:admin-queue} reached the queue with a score of 82.15.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 118,
+        "start": 0,
+        "end": 84
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure~\\ref{fig:admin-evidence} lists the six inputs and both branch scores.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 118,
+        "start": 85,
+        "end": 161
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The repeated words and missing payment evidence explain why a moderator would open this case.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 118,
+        "start": 162,
+        "end": 255
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The contract is marked complete in Figure~\\ref{fig:moderation-contract}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 123,
+        "start": 0,
+        "end": 72
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Beside the review, the payment checks show no matching release or ledger entry.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 123,
+        "start": 73,
+        "end": 152
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "That is the difference the moderator can investigate.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 123,
+        "start": 153,
+        "end": 206
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "30",
+      "pdf_page": 40,
+      "scan_page": 42,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.16: Evidence panel with normalized signals and staged inference outputs",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The moderator selects a decision in Figure~\\ref{fig:moderation-actions}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 127,
+        "start": 0,
+        "end": 72
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "If a review is hidden, a note is required.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 127,
+        "start": 73,
+        "end": 115
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "That note can record the evidence considered so a later reader has more than the score to go on.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 127,
+        "start": 116,
+        "end": 212
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A client enters a short idea for the job.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 133,
+        "start": 0,
+        "end": 41
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The result in Figure~\\ref{fig:ai-brief} contains a possible title, sections of the brief and a follow-up question.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 133,
+        "start": 42,
+        "end": 156
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Applying selected sections moves them into the posting form.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 133,
+        "start": 157,
+        "end": 217
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The client still needs to publish the job.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 133,
+        "start": 218,
+        "end": 260
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The sample idea asked for date filters, registration counts and keyboard navigation.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 135,
+        "start": 0,
+        "end": 84
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Those details were included in the overview.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 135,
+        "start": 85,
+        "end": 129
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The follow-up question asked which event categories were needed.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 135,
+        "start": 130,
+        "end": 194
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "31",
+      "pdf_page": 41,
+      "scan_page": 43,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "An answer could be added before the brief was applied.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 135,
+        "start": 195,
+        "end": 249
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The preview separates text taken from the job idea from suggestions.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 142,
+        "start": 0,
+        "end": 68
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The client can answer the question and select individual sections before applying the brief.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 142,
+        "start": 69,
+        "end": 161
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The budget still has to come from the client.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 142,
+        "start": 162,
+        "end": 207
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Once the sections are copied into the form, they can be edited again before the listing is published.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 142,
+        "start": 208,
+        "end": 309
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The proposal draft in Figure~\\ref{fig:ai-proposal} uses the job description and the freelancer's profile.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 144,
+        "start": 0,
+        "end": 105
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The freelancer can edit the text before moving it into the cover-letter field.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 144,
+        "start": 106,
+        "end": 184
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Drafting leaves the bid amount and the decision to submit with the freelancer.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 144,
+        "start": 185,
+        "end": 263
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Applying the draft changes the cover-letter field.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 146,
+        "start": 0,
+        "end": 50
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "It leaves the price and delivery estimate in their own fields.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 146,
+        "start": 51,
+        "end": 113
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Before the bid is sent, a freelancer can check the claims about their skills and earlier jobs.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 146,
+        "start": 114,
+        "end": 208
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "32",
+      "pdf_page": 42,
+      "scan_page": 44,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.19: Editable client job brief returned by the drafting tool",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "33",
+      "pdf_page": 43,
+      "scan_page": 45,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "For both examples the site used test accounts and sent the request through its usual routes.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 150,
+        "start": 0,
+        "end": 92
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "33",
+      "pdf_page": 43,
+      "scan_page": 45,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A test service returned fixed text, which appeared in the job title or cover-letter field after the draft was applied.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 150,
+        "start": 93,
+        "end": 211
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "33",
+      "pdf_page": 43,
+      "scan_page": 45,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The forms were left unsubmitted.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 150,
+        "start": 212,
+        "end": 244
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "33",
+      "pdf_page": 43,
+      "scan_page": 45,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The exercise shows what the controls do, while the quality of live replies was not measured.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 150,
+        "start": 245,
+        "end": 337
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "33",
+      "pdf_page": 43,
+      "scan_page": 45,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.20: Freelancer cover-letter draft before it is applied to the proposal",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The unit run in Table~\\ref{tab:test-results} took about 1.41 seconds and passed all 45 cases.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 171,
+        "start": 0,
+        "end": 93
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "It included 23 for screening and nine for payments.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 171,
+        "start": 94,
+        "end": 145
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The payment cases covered fees, the ledger and sample gateway replies.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 171,
+        "start": 146,
+        "end": 216
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The rest covered AI replies and account checks.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 171,
+        "start": 217,
+        "end": 264
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The 625 rule cases came from using five levels for each of four inputs.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 173,
+        "start": 0,
+        "end": 71
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The other two followed selected values from the same grid.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 173,
+        "start": 72,
+        "end": 130
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "In Table~\\ref{tab:fuzzy-results} the moderate case has 42.50 in each branch.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 194,
+        "start": 0,
+        "end": 76
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Some high-risk rows give the same final score with a different higher branch.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 194,
+        "start": 77,
+        "end": 154
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Appendix~\\ref{app:fixtures} gives the values used in each row.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 194,
+        "start": 155,
+        "end": 217
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The new-account example scored 11.54 with the payment input left alone.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 198,
+        "start": 0,
+        "end": 71
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Weak transaction evidence on its own scored 42.50.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 198,
+        "start": 72,
+        "end": 122
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "When those changes were combined, the score reached 82.15 and the class became high risk.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 198,
+        "start": 123,
+        "end": 212
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The repeated wording and weak payment case scores as high as the case with a burst of mutual ratings.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 200,
+        "start": 0,
+        "end": 101
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "In the first case, the moderator can start with the words and the settlement record.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 200,
+        "start": 102,
+        "end": 186
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "In the other, the review activity is the stronger clue.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 200,
+        "start": 187,
+        "end": 242
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "That difference is observable in the test data.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 200,
+        "start": 243,
+        "end": 290
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "34",
+      "pdf_page": 44,
+      "scan_page": 46,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Accuracy on actual reviews was not measured.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 200,
+        "start": 291,
+        "end": 335
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Rule C8 starts with two conditions, medium transaction risk and low text similarity.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 204,
+        "start": 0,
+        "end": 84
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Its original output in the first stage is Low.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 204,
+        "start": 85,
+        "end": 131
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The candidate gives a Medium output for the same conditions.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 204,
+        "start": 132,
+        "end": 192
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The other rules and limits were kept in place.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 204,
+        "start": 193,
+        "end": 239
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The test asked whether that level of payment risk could enter the queue without becoming high risk.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 204,
+        "start": 240,
+        "end": 339
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Only the transaction-risk input was swept from 0 to 100 in Figure~\\ref{fig:fuzzy-tuning}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 206,
+        "start": 0,
+        "end": 89
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The other five stayed at the ordinary values from Appendix~\\ref{app:fixtures}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 206,
+        "start": 90,
+        "end": 168
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "At 45, the candidate gave 42.50 instead of 11.54.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 206,
+        "start": 169,
+        "end": 218
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The shading shows the suspicious range, above 30 and up to 60.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 206,
+        "start": 219,
+        "end": 281
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The seven named examples kept the same classes.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 210,
+        "start": 0,
+        "end": 47
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The change was also run on the same 625 grid cases as the original.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 210,
+        "start": 48,
+        "end": 115
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "In Table~\\ref{tab:tuning-counts}, 10 cases shift from likely genuine to suspicious while the high-risk count stays at 268.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 210,
+        "start": 116,
+        "end": 238
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The grid does not estimate how often real reviews would reach the queue.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 210,
+        "start": 239,
+        "end": 311
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The candidate was tested outside the running site.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 210,
+        "start": 312,
+        "end": 362
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Figure 4.21: Final fuzzy score before and after tuning rule C8",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "35",
+      "pdf_page": 45,
+      "scan_page": 47,
+      "chapter": "Chapter IV",
+      "shade": "medium",
+      "sentence": "Table",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:trace} links the evidence back to the goals in Table~\\ref{tab:objectives}.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 242,
+        "start": 0,
+        "end": 89
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The posting, bid and acceptance appear on the two dashboards.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 242,
+        "start": 90,
+        "end": 151
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "A separate test workroom supplies the delivery and payment states.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 242,
+        "start": 152,
+        "end": 218
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The unit tests checked fees, ledger totals and gateway replies against expected results.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 244,
+        "start": 0,
+        "end": 88
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The account and file controls were verified through tests or source inspection.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 244,
+        "start": 89,
+        "end": 168
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Live services would require a separate check.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 244,
+        "start": 169,
+        "end": 214
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The proposal reached the client and the agreement became active after acceptance.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 248,
+        "start": 0,
+        "end": 81
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Test contracts provided the milestone and moderation examples.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 248,
+        "start": 82,
+        "end": 144
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "The unit tests matched the expected results for the chosen inputs, but those checks cannot establish reliability or fairness across a wider range of jobs and reviews.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 248,
+        "start": 145,
+        "end": 311
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Screenshots capture what each role saw, while fixed inputs make fee and screening results repeatable.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 250,
+        "start": 0,
+        "end": 101
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "These checks cover the local examples.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 250,
+        "start": 102,
+        "end": 140
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "36",
+      "pdf_page": 46,
+      "scan_page": 48,
+      "chapter": "Chapter IV",
+      "shade": "high",
+      "sentence": "Live settlement and accuracy on actual reviews would need separate evidence.",
+      "source": {
+        "file": "evaluation.tex",
+        "line": 250,
+        "start": 141,
+        "end": 217
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The submission includes the code, report and demonstration files.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 7,
+        "start": 0,
+        "end": 65
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The cover uses the emblem supplied by the template, whereas libraries and sample media may have their own licences.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 7,
+        "start": 66,
+        "end": 181
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A freelance brief can also include someone else's artwork.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 7,
+        "start": 182,
+        "end": 240
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The agreement should spell out how that material may be used and who owns the result.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 7,
+        "start": 241,
+        "end": 326
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "If a complaint is made, the original file and the delivered version may both be needed \\cite{copyright}.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 7,
+        "start": 327,
+        "end": 431
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A flag leaves the review visible while a moderator checks the evidence.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 0,
+        "end": 71
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Hiding it changes what later clients can read about the freelancer, which is why a live site would need a reason and a way to appeal.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 72,
+        "end": 205
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A missing payment entry points to the contract for further investigation.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 206,
+        "end": 279
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Short feedback or a new account can still be genuine.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 280,
+        "end": 333
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The test cases do not show how often false flags would occur across languages or kinds of work.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 334,
+        "end": 429
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The screenshots contain no real identity files.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 430,
+        "end": 477
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Access to a submitted NID file should be limited to verification, and private details in a brief should be reviewed before text is sent to a drafting service.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 11,
+        "start": 478,
+        "end": 636
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A moderation note can name the contract record used and explain the decision.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 13,
+        "start": 0,
+        "end": 77
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "That gives the moderator a reason to revisit alongside the payment history if the review is challenged later.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 13,
+        "start": 78,
+        "end": 187
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "37",
+      "pdf_page": 47,
+      "scan_page": 49,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Identity documents should only be included if they matter to the case.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 13,
+        "start": 188,
+        "end": 258
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A gateway reply changes the contract only after the server checks it.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 17,
+        "start": 0,
+        "end": 69
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Private attachments use a different check: after sign-in the service issues a signed link only when the account has access.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 17,
+        "start": 70,
+        "end": 193
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "NID submissions follow their own review process.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 17,
+        "start": 194,
+        "end": 242
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A callback can be compared with the stored transaction and a shared link with the access record.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 17,
+        "start": 243,
+        "end": 339
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Both situations can be tried with test data.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 17,
+        "start": 340,
+        "end": 384
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "For a live contract, the parties would need clear terms for the start date, fees, changes and refunds.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 0,
+        "end": 102
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The operator would also need to explain which records it keeps and which steps belong to the payment partner.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 103,
+        "end": 212
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Bangladesh Bank's payment-system material gives context for those arrangements \\cite{bangladeshbank}.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 213,
+        "end": 314
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The prototype used sandbox payments.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 315,
+        "end": 351
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "An administrator read the submitted NID file without a registry connection.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 352,
+        "end": 427
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Decisions on storage, retention, access and deletion would still be needed before launch.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 21,
+        "start": 428,
+        "end": 517
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The job page gives the scope and the proposal form shows the fee before the bid is sent.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 25,
+        "start": 0,
+        "end": 88
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Prices are in taka and selected labels are in Bangla.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 25,
+        "start": 89,
+        "end": 142
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Use over slow connections and with assistive tools remains to be checked.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 25,
+        "start": 143,
+        "end": 216
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Response times and notification settings may help users avoid interruptions outside work hours.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 25,
+        "start": 217,
+        "end": 312
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Those effects were not measured.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 25,
+        "start": 313,
+        "end": 345
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "Online delivery may reduce printing or travel, although the files still take storage and network traffic.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 29,
+        "start": 0,
+        "end": 105
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "The project did not measure the overall effect.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 29,
+        "start": 106,
+        "end": 153
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "38",
+      "pdf_page": 48,
+      "scan_page": 50,
+      "chapter": "Chapter V",
+      "shade": "high",
+      "sentence": "A pilot could record file sizes, repeated requests and the resources used by drafting calls to help set image sizes and retention periods.",
+      "source": {
+        "file": "impacts.tex",
+        "line": 29,
+        "start": 154,
+        "end": 292
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Releasing a payment depends on approval, funding and permission.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 5,
+        "start": 0,
+        "end": 64
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "The workroom records approval and the payment service supplies funding evidence, while the account check decides whether the caller may act.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 5,
+        "start": 65,
+        "end": 205
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "The International Engineering Alliance describes this kind of dependence across tasks as part of complex engineering work \\cite{iea}.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 5,
+        "start": 206,
+        "end": 339
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "The release example in Table~\\ref{tab:complex-problems} combines checks on ownership, approval and funding.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 22,
+        "start": 0,
+        "end": 107
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Repeating an earlier request should leave the contract and the ledger where the first request left them.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 22,
+        "start": 108,
+        "end": 212
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "39",
+      "pdf_page": 49,
+      "scan_page": 51,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "6.1 Complex Engineering Problems Associated with the Current Project",
+      "source": null,
+      "match": "unmatched_color_run"
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Two genuine comments can contain the same short phrase.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 24,
+        "start": 0,
+        "end": 55
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "When one is flagged, the separate scores tell the moderator whether the payment record or review activity is a better place to start.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 24,
+        "start": 56,
+        "end": 189
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:complex-activities} links each activity to evidence that suits it.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 43,
+        "start": 0,
+        "end": 81
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "A fee or risk score can be reproduced with fixed values, but the acceptance step needs two accounts because the freelancer acts and the client sees the result.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 43,
+        "start": 82,
+        "end": 241
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Live payment and messaging services would need their own tests.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 43,
+        "start": 242,
+        "end": 305
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Mock records were enough for the first screens.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 45,
+        "start": 0,
+        "end": 47
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Once the database stored bids and payments, an update also needed to check ownership and the contract state.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 45,
+        "start": 48,
+        "end": 156
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Milestone payments and reviews by both parties then changed the examples used to explain the workflow.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 45,
+        "start": 157,
+        "end": 259
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "The gateway sends a message after checkout.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 47,
+        "start": 0,
+        "end": 43
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "One test supplied it in web form format to check that the server could read the fields.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 47,
+        "start": 44,
+        "end": 131
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "40",
+      "pdf_page": 50,
+      "scan_page": 52,
+      "chapter": "Chapter VI",
+      "shade": "high",
+      "sentence": "Payment validation and the resulting ledger entries were checked separately, which helps distinguish a parsing problem from an incorrect payment result.",
+      "source": {
+        "file": "engineering.tex",
+        "line": 47,
+        "start": 132,
+        "end": 284
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "In the browser walkthrough, the bid reached the client's dashboard and the agreement became active after acceptance.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 5,
+        "start": 0,
+        "end": 116
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "Separate contracts supplied examples of milestone delivery and moderation.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 5,
+        "start": 117,
+        "end": 191
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "The unit run passed all 45 cases, including 23 for screening.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 5,
+        "start": 192,
+        "end": 253
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "The records show how a job can be followed from the accepted proposal through payment and feedback.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 5,
+        "start": 254,
+        "end": 353
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "Fixed inputs make a result repeatable.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 9,
+        "start": 0,
+        "end": 38
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "They do not show how often an honest review would be flagged in daily use.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 9,
+        "start": 39,
+        "end": 113
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "In particular, word matching can miss a paraphrase or catch two genuine comments that share a phrase.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 9,
+        "start": 114,
+        "end": 215
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "The evaluation did not measure live settlement, reliability, accessibility or capacity.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 9,
+        "start": 216,
+        "end": 303
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "A field test would start with reviews labelled before the model scores are shown.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 13,
+        "start": 0,
+        "end": 81
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "It should include feedback from clients and freelancers, English and Bangla comments of different lengths and accounts of different ages.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 13,
+        "start": 82,
+        "end": 219
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "Those labels would make it possible to count false flags and measure the time spent on the queue.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 13,
+        "start": 220,
+        "end": 317
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "41",
+      "pdf_page": 51,
+      "scan_page": 53,
+      "chapter": "Chapter VII",
+      "shade": "high",
+      "sentence": "A pilot could also check payments against the ledger, recovery after an error, retention and accessibility.",
+      "source": {
+        "file": "conclusions.tex",
+        "line": 13,
+        "start": 318,
+        "end": 425
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:fixtures} lists the values that produce Table~\\ref{tab:fuzzy-results}.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 0,
+        "end": 85
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "TS stands for text similarity and RF for review frequency.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 86,
+        "end": 144
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "AA is account-age risk and TA is transaction-authenticity risk.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 145,
+        "end": 208
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "RB covers ratings exchanged by the same accounts and RA covers unusual ratings.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 209,
+        "end": 288
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Each input runs from 0 to 100.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 289,
+        "end": 319
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Passing the values to inference directly allows the rules to be tested apart from the process that produces those inputs.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 12,
+        "start": 320,
+        "end": 441
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "medium",
+      "sentence": "The function \\texttt{inferFraud} in \\texttt{fuzzy-engine.ts} takes the six values from one row of Table~\\ref{tab:fixtures}.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 31,
+        "start": 0,
+        "end": 123
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "In the age-only example AA changes while TA stays at its starting value.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 31,
+        "start": 124,
+        "end": 196
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Table~\\ref{tab:fuzzy-results} gives the two branch scores, final score and class for comparison.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 31,
+        "start": 197,
+        "end": 293
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Check out \\texttt{34bd48b} for the run reported here \\cite{project}.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 38,
+        "start": 0,
+        "end": 68
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "42",
+      "pdf_page": 52,
+      "scan_page": 54,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The dependencies and the test command both use the \\texttt{muktokormo} directory.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 38,
+        "start": 69,
+        "end": 150
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Run the command on one line.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 46,
+        "start": 0,
+        "end": 28
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Its four files cover fuzzy screening, payments, the AI provider and account security.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 46,
+        "start": 29,
+        "end": 114
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The counts can be checked against Table~\\ref{tab:test-results}.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 46,
+        "start": 115,
+        "end": 178
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The files in Table~\\ref{tab:evidence-map} can be opened alongside the walkthrough.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 63,
+        "start": 0,
+        "end": 82
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Use the marketplace files to follow a bid into the shortlist.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 63,
+        "start": 83,
+        "end": 144
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "Figure~\\ref{fig:accept-contract} shows the freelancer's agreement before acceptance.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 63,
+        "start": 145,
+        "end": 229
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The client view appears in Figure~\\ref{fig:active-contract} after the change.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 63,
+        "start": 230,
+        "end": 307
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The delivery and moderation examples use test records without real payments or identity files.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 63,
+        "start": 308,
+        "end": 402
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The script \\path{fuzzy-tuning.mjs} runs both versions on the same inputs and restores the original rule at the end.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 65,
+        "start": 0,
+        "end": 115
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The figure script reads those results to draw Figure~\\ref{fig:fuzzy-tuning}.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 65,
+        "start": 116,
+        "end": 192
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "The source archive's README lists the command.",
+      "source": {
+        "file": "appendices.tex",
+        "line": 65,
+        "start": 193,
+        "end": 239
+      },
+      "match": "matched",
+      "highlight_fraction": 1.0
+    },
+    {
+      "page": "43",
+      "pdf_page": 53,
+      "scan_page": 55,
+      "chapter": "Appendices",
+      "shade": "high",
+      "sentence": "accep- tance.",
+      "source": null,
+      "match": "unmatched_color_run"
+    }
+  ]
+}

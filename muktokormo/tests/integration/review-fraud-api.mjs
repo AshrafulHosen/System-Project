@@ -234,6 +234,25 @@ const run = async () => {
   assert.ok(write.error, "browser sessions cannot write, even as admin");
   pass("only admins can read; nobody writes from the browser");
 
+  section("Fraud detection benchmark endpoint");
+  r = await api("/api/admin/reviews/fraud/benchmark");
+  assert.equal(r.status, 401);
+  r = await api("/api/admin/reviews/fraud/benchmark", { s: fc });
+  assert.equal(r.status, 403);
+  r = await api("/api/admin/reviews/fraud/benchmark?source=invalid", { s: ad });
+  assert.equal(r.status, 400);
+  r = await api("/api/admin/reviews/fraud/benchmark?source=measured", { s: ad });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.status, "missing");
+  r = await api("/api/admin/reviews/fraud/benchmark?source=demo", { s: ad });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.status, "ready");
+  assert.equal(r.json.report.dataset_type, "synthetic_demo");
+  assert.equal(r.json.report.all_models_ran, true);
+  pass("benchmark endpoint enforces admin auth and separates measured vs demo reports");
+
   console.log(`\nALL ${passed} REVIEW FRAUD CHECKS PASSED`);
 };
 

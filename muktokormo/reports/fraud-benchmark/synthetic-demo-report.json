@@ -1,0 +1,36 @@
+{
+  "train_reviews": 180,
+  "held_out_reviews": 120,
+  "held_out_fraud": 24,
+  "held_out_flagged": 20,
+  "held_out_unflagged_fraud": 8,
+  "moderation_budget": 25,
+  "pr_auc_method": "trapezoidal area under the precision-recall curve",
+  "models": {
+    "fuzzy_logic": {
+      "fraud_in_top_k": 21,
+      "precision_at_k": 0.84,
+      "recall_at_k": 0.875,
+      "pr_auc": 0.9236519147116974,
+      "tied_at_cutoff": 1
+    },
+    "logistic_regression": {
+      "fraud_in_top_k": 24,
+      "precision_at_k": 0.96,
+      "recall_at_k": 1,
+      "pr_auc": 0.9999999999999999,
+      "tied_at_cutoff": 1
+    },
+    "xgboost": {
+      "fraud_in_top_k": 24,
+      "precision_at_k": 0.96,
+      "recall_at_k": 1,
+      "pr_auc": 1,
+      "tied_at_cutoff": 96
+    }
+  },
+  "dataset_type": "synthetic_demo",
+  "run_at": "2026-12-06T17:54:22.933Z",
+  "engine_version": "mamdani-hfis-1.0",
+  "all_models_ran": true
+}
