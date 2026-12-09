@@ -38,7 +38,7 @@ import { ArrowRight, Briefcase, UserPlus } from "lucide-react";
 export default function Home() {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const { freelancerId, clientId } = useCurrentUser();
+  const { freelancerId, clientId, isNidVerified } = useCurrentUser();
 
   const [lang, setLang] = useState<"en" | "bn">("en");
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -256,6 +256,7 @@ export default function Home() {
         <JobFeed
           clientId={clientId}
           freelancerId={freelancerId}
+          isVerified={isNidVerified}
           refreshKey={jobsRevision}
           lang={lang}
           selectedCategory={selectedCategory}
@@ -305,6 +306,7 @@ export default function Home() {
         <EscrowTrustBanner
           lang={lang}
           onOpenEscrowTest={handleOpenEscrowDefault}
+          isAuthenticated={Boolean(clientId || freelancerId)}
         />
 
         {/* Why MuktoKormo */}
@@ -397,20 +399,22 @@ export default function Home() {
         lang={lang}
       />
 
-      <EscrowModal
-        job={escrowJob}
-        contractId={escrowContractId}
-        isOpen={!!escrowJob}
-        onClose={() => {
-          setEscrowJob(null);
-          setEscrowContractId(undefined);
-          setEscrowCustomAmount(undefined);
-          setEscrowFreelancerName(undefined);
-        }}
-        customAmount={escrowCustomAmount}
-        freelancerName={escrowFreelancerName}
-        lang={lang}
-      />
+      {(clientId || freelancerId) && (
+        <EscrowModal
+          job={escrowJob}
+          contractId={escrowContractId}
+          isOpen={!!escrowJob}
+          onClose={() => {
+            setEscrowJob(null);
+            setEscrowContractId(undefined);
+            setEscrowCustomAmount(undefined);
+            setEscrowFreelancerName(undefined);
+          }}
+          customAmount={escrowCustomAmount}
+          freelancerName={escrowFreelancerName}
+          lang={lang}
+        />
+      )}
     </div>
   );
 }

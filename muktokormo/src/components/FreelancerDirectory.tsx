@@ -38,19 +38,27 @@ interface FreelancerDirectoryProps {
   lang: "en" | "bn";
   onHireDirect: (freelancerName: string) => void;
   externalSearchQuery?: string;
+  onExternalSearchChange?: (query: string) => void;
 }
 
 export default function FreelancerDirectory({
   lang,
   onHireDirect,
   externalSearchQuery = "",
+  onExternalSearchChange,
 }: FreelancerDirectoryProps) {
   const supabase = useMemo(() => createClient(), []);
   const { clientId } = useCurrentUser();
 
   const [freelancers, setFreelancers] = useState<Freelancer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState(externalSearchQuery);
+  const [localSearchQuery, setLocalSearchQuery] = useState(externalSearchQuery);
+  const isControlledSearch = onExternalSearchChange !== undefined;
+  const searchQuery = isControlledSearch ? externalSearchQuery : localSearchQuery;
+  const setSearchQuery = (q: string) => {
+    if (isControlledSearch) onExternalSearchChange(q);
+    else setLocalSearchQuery(q);
+  };
   const [rateFilter, setRateFilter] = useState<
     "ALL" | "UNDER_1000" | "1000_2500" | "2500_PLUS"
   >("ALL");
@@ -186,7 +194,10 @@ export default function FreelancerDirectory({
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => { setSearchQuery(""); setPage(0); }}
+                onClick={() => {
+                  setSearchQuery("");
+                  setPage(0);
+                }}
                 aria-label={en ? "Clear search" : "খোঁজ মুছুন"}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-ink-4 hover:text-ink hover:bg-subtle cursor-pointer"
               >

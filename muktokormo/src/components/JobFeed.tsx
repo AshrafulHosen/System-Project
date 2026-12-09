@@ -18,6 +18,8 @@ import {
   Bookmark,
   ArrowUpDown,
   RotateCcw,
+  Search,
+  X,
 } from "lucide-react";
 import { EmptyState, JobCardSkeleton } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -26,10 +28,13 @@ import { searchJobs, setJobSaved } from "@/lib/data/jobs";
 interface JobFeedProps {
   clientId: string | null;
   freelancerId: string | null;
+  isVerified?: boolean;
   refreshKey: number;
   lang: "en" | "bn";
   selectedCategory: string | null;
   searchQuery: string;
+  onSearchChange?: (query: string) => void;
+  onResetCategory?: () => void;
   onSelectJobForProposal: (job: Job) => void;
   onViewJobBids: (job: Job) => void;
   onSelectJobForEscrow: (job: Job) => void;
@@ -43,10 +48,13 @@ type SortOption = "NEWEST" | "BUDGET_HIGH" | "BUDGET_LOW" | "FEWEST_BIDS" | "REL
 export default function JobFeed({
   clientId,
   freelancerId,
+  isVerified = false,
   refreshKey,
   lang,
   selectedCategory,
   searchQuery,
+  onSearchChange,
+  onResetCategory,
   onSelectJobForProposal,
   onViewJobBids,
   onSelectJobForEscrow,
@@ -112,12 +120,16 @@ export default function JobFeed({
   };
 
   const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedCategory !== null ||
     selectedBudgetRange !== "ALL" ||
     selectedExperience !== "ALL" ||
     selectedJobType !== "ALL" ||
     showSaved || skill !== "" || status !== "open";
 
   const resetAllFilters = () => {
+    onSearchChange?.("");
+    onResetCategory?.();
     setSelectedBudgetRange("ALL");
     setSelectedExperience("ALL");
     setSelectedJobType("ALL");
@@ -148,8 +160,7 @@ export default function JobFeed({
   ];
 
   const optionBtn = (active: boolean) =>
-    `w-full flex items-center justify-between h-9 px-3 rounded-md text-[13px] text-left transition-colors cursor-pointer ${
-      active ? "bg-ink text-white font-medium" : "text-ink-2 hover:bg-subtle hover:text-ink"
+    `w-full flex items-center justify-between h-9 px-3 rounded-md text-[13px] text-left transition-colors cursor-pointer ${active ? "bg-ink text-white font-medium" : "text-ink-2 hover:bg-subtle hover:text-ink"
     }`;
 
   const filterPanel = (
@@ -235,10 +246,9 @@ export default function JobFeed({
       ? "Loading projects…"
       : "লোড হচ্ছে…"
     : en
-    ? `${filteredAndSortedJobs.length} ${filteredAndSortedJobs.length === 1 ? "project" : "projects"}${
-        selectedCategory ? ` in ${selectedCategory}` : ""
+      ? `${filteredAndSortedJobs.length} ${filteredAndSortedJobs.length === 1 ? "project" : "projects"}${selectedCategory ? ` in ${selectedCategory}` : ""
       }${trimmedQuery ? ` matching "${trimmedQuery}"` : ""}`
-    : `${filteredAndSortedJobs.length}টি কাজ`;
+      : `${filteredAndSortedJobs.length}টি কাজ`;
 
   return (
     <section id="jobs-section" className="py-20 sm:py-24 bg-canvas text-ink min-h-[520px] scroll-mt-16">
@@ -281,9 +291,8 @@ export default function JobFeed({
                 setSavedOnly(!showSaved);
                 setStatus(showSaved ? "open" : "all");
               }}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-[13px] font-medium border transition-colors cursor-pointer ${
-                savedOnly ? "bg-ink border-ink text-white" : "bg-white border-line text-ink hover:bg-subtle"
-              }`}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-[13px] font-medium border transition-colors cursor-pointer ${savedOnly ? "bg-ink border-ink text-white" : "bg-white border-line text-ink hover:bg-subtle"
+                }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${savedOnly ? "fill-current" : ""}`} aria-hidden="true" />
               {en ? "Saved" : "সংরক্ষিত"}
@@ -320,6 +329,31 @@ export default function JobFeed({
         {filtersOpen && (
           <div id="job-filters-mobile" className="lg:hidden mb-6 bg-white border border-line rounded-xl p-5 mk-fade-in">
             {filterPanel}
+          </div>
+        )}
+
+        {/* Search bar inside Find Work */}
+        {onSearchChange && (
+          <div className="mb-6 relative max-w-xl">
+            <Search className="w-4 h-4 text-ink-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={en ? "Search open projects by title, skill or keyword…" : "কাজের শিরোনাম বা দক্ষতা লিখে খুঁজুন..."}
+              aria-label={en ? "Search open projects" : "কাজ খুঁজুন"}
+              className="w-full h-11 pl-10 pr-9 rounded-lg bg-white border border-line-strong text-sm text-ink placeholder:text-ink-4 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/12"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                aria-label={en ? "Clear project search" : "খোঁজ মুছুন"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-ink-4 hover:text-ink hover:bg-subtle cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         )}
 
@@ -484,21 +518,22 @@ export default function JobFeed({
                                 onClick={() => toggleSaveJob(job.id)}
                                 aria-label={isSaved ? (en ? "Unsave job" : "সংরক্ষণ বাতিল") : en ? "Save job" : "সংরক্ষণ করুন"}
                                 aria-pressed={isSaved}
-                                className={`w-9 h-9 inline-flex items-center justify-center rounded-md border transition-colors cursor-pointer ${
-                                  isSaved ? "bg-ink border-ink text-white" : "bg-white border-line text-ink-3 hover:text-ink hover:bg-subtle"
-                                }`}
+                                className={`w-9 h-9 inline-flex items-center justify-center rounded-md border transition-colors cursor-pointer ${isSaved ? "bg-ink border-ink text-white" : "bg-white border-line text-ink-3 hover:text-ink hover:bg-subtle"
+                                  }`}
                               >
                                 <Bookmark className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
                               </button>}
-                              <button
-                                type="button"
-                                onClick={() => onSelectJobForEscrow(job)}
-                                aria-label={en ? "Preview escrow breakdown" : "এসক্রো হিসাব দেখুন"}
-                                title={en ? "Preview escrow breakdown" : "এসক্রো হিসাব দেখুন"}
-                                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-line bg-white text-ink-3 hover:text-ink hover:bg-subtle transition-colors cursor-pointer"
-                              >
-                                <Lock className="w-4 h-4" aria-hidden="true" />
-                              </button>
+                              {(clientId || freelancerId) && (
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectJobForEscrow(job)}
+                                  aria-label={en ? "Preview escrow breakdown" : "এসক্রো হিসাব দেখুন"}
+                                  title={en ? "Preview escrow breakdown" : "এসক্রো হিসাব দেখুন"}
+                                  className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-line bg-white text-ink-3 hover:text-ink hover:bg-subtle transition-colors cursor-pointer"
+                                >
+                                  <Lock className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              )}
                               {clientId && clientId === job.clientId && <button
                                 type="button"
                                 onClick={() => onViewJobBids(job)}
@@ -506,14 +541,28 @@ export default function JobFeed({
                               >
                                 {en ? "View bids" : "বিড দেখুন"}
                               </button>}
-                              {hasApplied ? <span className="text-sm font-medium text-ink-3">{en ? "Applied" : "আবেদন করেছেন"}</span> : canApply && freelancerId ? <button
-                                type="button"
-                                onClick={() => onSelectJobForProposal(job)}
-                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-brand hover:bg-brand-hover text-white font-medium text-[13px] transition-colors cursor-pointer"
-                              >
-                                <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                                {en ? "Place bid" : "বিড করুন"}
-                              </button> : null}
+                              {hasApplied ? (
+                                <span className="text-sm font-medium text-ink-3">{en ? "Applied" : "আবেদন করেছেন"}</span>
+                              ) : canApply && freelancerId ? (
+                                isVerified ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelectJobForProposal(job)}
+                                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-brand hover:bg-brand-hover text-white font-medium text-[13px] transition-colors cursor-pointer"
+                                  >
+                                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                                    {en ? "Place bid" : "বিড করুন"}
+                                  </button>
+                                ) : (
+                                  <Link
+                                    href="/dashboard/freelancer#verification"
+                                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-line bg-white hover:bg-subtle text-ink-2 font-medium text-[13px] transition-colors"
+                                  >
+                                    <ShieldCheck className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+                                    {en ? "Verify account to bid" : "বিড করতে ভেরিফাই করুন"}
+                                  </Link>
+                                )
+                              ) : null}
                             </div>
                           </div>
                         </div>

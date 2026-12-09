@@ -41,7 +41,16 @@ export async function writeProposal(userId: string, input: Record<string, unknow
       || typeof item.deliveryDays !== "number" || !Number.isInteger(item.deliveryDays))) {
     return securityResponse({ error: "Check your bid, delivery estimate, and proposal details." }, 400);
   }
-  const { data, error } = await createAdminClient().rpc("marketplace_write_proposal", {
+  const admin = createAdminClient();
+  const { data: freelancer } = await admin
+    .from("freelancers")
+    .select("is_nid_verified")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!freelancer?.is_nid_verified) {
+    return securityResponse({ error: "Please verify your account (NID verification) before placing a bid." }, 403);
+  }
+  const { data, error } = await admin.rpc("marketplace_write_proposal", {
     p_user: userId, p_project: jobId, p_proposal: proposalId, p_bid: bidAmountBdt, p_delivery: deliveryDays,
     p_cover: coverLetter, p_mode: biddingType, p_milestones: milestones, p_links: portfolioLinks,
     p_skills: relevantSkills, p_answers: screeningAnswers,

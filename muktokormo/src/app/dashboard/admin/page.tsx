@@ -30,6 +30,7 @@ import AdminDisputesPanel from "@/components/milestones/AdminDisputesPanel";
 import AdminReviewModerationPanel from "@/components/reviews/AdminReviewModerationPanel";
 import AdminNidVerificationsPanel from "@/components/verification/AdminNidVerificationsPanel";
 import AdminFraudDetectionPanel from "@/components/reviews/AdminFraudDetectionPanel";
+import AdminFraudBenchmarkPanel from "@/components/reviews/AdminFraudBenchmarkPanel";
 import PaymentHistoryTable from "@/components/payments/PaymentHistoryTable";
 import PaymentDetailModal from "@/components/payments/PaymentDetailModal";
 import { ADMIN_NAV } from "@/data/dashboardData";
@@ -1369,7 +1370,7 @@ function AdminDashboardContent() {
 
         {/* Fuzzy-logic review fraud detection & admin verification */}
         {activeTab === "review-fraud" && (
-          <div id="review-fraud" className="space-y-4">
+          <div id="review-fraud" className="space-y-6">
             <SectionHeading
               title="Review fraud detection & verification"
               titleBn="রিভিউ জালিয়াতি শনাক্তকরণ ও যাচাই"
@@ -1378,6 +1379,7 @@ function AdminDashboardContent() {
               lang={lang}
             />
             <AdminFraudDetectionPanel lang={lang} />
+            <AdminFraudBenchmarkPanel lang={lang} />
           </div>
         )}
 

@@ -1,0 +1,278 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="muktokormo-compact-system-architecture" name="Muktokormo Compact System Architecture">
+    <mxGraphModel dx="3604" dy="2447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="b1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 110%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;ACTORS &amp;amp; PRESENTATION&lt;/span&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="135" width="1550" x="-80" y="-280" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;APPLICATION LAYER&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="135" width="1550" x="-80" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;API + DOMAIN SERVICES&lt;/span&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="180" width="1550" x="-80" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;DATA &amp;amp; STORAGE — SUPABASE&lt;/span&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="186" width="1550" x="-80" y="357" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;EXTERNAL INTEGRATIONS&lt;/span&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="1550" x="-80" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;spacing=8;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;labelPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 20px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(241, 243, 244); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;SECURITY / OPERATIONS&lt;/span&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="1550" x="-80" y="797" as="geometry" />
+        </mxCell>
+        <mxCell id="actors" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Visitor • Client • Freelancer • Admin" vertex="1">
+          <mxGeometry height="48" width="420" x="-40" y="-240" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Browser / responsive UI&lt;br&gt;public pages • dashboards • workspace" vertex="1">
+          <mxGeometry height="48" width="480" x="445" y="-240" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="React components + hooks&lt;br&gt;role dashboards • chat • escrow UI" vertex="1">
+          <mxGeometry height="48" width="470" x="980" y="-240" as="geometry" />
+        </mxCell>
+        <mxCell id="next" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Next.js App Router&lt;br&gt;SSR pages + route handlers" vertex="1">
+          <mxGeometry height="65" width="420" x="-30" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="ssr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Supabase SSR client&lt;br&gt;cookie-based session" vertex="1">
+          <mxGeometry height="65" width="420" x="440" y="-45" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="API boundary&lt;br&gt;validated inputs • server-only secrets" vertex="1">
+          <mxGeometry height="65" width="530" x="910" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Identity + verification&lt;br&gt;login • MFA • OTP • NID" vertex="1">
+          <mxGeometry height="90" width="335" x="-50" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="contracts" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Contracts + milestones&lt;br&gt;agreements • submissions • revisions • disputes" vertex="1">
+          <mxGeometry height="90" width="350" x="700" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="authdb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Supabase Auth&lt;br&gt;users • sessions • email • TOTP" vertex="1">
+          <mxGeometry height="70" width="335" x="-50" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="PostgreSQL + RLS / RPC&lt;br&gt;profiles • projects • proposals • contracts • milestones" vertex="1">
+          <mxGeometry height="70" width="600" x="325" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="finance_db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Finance + trust records&lt;br&gt;payments • ledger • refunds • reviews • reports" vertex="1">
+          <mxGeometry height="70" width="475" x="965" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Private Supabase Storage&lt;br&gt;project files + NID documents • authorized signed URLs" vertex="1">
+          <mxGeometry height="65" width="600" x="325" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="nish" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Nishchit SMS • OTP" vertex="1">
+          <mxGeometry height="48" width="260" x="-50" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="talk" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="TalkJS • server-signed chat token" vertex="1">
+          <mxGeometry height="48" width="330" x="680" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="security" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Server session + role + contract-party authorization • MFA/AAL2 • origin checks • rate limits" vertex="1">
+          <mxGeometry height="48" width="700" x="-60" y="828.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ops" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="HTTPS + APP_URL + env secrets • migrations • SQL / integration tests • audit events" vertex="1">
+          <mxGeometry height="48" width="730" x="690" y="828.5" as="geometry" />
+        </mxCell>
+        <mxCell id="aedge0" edge="1" parent="1" source="actors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="next" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="-110" />
+              <mxPoint x="170" y="-110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge1" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="next" value="">
+          <mxGeometry relative="1" x="0.0358" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="-216" />
+              <mxPoint x="410" y="190" />
+              <mxPoint x="300" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge2" edge="1" parent="1" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="api" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1215" y="-110" />
+              <mxPoint x="1215" y="-110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge3" edge="1" parent="1" source="next" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="identity" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="110" />
+              <mxPoint x="180" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge4" edge="1" parent="1" source="ssr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="identity" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="-12.5" />
+              <mxPoint x="410" y="280" />
+              <mxPoint x="232.5" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge5" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="market" value="">
+          <mxGeometry relative="1" x="-0.1975" as="geometry">
+            <Array as="points">
+              <mxPoint x="1175" y="280" />
+              <mxPoint x="493" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge6" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="contracts" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1175" y="140" />
+              <mxPoint x="875" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge7" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="finance" value="">
+          <mxGeometry relative="1" x="0.025" as="geometry">
+            <Array as="points">
+              <mxPoint x="1175" y="120" />
+              <mxPoint x="1175" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge8" edge="1" parent="1" source="identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="authdb" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="aedge9" edge="1" parent="1" source="market" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="pg" value="">
+          <mxGeometry relative="1" x="-0.5948" as="geometry">
+            <Array as="points">
+              <mxPoint x="493" y="280" />
+              <mxPoint x="940" y="280" />
+              <mxPoint x="940" y="405" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge10" edge="1" parent="1" source="contracts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="pg" value="">
+          <mxGeometry relative="1" x="-0.4986" as="geometry">
+            <Array as="points">
+              <mxPoint x="875" y="280" />
+              <mxPoint x="310" y="280" />
+              <mxPoint x="310" y="405" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge11" edge="1" parent="1" source="finance" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="finance_db" value="">
+          <mxGeometry relative="1" x="-0.0293" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="350" />
+              <mxPoint x="1260" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge12" edge="1" parent="1" source="pg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="aedge13" edge="1" parent="1" source="identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="nish" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-60" y="205" />
+              <mxPoint x="-60" y="480" />
+              <mxPoint x="80" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge14" edge="1" parent="1" source="market" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="ssl" value="">
+          <mxGeometry relative="1" x="0.3193" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge15" edge="1" parent="1" source="market" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;labelBackgroundColor=default;fontStyle=1;fontSize=20;" target="talk" value="">
+          <mxGeometry relative="1" x="0.309" as="geometry">
+            <Array as="points">
+              <mxPoint x="493" y="140" />
+              <mxPoint x="1450" y="140" />
+              <mxPoint x="1450" y="664" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge16" edge="1" parent="1" source="contracts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="talk" value="">
+          <mxGeometry relative="1" x="0.1375" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="490" />
+              <mxPoint x="940" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge17" edge="1" parent="1" source="finance" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="ai" value="">
+          <mxGeometry relative="1" x="0.3692" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="215" />
+              <mxPoint x="1450" y="664" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge18" edge="1" parent="1" source="ssl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="security" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445" y="790" />
+              <mxPoint x="445" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aedge19" edge="1" parent="1" source="ai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="ops" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1235" y="790" />
+              <mxPoint x="1235" y="790" />
+            </Array>
+            <mxPoint x="1287.5" y="660.9999999999998" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="boundary" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;fontStyle=1;spacing=6;fillColor=#f8cecc;strokeColor=#b85450;" value="IMPLEMENTATION BOUNDARY: sandbox payment flow; escrow is an internal ledger. Freelancer bank / mobile-wallet payout is not implemented. Live provider flows require separate verification." vertex="1">
+          <mxGeometry height="48" width="1550" x="-80" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="JHUotkHZ3q4t4NeH8sSJ-2" edge="1" parent="1" source="finance" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="market" value="">
+          <mxGeometry relative="1" x="0.3793" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="280" />
+              <mxPoint x="493" y="280" />
+            </Array>
+            <mxPoint x="1175" y="460" as="sourcePoint" />
+            <mxPoint x="550" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="market" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Marketplace + hiring&lt;br&gt;projects • search • proposals • saved items" vertex="1">
+          <mxGeometry height="90" width="350" x="318" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="JHUotkHZ3q4t4NeH8sSJ-3" edge="1" parent="1" source="market" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="finance" value="">
+          <mxGeometry relative="1" x="-0.3894" as="geometry">
+            <Array as="points">
+              <mxPoint x="493" y="280" />
+              <mxPoint x="1280" y="280" />
+            </Array>
+            <mxPoint x="705" y="205" as="sourcePoint" />
+            <mxPoint x="1330" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="finance" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Payments + trust&lt;br&gt;SSLCOMMERZ adapter • escrow • refunds • reviews" vertex="1">
+          <mxGeometry height="90" width="350" x="1090" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="JHUotkHZ3q4t4NeH8sSJ-6" edge="1" parent="1" source="identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=block;endFill=1;fontStyle=1;fontSize=20;" target="ssl" value="">
+          <mxGeometry relative="1" x="0.4518" as="geometry">
+            <Array as="points">
+              <mxPoint x="-60" y="205" />
+              <mxPoint x="-60" y="480" />
+              <mxPoint x="310" y="480" />
+            </Array>
+            <mxPoint x="118" y="250" as="sourcePoint" />
+            <mxPoint x="415" y="881" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="SSLCOMMERZ • sandbox checkout / validation" vertex="1">
+          <mxGeometry height="48" width="390" x="250" y="638.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;spacing=7;fontStyle=1" value="Gemini / optional OpenAI" vertex="1">
+          <mxGeometry height="48" width="390" x="1040" y="640" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

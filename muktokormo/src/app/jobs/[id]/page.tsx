@@ -48,7 +48,7 @@ export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const { role, freelancerId, clientId, loading: userLoading } = useCurrentUser();
+  const { role, freelancerId, clientId, isNidVerified, loading: userLoading } = useCurrentUser();
 
   const [job, setJob] = useState<Job | null>(null);
   const [relatedJobs, setRelatedJobs] = useState<Job[]>([]);
@@ -195,11 +195,19 @@ export default function JobDetailPage() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {isFreelancer && canApply && !alreadyBid && (
-              <button onClick={() => setBidModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold shadow-xs transition-all cursor-pointer">
-                <Send className="w-3.5 h-3.5" />
-                <span>Submit Proposal</span>
-              </button>
+              isNidVerified ? (
+                <button onClick={() => setBidModalOpen(true)}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold shadow-xs transition-all cursor-pointer">
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Submit Proposal</span>
+                </button>
+              ) : (
+                <Link href="/dashboard/freelancer#verification"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-line bg-white hover:bg-subtle text-ink-2 text-xs font-semibold transition-all">
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+                  <span>Verify Account to Bid</span>
+                </Link>
+              )
             )}
             {isFreelancer && alreadyBid && (
               myBid?.status === "ACCEPTED" ? (
@@ -547,10 +555,17 @@ export default function JobDetailPage() {
               <p className="text-2xl font-mono mk-tabular font-semibold text-ink">{job.budgetMinBdt && job.budgetMinBdt !== job.budgetMaxBdt ? `${formatBdt(job.budgetMinBdt)} ? ${formatBdt(job.budgetBdt)}` : formatBdt(job.budgetBdt)}</p>
               <p className="text-[11px] font-mono mk-tabular text-ink-3">{job.jobType} · {job.deadlineDays} day deadline</p>
               {!alreadyBid ? (
-                <button onClick={() => setBidModalOpen(true)}
-                  className="w-full py-2.5 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
-                  <Send className="w-3.5 h-3.5" />Submit Proposal
-                </button>
+                isNidVerified ? (
+                  <button onClick={() => setBidModalOpen(true)}
+                    className="w-full py-2.5 rounded-lg bg-navy hover:bg-brand text-white text-xs font-semibold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <Send className="w-3.5 h-3.5" />Submit Proposal
+                  </button>
+                ) : (
+                  <Link href="/dashboard/freelancer#verification"
+                    className="w-full py-2.5 rounded-lg border border-line bg-canvas hover:bg-subtle text-ink-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-brand" />Verify Account to Bid
+                  </Link>
+                )
               ) : (
                 <div className="p-3 bg-brand-soft border border-brand/20 rounded-lg text-center space-y-1.5">
                   <p className="text-xs font-mono mk-tabular font-semibold text-navy">✓ You bid {formatBdt(myBid!.bidAmountBdt)}</p>

@@ -12,7 +12,7 @@
 import type { ActivatedRule, FisResult, FisStage, FraudClassification, FraudFeatures, FuzzySet, OutputSet } from "./types";
 
 export const ENGINE_VERSION = "mamdani-hfis-1.0";
-export const GRID_STEP = 0.5;
+export const GRID_STEP = 0.1;
 
 /** μ(x; a, b, c) = max(0, min((x−a)/(b−a), (c−x)/(c−b))). */
 export function triangular(x: number, a: number, b: number, c: number): number {
@@ -31,18 +31,18 @@ export function trapezoidal(x: number, a: number, b: number, c: number, d: numbe
 
 type Mf = (x: number) => number;
 
-/** Input sets for all six variables and both intermediate risks (Low 0–30, Medium 20–70, High 60–100). */
+/** Input sets for all six variables and both intermediate risks (tuned overlap for smoother escalation). */
 export const INPUT_SETS: Record<FuzzySet, Mf> = {
-  low: (x) => trapezoidal(x, 0, 0, 15, 30),
-  medium: (x) => triangular(x, 20, 45, 70),
-  high: (x) => trapezoidal(x, 60, 80, 100, 100),
+  low: (x) => trapezoidal(x, 0, 0, 14, 30),
+  medium: (x) => triangular(x, 18, 45, 72),
+  high: (x) => trapezoidal(x, 56, 78, 100, 100),
 };
 
-/** Output sets (Genuine 0–30, Suspicious 20–65, High Risk 55–100). FIS 1/2 reuse them as Low/Medium/High. */
+/** Output sets (Genuine 0–29, Suspicious 21–66, High Risk 56–100). FIS 1/2 reuse them as Low/Medium/High. */
 export const OUTPUT_SETS: Record<OutputSet, Mf> = {
-  genuine: (x) => trapezoidal(x, 0, 0, 15, 30),
-  suspicious: (x) => triangular(x, 20, 42.5, 65),
-  high_risk: (x) => trapezoidal(x, 55, 75, 100, 100),
+  genuine: (x) => trapezoidal(x, 0, 0, 14, 29),
+  suspicious: (x) => triangular(x, 21, 44, 66),
+  high_risk: (x) => trapezoidal(x, 56, 76, 100, 100),
 };
 
 const LEVEL_TO_OUTPUT: Record<FuzzySet, OutputSet> = { low: "genuine", medium: "suspicious", high: "high_risk" };
@@ -79,6 +79,7 @@ export interface FuzzyRule {
   stage: FisStage;
   when: Term[];
   then: FuzzySet;
+  weight?: number;
   description: string;
 }
 
@@ -105,27 +106,27 @@ const t = (variable: string, set: FuzzySet, not = false): Term => ({ variable, s
  */
 export const RULES: FuzzyRule[] = [
   // FIS 1 — content & transaction risk (T = text, A = account age, X = transaction)
-  { id: "C1", stage: "FIS1", when: [t("text", "high"), t("transaction", "high")], then: "high", description: "Text similarity is High AND transaction risk is High" },
-  { id: "C2", stage: "FIS1", when: [t("text", "high"), t("age", "high"), t("transaction", "high", true)], then: "medium", description: "Text similarity is High AND account age risk is High (transaction not unverified)" },
-  { id: "C3", stage: "FIS1", when: [t("text", "low"), t("transaction", "low")], then: "low", description: "Text similarity is Low AND transaction risk is Low" },
-  { id: "C4", stage: "FIS1", when: [t("transaction", "high"), t("age", "high")], then: "high", description: "Transaction risk is High AND account age risk is High" },
-  { id: "C5", stage: "FIS1", when: [t("text", "medium"), t("transaction", "medium")], then: "medium", description: "Text similarity is Medium AND transaction risk is Medium" },
-  { id: "C6", stage: "FIS1", when: [t("transaction", "high"), t("text", "high", true), t("age", "high", true)], then: "medium", description: "Transaction risk is High on its own" },
-  { id: "C7", stage: "FIS1", when: [t("text", "high"), t("transaction", "high", true), t("age", "high", true)], then: "medium", description: "Text similarity is High on its own" },
-  { id: "C8", stage: "FIS1", when: [t("transaction", "medium"), t("text", "low")], then: "low", description: "Transaction risk is Medium AND text similarity is Low" },
-  { id: "C9", stage: "FIS1", when: [t("text", "medium"), t("transaction", "low")], then: "low", description: "Text similarity is Medium AND transaction risk is Low" },
+  { id: "C1", stage: "FIS1", when: [t("text", "high"), t("transaction", "high")], then: "high", weight: 1.0, description: "Text similarity is High AND transaction risk is High" },
+  { id: "C2", stage: "FIS1", when: [t("text", "high"), t("age", "high"), t("transaction", "high", true)], then: "medium", weight: 0.95, description: "Text similarity is High AND account age risk is High (transaction not unverified)" },
+  { id: "C3", stage: "FIS1", when: [t("text", "low"), t("transaction", "low")], then: "low", weight: 0.9, description: "Text similarity is Low AND transaction risk is Low" },
+  { id: "C4", stage: "FIS1", when: [t("transaction", "high"), t("age", "high")], then: "high", weight: 1.0, description: "Transaction risk is High AND account age risk is High" },
+  { id: "C5", stage: "FIS1", when: [t("text", "medium"), t("transaction", "medium")], then: "medium", weight: 0.95, description: "Text similarity is Medium AND transaction risk is Medium" },
+  { id: "C6", stage: "FIS1", when: [t("transaction", "high"), t("text", "high", true), t("age", "high", true)], then: "medium", weight: 0.85, description: "Transaction risk is High on its own" },
+  { id: "C7", stage: "FIS1", when: [t("text", "high"), t("transaction", "high", true), t("age", "high", true)], then: "medium", weight: 0.85, description: "Text similarity is High on its own" },
+  { id: "C8", stage: "FIS1", when: [t("transaction", "medium"), t("text", "low")], then: "low", weight: 0.75, description: "Transaction risk is Medium AND text similarity is Low" },
+  { id: "C9", stage: "FIS1", when: [t("text", "medium"), t("transaction", "low")], then: "low", weight: 0.75, description: "Text similarity is Medium AND transaction risk is Low" },
 
   // FIS 2 — behavioral risk (F = frequency, R = reciprocity, G = rating anomaly)
-  { id: "B1", stage: "FIS2", when: [t("reciprocal", "high"), t("frequency", "high", true), t("rating", "high", true)], then: "medium", description: "Reciprocal behavior is High on its own" },
-  { id: "B2", stage: "FIS2", when: [t("frequency", "high"), t("rating", "high")], then: "high", description: "Review frequency is High AND rating anomaly is High" },
-  { id: "B3", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "medium")], then: "medium", description: "Review frequency is High AND reciprocal behavior is Medium" },
-  { id: "B4", stage: "FIS2", when: [t("frequency", "low"), t("reciprocal", "low")], then: "low", description: "Review frequency is Low AND reciprocal behavior is Low" },
-  { id: "B5", stage: "FIS2", when: [t("rating", "high"), t("reciprocal", "high")], then: "high", description: "Rating anomaly is High AND reciprocal behavior is High" },
-  { id: "B6", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "high")], then: "high", description: "Review frequency is High AND reciprocal behavior is High" },
-  { id: "B7", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "high", true), t("rating", "high", true)], then: "low", description: "Review frequency is High on its own" },
-  { id: "B8", stage: "FIS2", when: [t("reciprocal", "medium")], then: "medium", description: "Reciprocal behavior is Medium" },
-  { id: "B9", stage: "FIS2", when: [t("rating", "high"), t("frequency", "high", true), t("reciprocal", "high", true)], then: "low", description: "Rating anomaly is High on its own" },
-  { id: "B10", stage: "FIS2", when: [t("frequency", "medium"), t("reciprocal", "low")], then: "low", description: "Review frequency is Medium AND reciprocal behavior is Low" },
+  { id: "B1", stage: "FIS2", when: [t("reciprocal", "high"), t("frequency", "high", true), t("rating", "high", true)], then: "medium", weight: 0.85, description: "Reciprocal behavior is High on its own" },
+  { id: "B2", stage: "FIS2", when: [t("frequency", "high"), t("rating", "high")], then: "high", weight: 1.0, description: "Review frequency is High AND rating anomaly is High" },
+  { id: "B3", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "medium")], then: "medium", weight: 0.95, description: "Review frequency is High AND reciprocal behavior is Medium" },
+  { id: "B4", stage: "FIS2", when: [t("frequency", "low"), t("reciprocal", "low")], then: "low", weight: 0.9, description: "Review frequency is Low AND reciprocal behavior is Low" },
+  { id: "B5", stage: "FIS2", when: [t("rating", "high"), t("reciprocal", "high")], then: "high", weight: 1.0, description: "Rating anomaly is High AND reciprocal behavior is High" },
+  { id: "B6", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "high")], then: "high", weight: 1.0, description: "Review frequency is High AND reciprocal behavior is High" },
+  { id: "B7", stage: "FIS2", when: [t("frequency", "high"), t("reciprocal", "high", true), t("rating", "high", true)], then: "low", weight: 0.75, description: "Review frequency is High on its own" },
+  { id: "B8", stage: "FIS2", when: [t("reciprocal", "medium")], then: "medium", weight: 0.8, description: "Reciprocal behavior is Medium" },
+  { id: "B9", stage: "FIS2", when: [t("rating", "high"), t("frequency", "high", true), t("reciprocal", "high", true)], then: "low", weight: 0.75, description: "Rating anomaly is High on its own" },
+  { id: "B10", stage: "FIS2", when: [t("frequency", "medium"), t("reciprocal", "low")], then: "low", weight: 0.75, description: "Review frequency is Medium AND reciprocal behavior is Low" },
 
   // FIS 3 — final assessment (Cn = content risk, Bh = behavioral risk)
   { id: "F1", stage: "FIS3", when: [t("content", "high"), t("behavioral", "high")], then: "high", description: "Content risk is High AND behavioral risk is High" },
@@ -152,13 +153,14 @@ export function runStage(stage: FisStage, inputs: Record<string, number>) {
   const fired: { rule: FuzzyRule; strength: number }[] = [];
   for (const rule of RULES) {
     if (rule.stage !== stage) continue;
-    const strength = Math.min(
+    const rawStrength = Math.min(
       ...rule.when.map((term) => {
         const mu = memberships[term.variable]?.[term.set];
         if (mu === undefined) throw new Error(`Rule ${rule.id} uses unknown input ${term.variable}`);
         return term.not ? 1 - mu : mu;
       })
     );
+    const strength = rawStrength * (rule.weight ?? 1);
     if (strength > 0) fired.push({ rule, strength });
   }
 
