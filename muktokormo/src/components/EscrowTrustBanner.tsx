@@ -14,11 +14,13 @@ import {
 interface EscrowTrustBannerProps {
   lang: "en" | "bn";
   onOpenEscrowTest: () => void;
+  isAuthenticated?: boolean;
 }
 
 export default function EscrowTrustBanner({
   lang,
   onOpenEscrowTest,
+  isAuthenticated = false,
 }: EscrowTrustBannerProps) {
   const pillars = [
     {
@@ -108,14 +110,16 @@ export default function EscrowTrustBanner({
         </ol>
 
         <div className="mt-10 flex flex-col sm:flex-row flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onOpenEscrowTest}
-            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-white hover:bg-brand-soft text-navy font-medium text-sm transition-colors cursor-pointer"
-          >
-            {en ? "Try the escrow simulator" : "এসক্রো সিমুলেটর টেস্ট করুন"}
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={onOpenEscrowTest}
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-white hover:bg-brand-soft text-navy font-medium text-sm transition-colors cursor-pointer"
+            >
+              {en ? "Try the escrow simulator" : "এসক্রো সিমুলেটর টেস্ট করুন"}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
           <Link
             href="/escrow"
             className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg border border-white/20 hover:border-white/40 hover:bg-white/5 text-white font-medium text-sm transition-colors"

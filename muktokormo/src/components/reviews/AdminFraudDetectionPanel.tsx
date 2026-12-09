@@ -101,7 +101,6 @@ const FEATURES: { key: keyof Item["analysis"]; label: string; stage: string }[] 
 ];
 
 const fmtDate = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "–");
-const split = (d: ByDirection) => `C→F ${d.client_to_freelancer} · F→C ${d.freelancer_to_client}`;
 const total = (d: ByDirection) => d.client_to_freelancer + d.freelancer_to_client;
 const bandOf = (score: number): Classification => (score <= 30 ? "likely_genuine" : score <= 60 ? "suspicious" : "high_risk");
 
@@ -215,11 +214,11 @@ export default function AdminFraudDetectionPanel({ lang = "en" }: { lang?: Lang 
     <div className="space-y-5">
       {summary && (
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <StatCard icon={ScanSearch} label="Total analysed" labelBn="মোট বিশ্লেষিত" value={String(summary.totalAnalyzed)} delta={split(summary.byDirection)} lang={lang} />
-          <StatCard icon={ShieldAlert} label="High risk pending" labelBn="উচ্চ ঝুঁকি (অপেক্ষমাণ)" value={String(total(summary.highRiskPending))} delta={split(summary.highRiskPending)} deltaUp={false} lang={lang} accent="violet" />
-          <StatCard icon={Gauge} label="Suspicious pending" labelBn="সন্দেহজনক (অপেক্ষমাণ)" value={String(total(summary.suspiciousPending))} delta={split(summary.suspiciousPending)} deltaUp={false} lang={lang} accent="amber" />
-          <StatCard icon={CheckCircle2} label="Verified genuine" labelBn="যাচাইকৃত সঠিক" value={String(total(summary.verifiedGenuine))} delta={split(summary.verifiedGenuine)} lang={lang} />
-          <StatCard icon={ShieldAlert} label="Confirmed fraud" labelBn="নিশ্চিত জালিয়াতি" value={String(total(summary.confirmedFraud))} delta={split(summary.confirmedFraud)} deltaUp={false} lang={lang} accent="sky" />
+          <StatCard icon={ScanSearch} label="Total analysed" labelBn="মোট বিশ্লেষিত" value={String(summary.totalAnalyzed)} lang={lang} />
+          <StatCard icon={ShieldAlert} label="High risk pending" labelBn="উচ্চ ঝুঁকি (অপেক্ষমাণ)" value={String(total(summary.highRiskPending))} lang={lang} accent="violet" />
+          <StatCard icon={Gauge} label="Suspicious pending" labelBn="সন্দেহজনক (অপেক্ষমাণ)" value={String(total(summary.suspiciousPending))} lang={lang} accent="amber" />
+          <StatCard icon={CheckCircle2} label="Verified genuine" labelBn="যাচাইকৃত সঠিক" value={String(total(summary.verifiedGenuine))} lang={lang} />
+          <StatCard icon={ShieldAlert} label="Confirmed fraud" labelBn="নিশ্চিত জালিয়াতি" value={String(total(summary.confirmedFraud))} lang={lang} accent="sky" />
         </div>
       )}
 

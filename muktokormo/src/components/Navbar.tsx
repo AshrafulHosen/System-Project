@@ -238,9 +238,17 @@ interface NavbarProps {
   onToggleLang: () => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  onTalentSearchChange?: (q: string) => void;
   myBidsCount?: number;
   onOpenMyBids?: () => void;
 }
+
+const toSearchKeyword = (title: string) =>
+  title
+    .replace(/\b(Developers?|Engineers?|Specialists?|Designers?|Consultants?|Experts?|Artists?|Managers?|Assistants?|Writers?|Editors?|Creators?|Architects?|Modelers?|Animators?|Marketers?|Optimizers?|Buyers?|Analysts?|Automators?|Coordinators?|Researchers?|Translators?|Proofreaders?|Coders?)\b/gi, "")
+    .replace(/\s*&\s*$/g, "")
+    .replace(/\s+/g, " ")
+    .trim() || title;
 
 export default function Navbar({
   onOpenPostJob,
@@ -248,6 +256,7 @@ export default function Navbar({
   onToggleLang,
   searchQuery,
   onSearchChange,
+  onTalentSearchChange,
   myBidsCount = 0,
   onOpenMyBids,
 }: NavbarProps) {
@@ -292,11 +301,10 @@ export default function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-40 text-ink font-sans transition-[background-color,border-color,box-shadow] duration-200 border-b ${
-        scrolled || mobileMenuOpen
-          ? "mk-glass border-line shadow-[0_1px_0_rgba(16,24,40,0.02)]"
-          : "bg-canvas border-transparent"
-      }`}
+      className={`sticky top-0 z-40 text-ink font-sans transition-[background-color,border-color,box-shadow] duration-200 border-b ${scrolled || mobileMenuOpen
+        ? "mk-glass border-line shadow-[0_1px_0_rgba(16,24,40,0.02)]"
+        : "bg-canvas border-transparent"
+        }`}
     >
       <div className="mk-container">
         <div className="flex items-center justify-between h-16 sm:h-[72px]">
@@ -320,20 +328,18 @@ export default function Navbar({
                   }
                   aria-expanded={activeDropdown === "work"}
                   aria-haspopup="true"
-                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${
-                    activeDropdown === "work"
-                      ? "bg-subtle text-ink"
-                      : "hover:text-ink hover:bg-subtle"
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${activeDropdown === "work"
+                    ? "bg-subtle text-ink"
+                    : "hover:text-ink hover:bg-subtle"
+                    }`}
                 >
                   <span>{lang === "en" ? "Find Work" : "কাজ খুঁজুন"}</span>
                   {myBidsCount > 0 && (
                     <span className="w-2 h-2 rounded-full bg-brand" />
                   )}
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${
-                      activeDropdown === "work" ? "rotate-180 text-brand" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${activeDropdown === "work" ? "rotate-180 text-brand" : ""
+                      }`}
                   />
                 </button>
 
@@ -357,11 +363,10 @@ export default function Navbar({
                                 type="button"
                                 onMouseEnter={() => setSelectedWorkCatIdx(idx)}
                                 onClick={() => setSelectedWorkCatIdx(idx)}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] transition-colors text-left cursor-pointer ${
-                                  selectedWorkCatIdx === idx
-                                    ? "bg-white text-ink font-medium shadow-[0_1px_2px_rgba(16,24,40,0.06)] border border-line"
-                                    : "text-ink-2 hover:text-ink hover:bg-white/60 font-medium border border-transparent"
-                                }`}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] transition-colors text-left cursor-pointer ${selectedWorkCatIdx === idx
+                                  ? "bg-white text-ink font-medium shadow-[0_1px_2px_rgba(16,24,40,0.06)] border border-line"
+                                  : "text-ink-2 hover:text-ink hover:bg-white/60 font-medium border border-transparent"
+                                  }`}
                               >
                                 <span>{lang === "en" ? cat.name : cat.nameBn}</span>
                                 <ChevronRight className="w-3.5 h-3.5 text-ink-4 shrink-0" />
@@ -380,24 +385,27 @@ export default function Navbar({
                             </span>
 
                             <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-                              {WORK_CATEGORIES[selectedWorkCatIdx].roles.map((r) => (
-                                <Link
-                                  key={r.title}
-                                  href="/#jobs-section"
-                                  onClick={() => {
-                                    setActiveDropdown(null);
-                                    onSearchChange(r.title);
-                                  }}
-                                  className="group block text-left"
-                                >
-                                  <h4 className="text-[13px] font-semibold text-ink group-hover:text-brand transition-colors">
-                                    {r.title}
-                                  </h4>
-                                  <p className="text-[12px] text-ink-3 mt-0.5 leading-snug">
-                                    {r.desc}
-                                  </p>
-                                </Link>
-                              ))}
+                              {WORK_CATEGORIES[selectedWorkCatIdx].roles.map((r) => {
+                                const kw = toSearchKeyword(r.title);
+                                return (
+                                  <Link
+                                    key={r.title}
+                                    href={`/find-work?q=${encodeURIComponent(kw)}`}
+                                    onClick={() => {
+                                      setActiveDropdown(null);
+                                      onSearchChange(kw);
+                                    }}
+                                    className="group block text-left"
+                                  >
+                                    <h4 className="text-[13px] font-semibold text-ink group-hover:text-brand transition-colors">
+                                      {r.title}
+                                    </h4>
+                                    <p className="text-[12px] text-ink-3 mt-0.5 leading-snug">
+                                      {r.desc}
+                                    </p>
+                                  </Link>
+                                );
+                              })}
                             </div>
                           </div>
                         </div>
@@ -406,8 +414,11 @@ export default function Navbar({
                       {/* Footer Action Bar */}
                       <div className="border-t border-[rgba(16,24,40,0.08)] bg-canvas/70 px-7 py-3.5 flex items-center gap-6 text-[13px]">
                         <Link
-                          href="/#jobs-section"
-                          onClick={() => setActiveDropdown(null)}
+                          href="/find-work"
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            onSearchChange("");
+                          }}
                           className="font-semibold text-brand hover:text-navy inline-flex items-center gap-1 cursor-pointer"
                         >
                           <span>{lang === "en" ? "Explore open jobs" : "সকল কাজ দেখুন"}</span>
@@ -450,17 +461,15 @@ export default function Navbar({
                   }
                   aria-expanded={activeDropdown === "talent"}
                   aria-haspopup="true"
-                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${
-                    activeDropdown === "talent"
-                      ? "bg-subtle text-ink"
-                      : "hover:text-ink hover:bg-subtle"
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${activeDropdown === "talent"
+                    ? "bg-subtle text-ink"
+                    : "hover:text-ink hover:bg-subtle"
+                    }`}
                 >
                   <span>{lang === "en" ? "Find Talent" : "ট্যালেন্ট খুঁজুন"}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${
-                      activeDropdown === "talent" ? "rotate-180 text-brand" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${activeDropdown === "talent" ? "rotate-180 text-brand" : ""
+                      }`}
                   />
                 </button>
 
@@ -484,11 +493,10 @@ export default function Navbar({
                                 type="button"
                                 onMouseEnter={() => setSelectedTalentCatIdx(idx)}
                                 onClick={() => setSelectedTalentCatIdx(idx)}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] transition-colors text-left cursor-pointer ${
-                                  selectedTalentCatIdx === idx
-                                    ? "bg-white text-ink font-medium shadow-[0_1px_2px_rgba(16,24,40,0.06)] border border-line"
-                                    : "text-ink-2 hover:text-ink hover:bg-white/60 font-medium border border-transparent"
-                                }`}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-[13px] transition-colors text-left cursor-pointer ${selectedTalentCatIdx === idx
+                                  ? "bg-white text-ink font-medium shadow-[0_1px_2px_rgba(16,24,40,0.06)] border border-line"
+                                  : "text-ink-2 hover:text-ink hover:bg-white/60 font-medium border border-transparent"
+                                  }`}
                               >
                                 <span>{lang === "en" ? cat.name : cat.nameBn}</span>
                                 <ChevronRight className="w-3.5 h-3.5 text-ink-4 shrink-0" />
@@ -507,24 +515,27 @@ export default function Navbar({
                             </span>
 
                             <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-                              {TALENT_CATEGORIES[selectedTalentCatIdx].roles.map((r) => (
-                                <Link
-                                  key={r.title}
-                                  href="/#freelancers-section"
-                                  onClick={() => {
-                                    setActiveDropdown(null);
-                                    onSearchChange(r.title);
-                                  }}
-                                  className="group block text-left"
-                                >
-                                  <h4 className="text-[13px] font-semibold text-ink group-hover:text-brand transition-colors">
-                                    {r.title}
-                                  </h4>
-                                  <p className="text-[12px] text-ink-3 mt-0.5 leading-snug">
-                                    {r.desc}
-                                  </p>
-                                </Link>
-                              ))}
+                              {TALENT_CATEGORIES[selectedTalentCatIdx].roles.map((r) => {
+                                const kw = toSearchKeyword(r.title);
+                                return (
+                                  <Link
+                                    key={r.title}
+                                    href={`/find-talent?q=${encodeURIComponent(kw)}`}
+                                    onClick={() => {
+                                      setActiveDropdown(null);
+                                      onTalentSearchChange?.(kw);
+                                    }}
+                                    className="group block text-left"
+                                  >
+                                    <h4 className="text-[13px] font-semibold text-ink group-hover:text-brand transition-colors">
+                                      {r.title}
+                                    </h4>
+                                    <p className="text-[12px] text-ink-3 mt-0.5 leading-snug">
+                                      {r.desc}
+                                    </p>
+                                  </Link>
+                                );
+                              })}
                             </div>
                           </div>
                         </div>
@@ -533,8 +544,11 @@ export default function Navbar({
                       {/* Footer Action Bar */}
                       <div className="border-t border-[rgba(16,24,40,0.08)] bg-canvas/70 px-7 py-3.5 flex items-center gap-6 text-[13px]">
                         <Link
-                          href="/#freelancers-section"
-                          onClick={() => setActiveDropdown(null)}
+                          href="/find-talent"
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            onTalentSearchChange?.("");
+                          }}
                           className="font-semibold text-brand hover:text-navy inline-flex items-center gap-1 cursor-pointer"
                         >
                           <span>{lang === "en" ? "Browse verified talent" : "সকল ট্যালেন্ট দেখুন"}</span>
@@ -571,9 +585,8 @@ export default function Navbar({
               <Link
                 href="/how-it-works"
                 aria-current={onHowItWorks ? "page" : undefined}
-                className={`flex items-center px-3 h-9 rounded-md transition-colors ${
-                  onHowItWorks ? "bg-subtle text-ink" : "hover:text-ink hover:bg-subtle"
-                }`}
+                className={`flex items-center px-3 h-9 rounded-md transition-colors ${onHowItWorks ? "bg-subtle text-ink" : "hover:text-ink hover:bg-subtle"
+                  }`}
               >
                 {lang === "en" ? "How it works" : "কার্যপদ্ধতি"}
               </Link>
@@ -591,17 +604,15 @@ export default function Navbar({
                   }
                   aria-expanded={activeDropdown === "why"}
                   aria-haspopup="true"
-                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${
-                    activeDropdown === "why"
-                      ? "bg-subtle text-ink"
-                      : "hover:text-ink hover:bg-subtle"
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 h-9 rounded-md transition-colors cursor-pointer ${activeDropdown === "why"
+                    ? "bg-subtle text-ink"
+                    : "hover:text-ink hover:bg-subtle"
+                    }`}
                 >
                   <span>{lang === "en" ? "Why MuktoKormo" : "কেন মুক্তকর্ম"}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${
-                      activeDropdown === "why" ? "rotate-180 text-brand" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 text-ink-3 transition-transform duration-200 ${activeDropdown === "why" ? "rotate-180 text-brand" : ""
+                      }`}
                   />
                 </button>
 
@@ -713,13 +724,12 @@ export default function Navbar({
                       {firstName}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
-                        role === "client"
-                          ? "bg-brand-soft text-navy"
-                          : role === "admin"
+                      className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${role === "client"
+                        ? "bg-brand-soft text-navy"
+                        : role === "admin"
                           ? "bg-accent-soft text-accent-strong"
                           : "bg-brand-soft text-brand-strong"
-                      }`}
+                        }`}
                     >
                       {role || "member"}
                     </span>
@@ -867,14 +877,14 @@ export default function Navbar({
 
           <div className="divide-y divide-line text-[15px] font-medium text-ink">
             <Link
-              href="/#jobs-section"
+              href="/find-work"
               onClick={() => setMobileMenuOpen(false)}
               className="block py-3 hover:text-brand"
             >
               {lang === "en" ? "Find Work" : "কাজ খুঁজুন"}
             </Link>
             <Link
-              href="/#freelancers-section"
+              href="/find-talent"
               onClick={() => setMobileMenuOpen(false)}
               className="block py-3 hover:text-brand"
             >

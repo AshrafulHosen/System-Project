@@ -21,6 +21,7 @@ export interface CurrentUserState {
   skills: string[];
   bio: string | null;
   avatarUrl: string | null;
+  isNidVerified: boolean;
   profileDetails: ProfileDetails | null;
 }
 
@@ -39,6 +40,7 @@ const ANONYMOUS: CurrentUserState = {
   skills: [],
   bio: null,
   avatarUrl: null,
+  isNidVerified: false,
   profileDetails: null,
 };
 
@@ -80,6 +82,7 @@ export default function useCurrentUser() {
       let skills: string[] = [];
       let bio: string | null = null;
       let avatarUrl: string | null = user.user_metadata?.avatar_url || null;
+      let isNidVerified = false;
       let displayName = defaultName;
 
       // Fetch live details from client or freelancer tables
@@ -101,7 +104,7 @@ export default function useCurrentUser() {
       } else if (role === "freelancer" && ids.freelancerId) {
         const { data: fData } = await supabase
           .from("freelancers")
-          .select("title, hourly_rate, skills, bio, display_name, avatar_url")
+          .select("title, hourly_rate, skills, bio, display_name, avatar_url, is_nid_verified")
           .eq("id", ids.freelancerId)
           .maybeSingle();
 
@@ -110,6 +113,7 @@ export default function useCurrentUser() {
           hourlyRate = fData.hourly_rate ? Number(fData.hourly_rate) : null;
           skills = Array.isArray(fData.skills) ? fData.skills : [];
           bio = fData.bio;
+          isNidVerified = Boolean(fData.is_nid_verified);
           if (fData.display_name) displayName = fData.display_name;
           if (fData.avatar_url) avatarUrl = fData.avatar_url;
         }
@@ -130,6 +134,7 @@ export default function useCurrentUser() {
         skills,
         bio,
         avatarUrl,
+        isNidVerified,
         profileDetails: role === "freelancer" && user.user_metadata.freelancer_profile
           ? readFreelancerProfileDetails(user.user_metadata.freelancer_profile) : null,
       });
